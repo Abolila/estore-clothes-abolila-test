@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { getDiscountPercent } from '@/lib/utils';
+import { fieldLabel, getTemplateForCategory } from '@/lib/attributeTemplates';
 import ProductDetailClient from './ProductDetailClient';
 
 export const dynamic = 'force-dynamic';
@@ -18,6 +19,7 @@ async function getProduct(slug: string, locale: string) {
       translations: { where: { locale } },
       images: { orderBy: { position: 'asc' } },
       variants: true,
+      attributeValues: true,
       category: {
         include: {
           translations: { where: { locale } },
@@ -86,6 +88,15 @@ export default async function ProductDetailPage({ params }: Props) {
 
   const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0);
 
+  const template = await getTemplateForCategory(product.category.slug);
+  const valueMap = new Map(product.attributeValues.map((v) => [v.fieldKey, v.value]));
+  const specifications =
+    template?.fields.map((field) => ({
+      key: field.key,
+      label: fieldLabel(field, locale),
+      value: valueMap.get(field.key) ?? '',
+    })) ?? [];
+
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -147,6 +158,7 @@ export default async function ProductDetailPage({ params }: Props) {
             createdAt: product.createdAt.toISOString(),
           }}
           relatedProducts={relatedProducts}
+          specifications={specifications}
           locale={locale}
         />
       </div>

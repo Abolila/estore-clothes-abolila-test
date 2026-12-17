@@ -1,10 +1,14 @@
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
-import { getLocale } from 'next-intl/server';
 
-export default async function Footer() {
-  const locale = await getLocale();
-  const t = useTranslations('footer');
+interface FooterProps {
+  locale: string;
+}
+
+export default async function Footer({ locale }: FooterProps) {
+  const messages = (await import(`../../../messages/${locale}.json`)).default as {
+    footer: Record<string, string>;
+  };
+  const t = (key: string) => messages.footer[key] ?? key;
 
   return (
     <footer className="bg-primary-900 text-white">

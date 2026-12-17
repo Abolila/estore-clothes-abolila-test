@@ -16,10 +16,14 @@ async function main() {
   console.log('🌱 Seeding database...');
 
   // Clear existing data
+  await prisma.productAttributeValue.deleteMany();
   await prisma.productVariant.deleteMany();
   await prisma.productImage.deleteMany();
   await prisma.productTranslation.deleteMany();
   await prisma.product.deleteMany();
+  await prisma.attributeFieldTranslation.deleteMany();
+  await prisma.attributeField.deleteMany();
+  await prisma.attributeTemplate.deleteMany();
   await prisma.categoryTranslation.deleteMany();
   await prisma.category.deleteMany();
   await prisma.sizeChart.deleteMany();
@@ -99,8 +103,109 @@ async function main() {
 
   const [menCat, womenCat, kidsCat, shoesCat, accessoriesCat] = categories;
 
+  const apparelTemplate = await prisma.attributeTemplate.create({
+    data: {
+      slug: 'apparel-default',
+      name: 'Apparel specifications',
+      categorySlug: null,
+      fields: {
+        create: [
+          {
+            key: 'material',
+            type: 'text',
+            sortOrder: 0,
+            translations: {
+              create: [
+                { locale: 'en', label: 'Material' },
+                { locale: 'ar', label: 'الخامة' },
+                { locale: 'he', label: 'חומר' },
+              ],
+            },
+          },
+          {
+            key: 'fit',
+            type: 'select',
+            sortOrder: 1,
+            options: JSON.stringify(['Regular', 'Slim', 'Relaxed']),
+            translations: {
+              create: [
+                { locale: 'en', label: 'Fit' },
+                { locale: 'ar', label: 'القصة' },
+                { locale: 'he', label: 'גזרה' },
+              ],
+            },
+          },
+          {
+            key: 'care',
+            type: 'text',
+            sortOrder: 2,
+            translations: {
+              create: [
+                { locale: 'en', label: 'Care' },
+                { locale: 'ar', label: 'العناية' },
+                { locale: 'he', label: 'טיפול' },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  });
+
+  await prisma.attributeTemplate.create({
+    data: {
+      slug: 'footwear-default',
+      name: 'Footwear specifications',
+      categorySlug: 'shoes',
+      fields: {
+        create: [
+          {
+            key: 'upper',
+            type: 'text',
+            sortOrder: 0,
+            translations: {
+              create: [
+                { locale: 'en', label: 'Upper' },
+                { locale: 'ar', label: 'الجزء العلوي' },
+                { locale: 'he', label: 'חלק עליון' },
+              ],
+            },
+          },
+          {
+            key: 'sole',
+            type: 'text',
+            sortOrder: 1,
+            translations: {
+              create: [
+                { locale: 'en', label: 'Sole' },
+                { locale: 'ar', label: 'النعل' },
+                { locale: 'he', label: 'סוליה' },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  });
+
+  console.log('✓ Created attribute templates');
+
   // Create products
-  const products = [
+  const products: {
+    slug: string;
+    categoryId: string;
+    price: number;
+    comparePrice: number | null;
+    featured: boolean;
+    translations: { locale: string; name: string; description: string }[];
+    images: string[];
+    variants: { size: string; color: string; colorHex: string; stock: number; sku: string }[];
+    outfitSlot?: string;
+    gender?: string;
+    styleTags?: string[];
+    occasionTags?: string[];
+    attributes?: Record<string, string>;
+  }[] = [
     // Men's products
     {
       slug: 'classic-white-tshirt',
@@ -117,6 +222,15 @@ async function main() {
         'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800',
         'https://images.unsplash.com/photo-1622445275576-721325763afe?w=800',
       ],
+      outfitSlot: 'shirt',
+      gender: 'men',
+      styleTags: ['classic', 'minimal'],
+      occasionTags: ['casual', 'work'],
+      attributes: {
+        material: '100% cotton',
+        fit: 'Regular',
+        care: 'Machine wash cold',
+      },
       variants: [
         { size: 'S', color: 'White', colorHex: '#FFFFFF', stock: 15, sku: 'CWT-S-WHT' },
         { size: 'M', color: 'White', colorHex: '#FFFFFF', stock: 25, sku: 'CWT-M-WHT' },
@@ -141,11 +255,46 @@ async function main() {
         'https://images.unsplash.com/photo-1542272604-787c3835535d?w=800',
         'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=800',
       ],
+      attributes: {
+        material: 'Cotton stretch denim',
+        fit: 'Slim',
+        care: 'Wash inside out',
+      },
       variants: [
         { size: '30', color: 'Blue', colorHex: '#1E3A5F', stock: 8, sku: 'SFJ-30-BLU' },
         { size: '32', color: 'Blue', colorHex: '#1E3A5F', stock: 15, sku: 'SFJ-32-BLU' },
         { size: '34', color: 'Blue', colorHex: '#1E3A5F', stock: 12, sku: 'SFJ-34-BLU' },
         { size: '36', color: 'Blue', colorHex: '#1E3A5F', stock: 6, sku: 'SFJ-36-BLU' },
+      ],
+    },
+    {
+      slug: 'mens-casual-jacket',
+      categoryId: menCat.id,
+      price: 129.99,
+      comparePrice: null,
+      featured: true,
+      translations: [
+        { locale: 'en', name: 'Casual Jacket', description: 'Lightweight jacket for layering. Structured shoulders and clean lines.' },
+        { locale: 'ar', name: 'جاكيت رجالي كاجوال', description: 'جاكيت خفيف للطبقات. أكتاف منظمة وخطوط نظيفة.' },
+        { locale: 'he', name: 'ז\'קט קז\'ואל לגברים', description: 'ז\'קט קל לשכבות. כתפיים מובנות וקווים נקיים.' },
+      ],
+      images: [
+        'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=800',
+        'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800',
+      ],
+      outfitSlot: 'jacket',
+      gender: 'men',
+      styleTags: ['modern', 'classic'],
+      occasionTags: ['casual', 'work', 'outdoor'],
+      attributes: {
+        material: 'Cotton twill',
+        fit: 'Regular',
+        care: 'Dry clean recommended',
+      },
+      variants: [
+        { size: 'M', color: 'Black', colorHex: '#000000', stock: 8, sku: 'MCJ-M-BLK' },
+        { size: 'L', color: 'Black', colorHex: '#000000', stock: 10, sku: 'MCJ-L-BLK' },
+        { size: 'L', color: 'Olive', colorHex: '#556B2F', stock: 6, sku: 'MCJ-L-OLV' },
       ],
     },
     // Women's products
@@ -164,6 +313,15 @@ async function main() {
         'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=800',
         'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=800',
       ],
+      outfitSlot: 'blouse',
+      gender: 'women',
+      styleTags: ['elegant', 'modern', 'classic'],
+      occasionTags: ['casual', 'evening'],
+      attributes: {
+        material: 'Viscose blend',
+        fit: 'Regular',
+        care: 'Hand wash',
+      },
       variants: [
         { size: 'XS', color: 'Pink', colorHex: '#FFB6C1', stock: 5, sku: 'FSD-XS-PNK' },
         { size: 'S', color: 'Pink', colorHex: '#FFB6C1', stock: 10, sku: 'FSD-S-PNK' },
@@ -188,6 +346,15 @@ async function main() {
         'https://images.unsplash.com/photo-1591085686350-798c0f9faa7f?w=800',
         'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=800',
       ],
+      outfitSlot: 'jacket',
+      gender: 'women',
+      styleTags: ['elegant', 'classic', 'modern'],
+      occasionTags: ['work', 'formal', 'casual'],
+      attributes: {
+        material: 'Wool blend',
+        fit: 'Slim',
+        care: 'Dry clean only',
+      },
       variants: [
         { size: 'S', color: 'Black', colorHex: '#000000', stock: 6, sku: 'ELB-S-BLK' },
         { size: 'M', color: 'Black', colorHex: '#000000', stock: 10, sku: 'ELB-M-BLK' },
@@ -211,6 +378,15 @@ async function main() {
         'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=800',
         'https://images.unsplash.com/photo-1543087903-1ac2ec7aa8c5?w=800',
       ],
+      outfitSlot: 'shirt',
+      gender: 'kids',
+      styleTags: ['street', 'modern'],
+      occasionTags: ['casual'],
+      attributes: {
+        material: '100% cotton',
+        fit: 'Regular',
+        care: 'Machine wash',
+      },
       variants: [
         { size: '3-4Y', color: 'Red', colorHex: '#FF4444', stock: 12, sku: 'KGT-34-RED' },
         { size: '5-6Y', color: 'Red', colorHex: '#FF4444', stock: 15, sku: 'KGT-56-RED' },
@@ -235,6 +411,14 @@ async function main() {
         'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800',
         'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=800',
       ],
+      outfitSlot: 'shoes',
+      gender: 'unisex',
+      styleTags: ['classic', 'street'],
+      occasionTags: ['casual', 'work'],
+      attributes: {
+        upper: 'Leather',
+        sole: 'Rubber cupsole',
+      },
       variants: [
         { size: '40', color: 'White', colorHex: '#FFFFFF', stock: 8, sku: 'CSN-40-WHT' },
         { size: '41', color: 'White', colorHex: '#FFFFFF', stock: 12, sku: 'CSN-41-WHT' },
@@ -259,6 +443,14 @@ async function main() {
         'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?w=800',
         'https://images.unsplash.com/photo-1605812860427-4024433a70fd?w=800',
       ],
+      outfitSlot: 'boots',
+      gender: 'men',
+      styleTags: ['classic', 'modern'],
+      occasionTags: ['outdoor', 'work', 'casual'],
+      attributes: {
+        upper: 'Full-grain leather',
+        sole: 'Grip rubber',
+      },
       variants: [
         { size: '40', color: 'Brown', colorHex: '#8B4513', stock: 5, sku: 'LTB-40-BRN' },
         { size: '41', color: 'Brown', colorHex: '#8B4513', stock: 8, sku: 'LTB-41-BRN' },
@@ -282,6 +474,15 @@ async function main() {
         'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800',
         'https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=800',
       ],
+      outfitSlot: 'belt',
+      gender: 'unisex',
+      styleTags: ['classic', 'minimal'],
+      occasionTags: ['casual', 'work', 'formal'],
+      attributes: {
+        material: 'Genuine leather',
+        fit: 'Regular',
+        care: 'Wipe clean',
+      },
       variants: [
         { size: 'S', color: 'Black', colorHex: '#000000', stock: 15, sku: 'LTB-S-BLK' },
         { size: 'M', color: 'Black', colorHex: '#000000', stock: 20, sku: 'LTB-M-BLK' },
@@ -342,6 +543,10 @@ async function main() {
         price: productData.price,
         comparePrice: productData.comparePrice,
         featured: productData.featured,
+        outfitSlot: productData.outfitSlot ?? null,
+        gender: productData.gender ?? null,
+        styleTags: productData.styleTags ? JSON.stringify(productData.styleTags) : null,
+        occasionTags: productData.occasionTags ? JSON.stringify(productData.occasionTags) : null,
         translations: {
           create: productData.translations,
         },
@@ -355,13 +560,21 @@ async function main() {
         variants: {
           create: productData.variants,
         },
+        attributeValues: productData.attributes
+          ? {
+              create: Object.entries(productData.attributes).map(([fieldKey, value]) => ({
+                fieldKey,
+                value,
+              })),
+            }
+          : undefined,
       },
     });
 
     console.log(`✓ Created product: ${productData.translations[0].name}`);
   }
 
-  console.log('✓ Created 10 products with variants');
+  console.log('✓ Created products with variants and outfit metadata');
 
   // Create size charts
   await prisma.sizeChart.createMany({
