@@ -1,6 +1,6 @@
 # ABOLILA STORE — status
 
-Updated: 17 Dec 2026. Brand: أبوليلى (one word). Hebrew: אבולيילי. Locales: ar, en, he. Checkout is cash on delivery only.
+Updated: 17 Dec 2026. Brand: أبوليلى (one word). Hebrew: אבוליילי. Locales: ar, en, he. Checkout is cash on delivery only.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
@@ -22,10 +22,10 @@ Merge each follow-up after the pull request it stacks on.
 - Admin panel: https://github.com/Abolila/estore-clothes-abolila-test/pull/5
 - Staff roles, model screen, and image variations, after the admin panel: https://github.com/Abolila/estore-clothes-abolila-test/pull/7
 - This status file: https://github.com/Abolila/estore-clothes-abolila-test/pull/8
+- Delivery companies, batch printing, and cash settlements, after the staff-roles pull request: https://github.com/Abolila/estore-clothes-abolila-test/pull/10
 
 ## In progress
 
-- Delivery companies, batch printing, and cash settlements, on top of the staff-roles branch
 - Editorial homepage, filters, quick view, wishlist, size guide, return policy, WhatsApp abandoned-cart note, and SEO titles, on top of the outfit-builder branch
 
 ## Not in scope
