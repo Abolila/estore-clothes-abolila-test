@@ -23,10 +23,7 @@ Merge each follow-up after the pull request it stacks on.
 - Staff roles, model screen, and image variations, after the admin panel: https://github.com/Abolila/estore-clothes-abolila-test/pull/7
 - This status file: https://github.com/Abolila/estore-clothes-abolila-test/pull/8
 - Delivery companies, batch printing, and cash settlements, after the staff-roles pull request: https://github.com/Abolila/estore-clothes-abolila-test/pull/10
-
-## In progress
-
-- Editorial homepage, filters, quick view, wishlist, size guide, return policy, WhatsApp abandoned-cart note, and SEO titles, on top of the outfit-builder branch
+- Editorial homepage, filters, quick view, wishlist, size guide, return policy, WhatsApp abandoned-cart note, and SEO titles, after the outfit builder. English name on this branch is AboLila: https://github.com/Abolila/estore-clothes-abolila-test/pull/11
 
 ## Not in scope
 
