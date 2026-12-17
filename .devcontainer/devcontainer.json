@@ -1,0 +1,34 @@
+{
+  "name": "AboLila Store (أبوليلا / אבוליילי)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
+      "moby": true,
+      "dockerDashComposeVersion": "v2"
+    },
+    "ghcr.io/devcontainers-contrib/features/pnpm:2": {
+      "version": "10.33.4"
+    }
+  },
+  "forwardPorts": [3000, 5432, 8080],
+  "portsAttributes": {
+    "3000": {
+      "label": "AboLila store",
+      "onAutoForward": "notify"
+    },
+    "8080": {
+      "label": "Adminer",
+      "onAutoForward": "silent"
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "docker compose up -d --wait db",
+  "customizations": {
+    "vscode": {
+      "extensions": ["Prisma.prisma", "dbaeumer.vscode-eslint"]
+    }
+  },
+  "remoteEnv": {
+    "DATABASE_URL": "postgresql://postgres:password@localhost:5432/abolila_store?schema=public"
+  }
+}

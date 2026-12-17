@@ -1,0 +1,18 @@
+# AboLila (أبوليلا / אבוליילי) — browser dev environment
+image: gitpod/workspace-node-22
+
+tasks:
+  - name: AboLila store
+    init: |
+      bash .devcontainer/setup.sh
+    command: pnpm dev
+
+ports:
+  - name: Next.js
+    description: AboLila storefront and admin
+    port: 3000
+    onOpen: open-browser
+  - name: Adminer
+    description: PostgreSQL web UI (optional)
+    port: 8080
+    onOpen: ignore

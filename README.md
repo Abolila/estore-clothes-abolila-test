@@ -71,6 +71,31 @@
    - Store: [http://localhost:3000/ar](http://localhost:3000/ar)
    - Admin: [http://localhost:3000/ar/admin](http://localhost:3000/ar/admin)
 
+## Run in the browser
+
+Run **AboLila** (أبوليلا / אבוליילי) in a free cloud workspace—no local install. Both flows use the repo’s **PostgreSQL** service from `docker-compose.yml` (not a paid database host).
+
+### GitHub Codespaces
+
+1. On GitHub, open this repository.
+2. Click **Code** → **Codespaces** → **Create codespace on main** (or on your branch).
+3. Wait for the container to build and the **post-create** setup to finish (`pnpm install`, start Postgres, `prisma generate`, `prisma db push`).
+4. In the terminal, start the app:
+   ```bash
+   pnpm dev
+   ```
+5. When port **3000** is forwarded, open the URL shown in the **Ports** tab (for example `/ar` for Arabic store, `/ar/admin` for admin).
+
+Optional: **Adminer** on port **8080** (System: PostgreSQL, Server: `localhost`, user `postgres`, password `password`, database `abolila_store`).
+
+### Gitpod
+
+1. On GitHub, open this repository.
+2. Prefix the URL with `gitpod.io/#` or use a Gitpod “Open in Gitpod” integration if your account has one—for example, open `https://gitpod.io/#https://github.com/Abolila/estore-clothes-abolila-test`.
+3. Sign in to Gitpod when prompted (free tier is fine).
+4. The workspace runs the same setup script, then starts `pnpm dev` automatically.
+5. When the **Next.js** port opens in the browser, use paths such as `/ar` or `/en` on that workspace URL.
+
 ### Database Management
 
 - **View database with Adminer**: [http://localhost:8080](http://localhost:8080)
