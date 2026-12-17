@@ -22,7 +22,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, JSONResponse
 from pydantic import BaseModel, Field
 
-from services import BackgroundRemovalService, UpscalingService, EnhancementService, VariationsService, VariationType
+from services import (
+    BackgroundRemovalService,
+    UpscalingService,
+    EnhancementService,
+    VariationsService,
+    VariationType,
+    get_model_registry,
+)
 from services.background_removal import BackgroundType
 from services.upscaling import UpscaleMethod
 from services.enhancement import EnhancementSettings
@@ -54,8 +61,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+model_registry = get_model_registry()
 background_removal = BackgroundRemovalService()
-upscaling = UpscalingService()
+upscaling = UpscalingService(registry=model_registry)
 enhancement = EnhancementService()
 variations = VariationsService()
 
@@ -108,6 +116,7 @@ class HealthResponse(BaseModel):
     status: str
     version: str
     services: Dict[str, bool]
+    active_models: Dict[str, str]
 
 
 @app.get("/health", response_model=HealthResponse)
@@ -121,7 +130,85 @@ async def health_check():
             "upscaling": True,
             "enhancement": True,
             "variations": True,
-        }
+            "model_registry": True,
+        },
+        active_models=dict(model_registry.active),
+    )
+
+
+class ModelListResponse(BaseModel):
+    version: int
+    active: Dict[str, str]
+    models: List[Dict]
+
+
+class ActivateModelRequest(BaseModel):
+    capability: str = Field(..., description="upscale or background")
+    model_id: str
+
+
+class ActivateModelResponse(BaseModel):
+    success: bool
+    capability: str
+    model_id: str
+    active: Dict[str, str]
+
+
+class ReloadModelsResponse(BaseModel):
+    success: bool
+    version: int
+    active: Dict[str, str]
+    reloaded_at: str
+
+
+@app.get("/api/models", response_model=ModelListResponse)
+async def list_models():
+    """
+    List catalogued models for أبوليلى image AI.
+
+    Optional ONNX files under `apps/image-ai/models/` show `file_present: true`
+    when dropped in locally. The service starts even when they are absent.
+    """
+    return ModelListResponse(
+        version=model_registry.version,
+        active=dict(model_registry.active),
+        models=model_registry.list_models(),
+    )
+
+
+@app.post("/api/models/activate", response_model=ActivateModelResponse)
+async def activate_model(body: ActivateModelRequest):
+    """Set the active model for a capability (persisted in models.local.yaml)."""
+    try:
+        result = model_registry.activate(body.capability, body.model_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return ActivateModelResponse(
+        success=True,
+        capability=result["capability"],
+        model_id=result["active"],
+        active=dict(model_registry.active),
+    )
+
+
+@app.post("/api/models/reload", response_model=ReloadModelsResponse)
+async def reload_models():
+    """
+    Re-read models.yaml (and models.local.yaml) without redeploying code.
+
+    Use after editing the catalog or placing new ONNX drop-in files.
+    """
+    try:
+        meta = model_registry.reload()
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    return ReloadModelsResponse(
+        success=True,
+        version=meta["version"],
+        active=meta["active"],
+        reloaded_at=datetime.utcnow().isoformat() + "Z",
     )
 
 
