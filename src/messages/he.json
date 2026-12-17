@@ -1,0 +1,124 @@
+{
+  "common": {
+    "loading": "טוען...",
+    "error": "אירעה שגיאה",
+    "save": "שמור",
+    "cancel": "ביטול",
+    "delete": "מחק",
+    "edit": "ערוך",
+    "add": "הוסף",
+    "search": "חיפוש",
+    "filter": "סינון",
+    "sort": "מיון",
+    "back": "חזור",
+    "next": "הבא",
+    "previous": "הקודם",
+    "submit": "שלח",
+    "confirm": "אישור",
+    "close": "סגור"
+  },
+  "nav": {
+    "home": "דף הבית",
+    "products": "מוצרים",
+    "categories": "קטגוריות",
+    "cart": "עגלה",
+    "checkout": "תשלום",
+    "orders": "הזמנות",
+    "account": "החשבון שלי",
+    "login": "התחברות",
+    "logout": "התנתקות",
+    "register": "הרשמה"
+  },
+  "categories": {
+    "men": "גברים",
+    "women": "נשים",
+    "kids": "ילדים",
+    "shoes": "נעליים",
+    "shirts": "חולצות",
+    "pants": "מכנסיים",
+    "dresses": "שמלות",
+    "accessories": "אביזרים"
+  },
+  "product": {
+    "addToCart": "הוסף לעגלה",
+    "buyNow": "קנה עכשיו",
+    "outOfStock": "אזל מהמלאי",
+    "inStock": "במלאי",
+    "size": "מידה",
+    "color": "צבע",
+    "quantity": "כמות",
+    "price": "מחיר",
+    "originalPrice": "מחיר מקורי",
+    "description": "תיאור",
+    "specifications": "מפרט",
+    "sizeChart": "טבלת מידות",
+    "relatedProducts": "מוצרים דומים"
+  },
+  "cart": {
+    "title": "עגלת קניות",
+    "empty": "העגלה ריקה",
+    "subtotal": "סכום ביניים",
+    "shipping": "משלוח",
+    "total": "סה״כ",
+    "checkout": "לתשלום",
+    "continueShopping": "המשך בקניות",
+    "remove": "הסר",
+    "updateQuantity": "עדכן כמות"
+  },
+  "checkout": {
+    "title": "תשלום",
+    "shippingInfo": "פרטי משלוח",
+    "fullName": "שם מלא",
+    "phone": "מספר טלפון",
+    "address": "כתובת",
+    "city": "עיר",
+    "notes": "הערות",
+    "paymentMethod": "אמצעי תשלום",
+    "cashOnDelivery": "תשלום במזומן בעת המשלוח",
+    "placeOrder": "בצע הזמנה",
+    "orderSuccess": "ההזמנה שלך התקבלה בהצלחה",
+    "orderNumber": "מספר הזמנה"
+  },
+  "orderTracking": {
+    "title": "מעקב הזמנה",
+    "enterOrderNumber": "הזן מספר הזמנה",
+    "enterPhone": "הזן מספר טלפון",
+    "track": "עקוב",
+    "status": {
+      "pending": "ממתין",
+      "confirmed": "אושר",
+      "processing": "בטיפול",
+      "shipped": "נשלח",
+      "delivered": "נמסר",
+      "cancelled": "בוטל"
+    }
+  },
+  "auth": {
+    "login": "התחברות",
+    "register": "הרשמה",
+    "email": "אימייל",
+    "password": "סיסמה",
+    "confirmPassword": "אימות סיסמה",
+    "name": "שם",
+    "forgotPassword": "שכחת סיסמה?",
+    "noAccount": "אין לך חשבון?",
+    "hasAccount": "יש לך כבר חשבון?"
+  },
+  "admin": {
+    "dashboard": "לוח בקרה",
+    "products": "מוצרים",
+    "orders": "הזמנות",
+    "customers": "לקוחות",
+    "settings": "הגדרות",
+    "reports": "דוחות",
+    "inventory": "מלאי"
+  },
+  "footer": {
+    "aboutUs": "אודותינו",
+    "contactUs": "צור קשר",
+    "privacyPolicy": "מדיניות פרטיות",
+    "termsOfService": "תנאי שימוש",
+    "followUs": "עקבו אחרינו",
+    "allRightsReserved": "כל הזכויות שמורות"
+  }
+}

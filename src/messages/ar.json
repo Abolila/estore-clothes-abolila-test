@@ -1,0 +1,124 @@
+{
+  "common": {
+    "loading": "جاري التحميل...",
+    "error": "حدث خطأ",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "add": "إضافة",
+    "search": "بحث",
+    "filter": "تصفية",
+    "sort": "ترتيب",
+    "back": "رجوع",
+    "next": "التالي",
+    "previous": "السابق",
+    "submit": "إرسال",
+    "confirm": "تأكيد",
+    "close": "إغلاق"
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "products": "المنتجات",
+    "categories": "الفئات",
+    "cart": "السلة",
+    "checkout": "الدفع",
+    "orders": "الطلبات",
+    "account": "حسابي",
+    "login": "تسجيل الدخول",
+    "logout": "تسجيل الخروج",
+    "register": "إنشاء حساب"
+  },
+  "categories": {
+    "men": "رجال",
+    "women": "نساء",
+    "kids": "أطفال",
+    "shoes": "أحذية",
+    "shirts": "قمصان",
+    "pants": "بناطيل",
+    "dresses": "فساتين",
+    "accessories": "إكسسوارات"
+  },
+  "product": {
+    "addToCart": "أضف إلى السلة",
+    "buyNow": "اشتري الآن",
+    "outOfStock": "نفذ المخزون",
+    "inStock": "متوفر",
+    "size": "المقاس",
+    "color": "اللون",
+    "quantity": "الكمية",
+    "price": "السعر",
+    "originalPrice": "السعر الأصلي",
+    "description": "الوصف",
+    "specifications": "المواصفات",
+    "sizeChart": "جدول المقاسات",
+    "relatedProducts": "منتجات مشابهة"
+  },
+  "cart": {
+    "title": "سلة التسوق",
+    "empty": "السلة فارغة",
+    "subtotal": "المجموع الفرعي",
+    "shipping": "الشحن",
+    "total": "المجموع",
+    "checkout": "إتمام الطلب",
+    "continueShopping": "متابعة التسوق",
+    "remove": "إزالة",
+    "updateQuantity": "تحديث الكمية"
+  },
+  "checkout": {
+    "title": "إتمام الطلب",
+    "shippingInfo": "معلومات الشحن",
+    "fullName": "الاسم الكامل",
+    "phone": "رقم الهاتف",
+    "address": "العنوان",
+    "city": "المدينة",
+    "notes": "ملاحظات",
+    "paymentMethod": "طريقة الدفع",
+    "cashOnDelivery": "الدفع عند الاستلام",
+    "placeOrder": "تأكيد الطلب",
+    "orderSuccess": "تم استلام طلبك بنجاح",
+    "orderNumber": "رقم الطلب"
+  },
+  "orderTracking": {
+    "title": "تتبع الطلب",
+    "enterOrderNumber": "أدخل رقم الطلب",
+    "enterPhone": "أدخل رقم الهاتف",
+    "track": "تتبع",
+    "status": {
+      "pending": "قيد الانتظار",
+      "confirmed": "تم التأكيد",
+      "processing": "قيد المعالجة",
+      "shipped": "تم الشحن",
+      "delivered": "تم التوصيل",
+      "cancelled": "ملغي"
+    }
+  },
+  "auth": {
+    "login": "تسجيل الدخول",
+    "register": "إنشاء حساب",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "name": "الاسم",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "noAccount": "ليس لديك حساب؟",
+    "hasAccount": "لديك حساب بالفعل؟"
+  },
+  "admin": {
+    "dashboard": "لوحة التحكم",
+    "products": "المنتجات",
+    "orders": "الطلبات",
+    "customers": "العملاء",
+    "settings": "الإعدادات",
+    "reports": "التقارير",
+    "inventory": "المخزون"
+  },
+  "footer": {
+    "aboutUs": "من نحن",
+    "contactUs": "اتصل بنا",
+    "privacyPolicy": "سياسة الخصوصية",
+    "termsOfService": "شروط الخدمة",
+    "followUs": "تابعنا",
+    "allRightsReserved": "جميع الحقوق محفوظة"
+  }
+}

@@ -1,0 +1,94 @@
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { cookies } from "next/headers";
+import { prisma } from "./prisma";
+import type { User, UserRole } from "@prisma/client";
+
+const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+const TOKEN_EXPIRY = "7d";
+
+export interface JWTPayload {
+  userId: string;
+  email: string;
+  role: UserRole;
+}
+
+export async function hashPassword(password: string): Promise<string> {
+  return bcrypt.hash(password, 12);
+}
+
+export async function verifyPassword(
+  password: string,
+  hashedPassword: string
+): Promise<boolean> {
+  return bcrypt.compare(password, hashedPassword);
+}
+
+export function generateToken(payload: JWTPayload): string {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: TOKEN_EXPIRY });
+}
+
+export function verifyToken(token: string): JWTPayload | null {
+  try {
+    return jwt.verify(token, JWT_SECRET) as JWTPayload;
+  } catch {
+    return null;
+  }
+}
+
+export async function getCurrentUser(): Promise<Omit<User, "password"> | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("auth-token")?.value;
+
+  if (!token) return null;
+
+  const payload = verifyToken(token);
+  if (!payload) return null;
+
+  const user = await prisma.user.findUnique({
+    where: { id: payload.userId },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      phone: true,
+      role: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+  return user;
+}
+
+export async function requireAuth(): Promise<Omit<User, "password">> {
+  const user = await getCurrentUser();
+  if (!user) {
+    throw new Error("Unauthorized");
+  }
+  return user;
+}
+
+export async function requireAdmin(): Promise<Omit<User, "password">> {
+  const user = await requireAuth();
+  if (user.role !== "ADMIN" && user.role !== "STAFF") {
+    throw new Error("Forbidden");
+  }
+  return user;
+}
+
+export function setAuthCookie(token: string): void {
+  cookies().then((c) =>
+    c.set("auth-token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 7,
+      path: "/",
+    })
+  );
+}
+
+export function clearAuthCookie(): void {
+  cookies().then((c) => c.delete("auth-token"));
+}
