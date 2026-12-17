@@ -157,8 +157,59 @@ model Order {
 
   customer User?       @relation(fields: [customerId], references: [id])
   items    OrderItem[]
+  discountLines OrderDiscountLine[]
 
   @@map("orders")
+}
+
+model PromotionCampaign {
+  id             String       @id @default(cuid())
+  slug           String       @unique
+  nameAr         String
+  nameEn         String
+  nameHe         String
+  kind           CampaignKind @default(GENERAL)
+  discountType   DiscountType
+  discountValue  Decimal      @db.Decimal(10, 2)
+  minItemCount   Int?
+  minOrderAmount Decimal?     @db.Decimal(10, 2)
+  stackGroup     String       @default("campaign")
+  stackable      Boolean      @default(true)
+  priority       Int          @default(0)
+  isActive       Boolean      @default(false)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([isActive])
+  @@map("promotion_campaigns")
+}
+
+model DiscountMatrixRule {
+  id          String  @id @default(cuid())
+  sourceGroup String
+  targetGroup String
+  allowStack  Boolean @default(false)
+
+  @@unique([sourceGroup, targetGroup])
+  @@map("discount_matrix_rules")
+}
+
+model OrderDiscountLine {
+  id           String       @id @default(cuid())
+  orderId      String
+  sourceGroup  String
+  sourceId     String?
+  label        String
+  discountType DiscountType
+  amount       Decimal      @db.Decimal(10, 2)
+  createdAt    DateTime     @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_discount_lines")
 }
 
 model OrderItem {
@@ -265,6 +316,12 @@ enum DiscountType {
   PERCENTAGE
   FIXED_AMOUNT
   FREE_SHIPPING
+}
+
+enum CampaignKind {
+  BULK_QUANTITY
+  BULK_VALUE
+  GENERAL
 }
 
 enum CouponStatus {

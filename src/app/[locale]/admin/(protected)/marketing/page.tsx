@@ -1,14 +1,15 @@
 import { AdminPageGate } from '@/components/admin/AdminPageGate'
+import { MarketingCampaignsPanel } from './MarketingCampaignsPanel'
 
-export default function MarketingPage({
-  params: { locale },
+export default async function MarketingPage({
+  params,
 }: {
-  params: { locale: string }
+  params: Promise<{ locale: string }>
 }) {
+  const { locale } = await params
   return (
     <AdminPageGate locale={locale} route="marketing">
-      <h1 className="text-2xl font-bold">Marketing</h1>
-      <p className="text-muted-foreground">Promotions and campaigns (coming soon).</p>
+      <MarketingCampaignsPanel locale={locale} />
     </AdminPageGate>
   )
 }

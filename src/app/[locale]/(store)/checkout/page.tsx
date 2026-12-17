@@ -117,9 +117,23 @@ export default function CheckoutPage() {
   const [couponError, setCouponError] = useState<string | null>(null);
   const [apiZones, setApiZones] = useState<ApiZone[]>([]);
   const [quotedShipping, setQuotedShipping] = useState(0);
+  const [freeShippingThreshold, setFreeShippingThreshold] = useState(200);
+  const [discountLines, setDiscountLines] = useState<
+    Array<{ name: string; amount: number; discountType: string; code?: string }>
+  >([]);
+  const [pricing, setPricing] = useState({
+    totalDiscount: 0,
+    shippingDiscount: 0,
+    finalShipping: 0,
+    finalTotal: 0,
+  });
 
   useEffect(() => {
     trackActivity("start_checkout");
+    fetch("/api/store/settings/public")
+      .then((r) => r.json())
+      .then((s) => setFreeShippingThreshold(Number(s.freeShippingMinOrder) || 200))
+      .catch(() => setFreeShippingThreshold(200));
   }, []);
 
   useEffect(() => {
@@ -159,12 +173,77 @@ export default function CheckoutPage() {
   );
 
   const baseShipping = quotedShipping;
-  const freeShippingGap = calculateFreeShippingGap(subtotal);
-  const isFreeShipping = appliedCoupon?.discountType === "FREE_SHIPPING" || freeShippingGap === 0;
-  const shipping = isFreeShipping ? 0 : baseShipping;
-  const discount = appliedCoupon?.discountType !== "FREE_SHIPPING" ? (appliedCoupon?.discountAmount ?? 0) : 0;
+  const freeShippingGap = calculateFreeShippingGap(subtotal, freeShippingThreshold);
+  const isFreeShipping =
+    freeShippingGap === 0 || pricing.shippingDiscount >= baseShipping;
+  const shipping = pricing.finalShipping;
+  const discount = pricing.totalDiscount;
   const giftWrapCost = formData.giftWrap ? 10 : 0;
-  const total = subtotal - discount + shipping + giftWrapCost;
+  const total =
+    pricing.finalTotal > 0
+      ? pricing.finalTotal + giftWrapCost
+      : subtotal - discount + shipping + giftWrapCost;
+
+  useEffect(() => {
+    if (items.length === 0) return;
+    const city = apiZones.flatMap((z) => z.cities).find((c) => c.id === formData.cityId);
+    fetch("/api/store/checkout/discounts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        locale,
+        items: items.map((item) => ({
+          variantId: item.variantId,
+          productId: item.productId,
+          price: item.price,
+          quantity: item.quantity,
+          name: item.name,
+        })),
+        couponCode: appliedCoupon?.code,
+        delivery: {
+          zoneId: formData.zoneId,
+          cityId: formData.cityId || undefined,
+          cityName: city ? cityLabel(city, locale) : undefined,
+          area: formData.address,
+          addressLine: formData.address,
+        },
+      }),
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.error) return;
+        setDiscountLines(
+          (data.discounts ?? []).map(
+            (d: { name: string; amount: number; discountType: string; code?: string }) => ({
+              name: d.name,
+              amount: d.amount,
+              discountType: d.discountType,
+              code: d.code,
+            }),
+          ),
+        );
+        setPricing({
+          totalDiscount: data.totalDiscount ?? 0,
+          shippingDiscount: data.shippingDiscount ?? 0,
+          finalShipping: data.finalShipping ?? baseShipping,
+          finalTotal: data.finalTotal ?? 0,
+        });
+        if (data.freeShippingThreshold) {
+          setFreeShippingThreshold(data.freeShippingThreshold);
+        }
+      })
+      .catch(() => undefined);
+  }, [
+    items,
+    subtotal,
+    appliedCoupon,
+    formData.zoneId,
+    formData.cityId,
+    formData.address,
+    apiZones,
+    locale,
+    baseShipping,
+  ]);
   const trustSignals = getTrustSignals("checkout", locale);
 
   const handleApplyCoupon = async () => {
@@ -440,7 +519,8 @@ export default function CheckoutPage() {
           phone: formData.phone.replace(/\s/g, ""),
           notes: formData.notes,
           couponCode: appliedCoupon?.code,
-          couponDiscount: appliedCoupon?.discountAmount,
+          couponDiscount: discount,
+          locale,
           isGift: formData.giftWrap,
           giftMessage: formData.giftMessage || undefined,
           giftWrapCost: giftWrapCost,
@@ -812,12 +892,20 @@ export default function CheckoutPage() {
                     <span className="text-gray-600">{t("cart.subtotal")}</span>
                     <span>{formatPrice(subtotal, locale)}</span>
                   </div>
-                  {appliedCoupon && appliedCoupon.discountType !== "FREE_SHIPPING" && (
-                    <div className="flex justify-between text-sm text-green-600">
-                      <span>{t("cart.discount")} ({appliedCoupon.code})</span>
-                      <span>-{formatPrice(discount, locale)}</span>
-                    </div>
-                  )}
+                  {discountLines
+                    .filter((line) => line.discountType !== "FREE_SHIPPING")
+                    .map((line) => (
+                      <div
+                        key={`${line.name}-${line.code ?? ""}`}
+                        className="flex justify-between text-sm text-green-600"
+                      >
+                        <span>
+                          {line.name}
+                          {line.code ? ` (${line.code})` : ""}
+                        </span>
+                        <span>-{formatPrice(line.amount, locale)}</span>
+                      </div>
+                    ))}
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">{t("cart.shipping")}</span>
                     <span>

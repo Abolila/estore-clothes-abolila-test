@@ -353,9 +353,12 @@ export function getCartSuggestions(
 /**
  * Calculate how much more needed for free shipping
  */
-export function calculateFreeShippingGap(subtotal: number): number {
-  if (subtotal >= FREE_SHIPPING_THRESHOLD) return 0;
-  return FREE_SHIPPING_THRESHOLD - subtotal;
+export function calculateFreeShippingGap(
+  subtotal: number,
+  threshold: number = FREE_SHIPPING_THRESHOLD,
+): number {
+  if (subtotal >= threshold) return 0;
+  return threshold - subtotal;
 }
 
 // ============================================================================

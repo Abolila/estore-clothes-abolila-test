@@ -2,8 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { generateOrderNumber } from "@/lib/utils";
-import { quoteDeliveryFee, computeOrderTotal } from "@/lib/delivery-pricing";
+import { quoteDeliveryFee } from "@/lib/delivery-pricing";
 import { ensureDefaultDeliveryZones } from "@/lib/ensure-delivery-zones";
+import { calculateDiscountsWithCampaigns } from "@/lib/campaign-engine";
+import { loadCheckoutDiscountContext } from "@/lib/load-checkout-discounts";
+import {
+  getFreeShippingThreshold,
+  qualifiesForFreeShipping,
+} from "@/lib/free-shipping";
+import { discountSourceGroup } from "@/lib/discount-line-map";
+import type { CartItem } from "@/lib/discounts";
 
 type TransactionClient = Omit<
   typeof prisma,
@@ -95,7 +103,7 @@ export async function POST(request: NextRequest) {
       phone,
       notes,
       couponCode,
-      couponDiscount,
+      couponDiscount: _clientCouponDiscount,
       isGift,
       giftMessage,
       giftWrapCost,
@@ -106,6 +114,8 @@ export async function POST(request: NextRequest) {
       where: { id: { in: variantIds } },
       include: { product: true },
     });
+
+    const cartItems: CartItem[] = [];
 
     let subtotal = 0;
     const orderItems: Array<{
@@ -138,6 +148,15 @@ export async function POST(request: NextRequest) {
         quantity: item.quantity,
         price,
       });
+
+      cartItems.push({
+        variantId: item.variantId,
+        productId: variant.productId,
+        categoryId: variant.product.categoryId ?? undefined,
+        price,
+        quantity: item.quantity,
+        name: variant.product.slug,
+      });
     }
 
     await ensureDefaultDeliveryZones();
@@ -153,10 +172,54 @@ export async function POST(request: NextRequest) {
           : body.shippingAddressLine,
     });
 
-    const discount = couponDiscount || 0;
+    const threshold = await getFreeShippingThreshold();
+    let baseShipping = quote.deliveryFee;
+    if (qualifiesForFreeShipping(subtotal, threshold)) {
+      baseShipping = 0;
+    }
+
+    const ctx = await loadCheckoutDiscountContext(couponCode);
+    const discountCalc = calculateDiscountsWithCampaigns({
+      items: cartItems,
+      baseShipping,
+      customer: {
+        sessionId: body.sessionId ?? "guest",
+        orderCount: body.orderCount ?? 0,
+        isFirstOrder: (body.orderCount ?? 0) === 0,
+        couponUsageCount: new Map<string, number>(),
+      },
+      coupon: ctx.coupon,
+      autoDiscounts: ctx.autoDiscounts,
+      activeSaleEvent: ctx.activeSaleEvent,
+      campaigns: ctx.campaigns,
+      matrix: ctx.matrix,
+      locale: (body.locale as string) || "en",
+    });
+
+    const discount = discountCalc.totalDiscount;
     const giftWrap = giftWrapCost || 0;
-    const shipping = subtotal >= 200 ? 0 : quote.deliveryFee;
-    const total = computeOrderTotal({ subtotal, discount, shipping, giftWrap });
+    const shipping = discountCalc.finalShipping;
+    const total = discountCalc.finalSubtotal + shipping + giftWrap;
+
+    const couponLine = discountCalc.discounts.find((d) => d.type === "coupon");
+    const persistedCouponCode = couponLine?.code ?? couponCode ?? null;
+    const persistedCouponDiscount =
+      couponLine && couponLine.discountType !== "FREE_SHIPPING"
+        ? couponLine.amount
+        : couponLine?.discountType === "FREE_SHIPPING"
+          ? baseShipping
+          : null;
+
+    const discountLineRows = discountCalc.discounts.map((line) => ({
+      sourceGroup: discountSourceGroup(line),
+      sourceId: line.code ?? null,
+      label: line.name,
+      discountType: line.discountType,
+      amount:
+        line.discountType === "FREE_SHIPPING"
+          ? discountCalc.shippingDiscount
+          : line.amount,
+    }));
 
     const order = await prisma.$transaction(async (tx: TransactionClient) => {
       for (const item of items) {
@@ -170,15 +233,17 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      if (couponCode) {
-        await tx.coupon.update({
-          where: { code: couponCode },
-          data: {
-            usedCount: { increment: 1 },
-          },
-        }).catch(() => {
-          // Coupon might not exist, that's ok
-        });
+      if (persistedCouponCode) {
+        await tx.coupon
+          .update({
+            where: { code: persistedCouponCode },
+            data: {
+              usedCount: { increment: 1 },
+            },
+          })
+          .catch(() => {
+            // Coupon might not exist, that's ok
+          });
       }
 
       return tx.order.create({
@@ -204,12 +269,15 @@ export async function POST(request: NextRequest) {
           customerName: body.customerName ?? shippingAddress?.name ?? null,
           phone,
           notes,
-          couponCode,
-          couponDiscount: couponDiscount || null,
+          couponCode: persistedCouponCode,
+          couponDiscount: persistedCouponDiscount,
           isGift: isGift || false,
           giftMessage: giftMessage || null,
           items: {
             create: orderItems,
+          },
+          discountLines: {
+            create: discountLineRows,
           },
         },
         include: {
