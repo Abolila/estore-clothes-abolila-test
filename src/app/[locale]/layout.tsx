@@ -2,7 +2,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { locales, type Locale, getDirection } from "@/lib/i18n";
-import { ToastProvider } from "@/components/ui/toast";
+import { Providers } from "@/components/providers";
 
 interface LocaleLayoutProps {
   children: React.ReactNode;
@@ -30,7 +30,7 @@ export default async function LocaleLayout({
     <html lang={locale} dir={direction} className="h-full">
       <body className="min-h-full flex flex-col antialiased">
         <NextIntlClientProvider messages={messages}>
-          <ToastProvider>{children}</ToastProvider>
+          <Providers>{children}</Providers>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -15,7 +15,10 @@
     "previous": "السابق",
     "submit": "إرسال",
     "confirm": "تأكيد",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "apply": "تطبيق",
+    "remove": "إزالة",
+    "optional": "اختياري"
   },
   "nav": {
     "home": "الرئيسية",
@@ -63,7 +66,17 @@
     "checkout": "إتمام الطلب",
     "continueShopping": "متابعة التسوق",
     "remove": "إزالة",
-    "updateQuantity": "تحديث الكمية"
+    "updateQuantity": "تحديث الكمية",
+    "discount": "الخصم",
+    "freeShipping": "شحن مجاني",
+    "itemsInCart": "منتجات في السلة",
+    "couponCode": "كود الخصم",
+    "applyCoupon": "تطبيق الكود",
+    "removeCoupon": "إزالة الكود",
+    "couponApplied": "تم تطبيق الكود",
+    "giftWrap": "تغليف هدية",
+    "giftMessage": "رسالة الهدية",
+    "addGiftMessage": "أضف رسالة هدية"
   },
   "checkout": {
     "title": "إتمام الطلب",
@@ -77,7 +90,17 @@
     "cashOnDelivery": "الدفع عند الاستلام",
     "placeOrder": "تأكيد الطلب",
     "orderSuccess": "تم استلام طلبك بنجاح",
-    "orderNumber": "رقم الطلب"
+    "orderNumber": "رقم الطلب",
+    "deliveryZone": "منطقة التوصيل",
+    "estimatedDelivery": "موعد التوصيل المتوقع",
+    "orderSummary": "ملخص الطلب",
+    "payOnDelivery": "ادفع عند استلام طلبك",
+    "secureCheckout": "دفع آمن",
+    "noAccountNeeded": "لا حاجة لإنشاء حساب",
+    "weWillCall": "سنتصل بك للتأكيد",
+    "termsAgree": "أوافق على شروط الخدمة",
+    "contactWhatsApp": "تواصل عبر واتساب",
+    "printOrder": "طباعة الطلب"
   },
   "orderTracking": {
     "title": "تتبع الطلب",
