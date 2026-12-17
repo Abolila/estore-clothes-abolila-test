@@ -10,12 +10,11 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - Screen guide: customer and admin screens, including what is not built yet
 - Image processing service (merged https://github.com/Abolila/estore-clothes-abolila-test/pull/1)
 - Optional local ONNX models and `/api/models` (merged https://github.com/Abolila/estore-clothes-abolila-test/pull/6)
+- Cart and guest checkout (merged https://github.com/Abolila/estore-clothes-abolila-test/pull/2)
 
 ## Ready for review
 
 Merge each follow-up after the pull request it stacks on.
-
-- Cart and guest checkout: https://github.com/Abolila/estore-clothes-abolila-test/pull/2
 - Deployment and security guide: https://github.com/Abolila/estore-clothes-abolila-test/pull/3
 - Product catalog: https://github.com/Abolila/estore-clothes-abolila-test/pull/4
 - Outfit builder, attributes, and zoom, after the catalog: https://github.com/Abolila/estore-clothes-abolila-test/pull/9
