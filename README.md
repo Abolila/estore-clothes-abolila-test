@@ -1,6 +1,6 @@
 # AboLila Store
 
-متجر أبולيلى للملابس والأحذية — Palestinian clothing and footwear e-commerce. Arabic: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**.
+متجر أبوليلى للملابس والأحذية — Palestinian clothing and footwear e-commerce. Arabic: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**.
 
 ## Features
 
