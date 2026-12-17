@@ -72,7 +72,36 @@ export interface ImageAIHealth {
     background_removal: boolean;
     upscaling: boolean;
     enhancement: boolean;
+    variations: boolean;
   };
+}
+
+export type VariationType = 
+  | 'clean_bg'
+  | 'enhanced'
+  | 'studio'
+  | 'lifestyle'
+  | 'high_contrast';
+
+export interface VariationItem {
+  id: string;
+  type: VariationType;
+  description: string;
+  url: string;
+  previewUrl: string;
+}
+
+export interface VariationsResponse {
+  sessionId: string;
+  originalUrl: string;
+  variations: VariationItem[];
+}
+
+export interface SelectVariationResponse {
+  success: boolean;
+  selectedType: string;
+  imageUrl: string;
+  message: string;
 }
 
 const DEFAULT_BASE_URL = process.env.NEXT_PUBLIC_IMAGE_AI_URL || 'http://localhost:8000';
@@ -428,6 +457,161 @@ export async function blobToDataUrl(blob: Blob): Promise<string> {
     reader.onerror = reject;
     reader.readAsDataURL(blob);
   });
+}
+
+/**
+ * Generate 5 AI variations of a product image
+ */
+export async function generateVariations(
+  file: File,
+  options: {
+    outputFormat?: 'jpeg' | 'png' | 'webp';
+    quality?: number;
+  } = {},
+  baseUrl: string = DEFAULT_BASE_URL
+): Promise<VariationsResponse> {
+  const formData = createFormData(file, {
+    outputFormat: options.outputFormat ?? 'jpeg',
+    quality: options.quality ?? 90,
+  });
+
+  const response = await fetch(`${baseUrl}/api/variations`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    let errorMessage = 'Failed to generate variations';
+    try {
+      const errorJson = JSON.parse(errorText);
+      errorMessage = errorJson.detail || errorMessage;
+    } catch {
+      errorMessage = errorText || errorMessage;
+    }
+    throw new ImageAIError(errorMessage, response.status);
+  }
+
+  const result = await response.json();
+  
+  return {
+    sessionId: result.session_id,
+    originalUrl: `${baseUrl}${result.original_url}`,
+    variations: result.variations.map((v: {
+      id: string;
+      type: string;
+      description: string;
+      url: string;
+      preview_url: string;
+    }) => ({
+      id: v.id,
+      type: v.type as VariationType,
+      description: v.description,
+      url: `${baseUrl}${v.url}`,
+      previewUrl: `${baseUrl}${v.preview_url}`,
+    })),
+  };
+}
+
+/**
+ * Get a variation image as a Blob
+ */
+export async function getVariationImage(
+  sessionId: string,
+  variationId: string,
+  baseUrl: string = DEFAULT_BASE_URL
+): Promise<Blob> {
+  const response = await fetch(`${baseUrl}/api/variations/${sessionId}/${variationId}`);
+
+  if (!response.ok) {
+    throw new ImageAIError('Failed to get variation image', response.status);
+  }
+
+  return response.blob();
+}
+
+/**
+ * Get a variation preview thumbnail as a Blob
+ */
+export async function getVariationPreview(
+  sessionId: string,
+  variationId: string,
+  baseUrl: string = DEFAULT_BASE_URL
+): Promise<Blob> {
+  const response = await fetch(`${baseUrl}/api/variations/${sessionId}/${variationId}/preview`);
+
+  if (!response.ok) {
+    throw new ImageAIError('Failed to get variation preview', response.status);
+  }
+
+  return response.blob();
+}
+
+/**
+ * Select a variation as the final product image
+ */
+export async function selectVariation(
+  sessionId: string,
+  variationId: string,
+  baseUrl: string = DEFAULT_BASE_URL
+): Promise<SelectVariationResponse> {
+  const response = await fetch(`${baseUrl}/api/select-variation`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      session_id: sessionId,
+      variation_id: variationId,
+    }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json();
+    throw new ImageAIError(error.detail || 'Failed to select variation', response.status);
+  }
+
+  const result = await response.json();
+  
+  return {
+    success: result.success,
+    selectedType: result.selected_type,
+    imageUrl: `${baseUrl}${result.image_url}`,
+    message: result.message,
+  };
+}
+
+/**
+ * Download the final selected variation image
+ */
+export async function downloadFinalVariation(
+  sessionId: string,
+  variationId: string,
+  baseUrl: string = DEFAULT_BASE_URL
+): Promise<Blob> {
+  const response = await fetch(`${baseUrl}/api/variations/${sessionId}/${variationId}/final`);
+
+  if (!response.ok) {
+    throw new ImageAIError('Failed to download final image', response.status);
+  }
+
+  return response.blob();
+}
+
+/**
+ * Clean up a variations session
+ */
+export async function cleanupVariationsSession(
+  sessionId: string,
+  baseUrl: string = DEFAULT_BASE_URL
+): Promise<void> {
+  const response = await fetch(`${baseUrl}/api/variations/${sessionId}`, {
+    method: 'DELETE',
+  });
+
+  if (!response.ok) {
+    throw new ImageAIError('Failed to cleanup session', response.status);
+  }
 }
 
 export { ImageAIError };

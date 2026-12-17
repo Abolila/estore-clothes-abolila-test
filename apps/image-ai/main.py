@@ -22,7 +22,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, JSONResponse
 from pydantic import BaseModel, Field
 
-from services import BackgroundRemovalService, UpscalingService, EnhancementService
+from services import BackgroundRemovalService, UpscalingService, EnhancementService, VariationsService, VariationType
 from services.background_removal import BackgroundType
 from services.upscaling import UpscaleMethod
 from services.enhancement import EnhancementSettings
@@ -57,6 +57,10 @@ app.add_middleware(
 background_removal = BackgroundRemovalService()
 upscaling = UpscalingService()
 enhancement = EnhancementService()
+variations = VariationsService()
+
+
+variation_sessions: Dict[str, Dict] = {}
 
 
 class JobStatus(str, Enum):
@@ -116,6 +120,7 @@ async def health_check():
             "background_removal": True,
             "upscaling": True,
             "enhancement": True,
+            "variations": True,
         }
     )
 
@@ -623,6 +628,246 @@ async def compress_image_endpoint(
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Processing error: {str(e)}")
+
+
+class VariationItem(BaseModel):
+    id: str
+    type: str
+    description: str
+    url: str
+    preview_url: str
+
+
+class VariationsResponse(BaseModel):
+    session_id: str
+    original_url: str
+    variations: List[VariationItem]
+
+
+@app.post("/api/variations", response_model=VariationsResponse)
+async def generate_variations(
+    file: UploadFile = File(...),
+    output_format: str = Form("jpeg"),
+    quality: int = Form(90),
+):
+    """
+    Generate 5 AI variations of a product image.
+    
+    - **file**: Product image (JPEG, PNG, or WebP)
+    - **output_format**: Output format for variations
+    - **quality**: Output quality (1-100)
+    
+    Returns:
+    - **session_id**: ID to use when selecting a variation
+    - **original_url**: URL to fetch the original image
+    - **variations**: List of 5 variation options
+    
+    Variation types:
+    1. **clean_bg** - Clean white background
+    2. **enhanced** - Enhanced colors and sharpening
+    3. **studio** - Professional studio with soft shadow
+    4. **lifestyle** - Lifestyle context with gradient background
+    5. **high_contrast** - High contrast for social media
+    """
+    data = await file.read()
+    
+    is_valid, message = validate_image(data, file.filename)
+    if not is_valid:
+        raise HTTPException(status_code=400, detail=message)
+    
+    try:
+        image = load_image(data)
+        
+        generated_variations = variations.generate_variations(image)
+        
+        session_id = str(uuid.uuid4())
+        
+        output_fmt = ImageFormat(output_format.lower())
+        
+        session_data = {
+            "original": data,
+            "original_filename": file.filename,
+            "variations": {},
+            "created_at": datetime.utcnow(),
+        }
+        
+        variation_items = []
+        for var in generated_variations:
+            var_data = save_image(var.image, format=output_fmt, quality=quality)
+            
+            preview_image = create_thumbnail(var.image, (300, 300))
+            preview_data = save_image(preview_image, format=ImageFormat.JPEG, quality=80)
+            
+            session_data["variations"][var.id] = {
+                "type": var.type.value,
+                "data": var_data,
+                "preview": preview_data,
+                "description": var.description,
+            }
+            
+            variation_items.append(VariationItem(
+                id=var.id,
+                type=var.type.value,
+                description=var.description,
+                url=f"/api/variations/{session_id}/{var.id}",
+                preview_url=f"/api/variations/{session_id}/{var.id}/preview",
+            ))
+        
+        variation_sessions[session_id] = session_data
+        
+        return VariationsResponse(
+            session_id=session_id,
+            original_url=f"/api/variations/{session_id}/original",
+            variations=variation_items,
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Processing error: {str(e)}")
+
+
+@app.get("/api/variations/{session_id}/original")
+async def get_original_image(session_id: str):
+    """Get the original image from a variations session."""
+    if session_id not in variation_sessions:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    session = variation_sessions[session_id]
+    data = session["original"]
+    filename = session["original_filename"]
+    
+    ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else "jpeg"
+    
+    return Response(
+        content=data,
+        media_type=f"image/{ext}",
+        headers={"Content-Disposition": f'inline; filename="original.{ext}"'}
+    )
+
+
+@app.get("/api/variations/{session_id}/{variation_id}")
+async def get_variation_image(session_id: str, variation_id: str):
+    """Get a specific variation image."""
+    if session_id not in variation_sessions:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    session = variation_sessions[session_id]
+    
+    if variation_id not in session["variations"]:
+        raise HTTPException(status_code=404, detail="Variation not found")
+    
+    var_data = session["variations"][variation_id]
+    var_type = var_data["type"]
+    
+    return Response(
+        content=var_data["data"],
+        media_type="image/jpeg",
+        headers={"Content-Disposition": f'inline; filename="{var_type}.jpg"'}
+    )
+
+
+@app.get("/api/variations/{session_id}/{variation_id}/preview")
+async def get_variation_preview(session_id: str, variation_id: str):
+    """Get a thumbnail preview of a variation."""
+    if session_id not in variation_sessions:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    session = variation_sessions[session_id]
+    
+    if variation_id not in session["variations"]:
+        raise HTTPException(status_code=404, detail="Variation not found")
+    
+    var_data = session["variations"][variation_id]
+    
+    return Response(
+        content=var_data["preview"],
+        media_type="image/jpeg",
+        headers={"Content-Disposition": 'inline; filename="preview.jpg"'}
+    )
+
+
+class SelectVariationRequest(BaseModel):
+    session_id: str
+    variation_id: str
+
+
+class SelectVariationResponse(BaseModel):
+    success: bool
+    selected_type: str
+    image_url: str
+    message: str
+
+
+@app.post("/api/select-variation", response_model=SelectVariationResponse)
+async def select_variation(request: SelectVariationRequest):
+    """
+    Select a variation as the final product image.
+    
+    - **session_id**: Session ID from generate_variations
+    - **variation_id**: ID of the selected variation
+    
+    Returns the selected image and cleans up other variations.
+    """
+    if request.session_id not in variation_sessions:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    session = variation_sessions[request.session_id]
+    
+    if request.variation_id not in session["variations"]:
+        raise HTTPException(status_code=404, detail="Variation not found")
+    
+    selected = session["variations"][request.variation_id]
+    selected_type = selected["type"]
+    
+    final_url = f"/api/variations/{request.session_id}/{request.variation_id}/final"
+    
+    session["selected"] = request.variation_id
+    
+    for var_id in list(session["variations"].keys()):
+        if var_id != request.variation_id:
+            del session["variations"][var_id]
+    
+    return SelectVariationResponse(
+        success=True,
+        selected_type=selected_type,
+        image_url=final_url,
+        message=f"Selected '{selected_type}' variation as the final image",
+    )
+
+
+@app.get("/api/variations/{session_id}/{variation_id}/final")
+async def get_final_image(session_id: str, variation_id: str):
+    """Download the selected final variation image."""
+    if session_id not in variation_sessions:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    session = variation_sessions[session_id]
+    
+    if variation_id not in session["variations"]:
+        raise HTTPException(status_code=404, detail="Variation not found or not selected")
+    
+    var_data = session["variations"][variation_id]
+    var_type = var_data["type"]
+    
+    return Response(
+        content=var_data["data"],
+        media_type="image/jpeg",
+        headers={
+            "Content-Disposition": f'attachment; filename="product_{var_type}.jpg"',
+        }
+    )
+
+
+@app.delete("/api/variations/{session_id}")
+async def cleanup_session(session_id: str):
+    """Clean up a variations session and free memory."""
+    if session_id not in variation_sessions:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    del variation_sessions[session_id]
+    
+    return {"success": True, "message": "Session cleaned up"}
 
 
 if __name__ == "__main__":
