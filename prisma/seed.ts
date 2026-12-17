@@ -398,10 +398,47 @@ async function main() {
 
   console.log('✓ Created size charts');
 
+  // Seed UI translations from JSON files
+  console.log('Seeding UI translations...');
+  
+  const locales = ['en', 'ar', 'he'];
+  
+  // Helper to flatten nested object
+  function flattenObject(obj: Record<string, any>, prefix = ''): Record<string, string> {
+    const result: Record<string, string> = {};
+    for (const key in obj) {
+      const value = obj[key];
+      const newKey = prefix ? `${prefix}.${key}` : key;
+      if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+        Object.assign(result, flattenObject(value, newKey));
+      } else {
+        result[newKey] = String(value);
+      }
+    }
+    return result;
+  }
+
+  // Load and seed translations for each locale
+  for (const locale of locales) {
+    const messages = await import(`../messages/${locale}.json`);
+    const flat = flattenObject(messages.default || messages);
+    
+    for (const [key, value] of Object.entries(flat)) {
+      await prisma.translation.upsert({
+        where: { key_locale: { key, locale } },
+        update: { value },
+        create: { key, locale, value },
+      });
+    }
+    
+    console.log(`✓ Seeded ${Object.keys(flat).length} translations for ${locale}`);
+  }
+
   console.log('\n✅ Database seeded successfully!');
   console.log('   - 5 categories');
   console.log('   - 10 products with variants');
   console.log('   - 3 size charts');
+  console.log('   - UI translations for 3 locales');
   console.log('\nRun `npm run dev` to start the application.');
 }
 
