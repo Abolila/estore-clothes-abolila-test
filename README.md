@@ -1,4 +1,4 @@
-# ABOLILA Store - Admin Panel
+# أبوليلى Store - Admin Panel
 
 A modern, multilingual e-commerce admin panel built with Next.js 14, featuring comprehensive product management, order processing, and reporting capabilities.
 
@@ -13,7 +13,10 @@ A modern, multilingual e-commerce admin panel built with Next.js 14, featuring c
 - **Reports Dashboard** - Sales overview, charts, and CSV exports
 
 ### Admin Features
-- Role-based access (Admin, Staff)
+- Role-based access: Super Admin, Admin, Manager, Staff, Warehouse, Support, Developer
+- Permissions matrix at `/admin/settings/permissions`
+- Local AI model registry (works when image service is offline)
+- Product image variations (clean background, enhanced, studio, lifestyle, high contrast)
 - Global search across products, orders, customers
 - Bulk operations (delete, status change, price updates)
 - CSV import/export for products
@@ -64,10 +67,12 @@ npm run dev
 
 ### Default Credentials
 
-After running the seed script:
+After running the seed script ( **change these before production** ):
 
-- **Admin**: admin@abolila.com / admin123
+- **Super Admin**: admin@abolila.com / admin123
 - **Staff**: staff@abolila.com / staff123
+
+Staff can add and edit products but cannot access reports, settings, staff management, or orders.
 
 ## Project Structure
 

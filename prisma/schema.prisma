@@ -14,7 +14,7 @@ model User {
   password      String
   name          String
   phone         String?
-  role          String    @default("CUSTOMER") // ADMIN, STAFF, CUSTOMER
+  role          String    @default("CUSTOMER") // SUPER_ADMIN, ADMIN, MANAGER, STAFF, WAREHOUSE, SUPPORT, DEVELOPER, CUSTOMER
   avatar        String?
   isActive      Boolean   @default(true)
   createdAt     DateTime  @default(now())

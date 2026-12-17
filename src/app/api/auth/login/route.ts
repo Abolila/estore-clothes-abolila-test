@@ -19,6 +19,7 @@ import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { prisma } from '@/lib/db'
 import { verifyPassword, createSession } from '@/lib/auth'
+import { isAdminPanelRole } from '@/lib/permissions'
 
 export async function POST(request: Request) {
   try {
@@ -43,8 +44,7 @@ export async function POST(request: Request) {
       )
     }
 
-    // Check if user is admin or staff
-    if (!['ADMIN', 'STAFF'].includes(user.role)) {
+    if (!isAdminPanelRole(user.role)) {
       return NextResponse.json(
         { error: 'Access denied' },
         { status: 403 }

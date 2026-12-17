@@ -26,12 +26,12 @@ async function main() {
   const adminPassword = await bcrypt.hash('admin123', 12)
   const admin = await prisma.user.upsert({
     where: { email: 'admin@abolila.com' },
-    update: {},
+    update: { role: 'SUPER_ADMIN' },
     create: {
       email: 'admin@abolila.com',
       password: adminPassword,
       name: 'Admin',
-      role: 'ADMIN',
+      role: 'SUPER_ADMIN',
       phone: '+972501234567',
     },
   })
@@ -219,8 +219,8 @@ async function main() {
 
   console.log('🎉 Database seeding completed!')
   console.log('')
-  console.log('Login credentials:')
-  console.log('  Admin: admin@abolila.com / admin123')
+  console.log('Login credentials (MUST change before production):')
+  console.log('  Super Admin: admin@abolila.com / admin123')
   console.log('  Staff: staff@abolila.com / staff123')
 }
 

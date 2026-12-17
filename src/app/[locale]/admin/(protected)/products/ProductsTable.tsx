@@ -49,6 +49,8 @@ interface ProductsTableProps {
   searchQuery: string
   page: number
   totalPages: number
+  canDelete?: boolean
+  canDuplicate?: boolean
 }
 
 export function ProductsTable({
@@ -58,6 +60,8 @@ export function ProductsTable({
   searchQuery,
   page,
   totalPages,
+  canDelete = false,
+  canDuplicate = false,
 }: ProductsTableProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [search, setSearch] = useState(searchQuery)
@@ -208,7 +212,7 @@ export function ProductsTable({
       </div>
 
       {/* Bulk Actions */}
-      {selectedIds.length > 0 && (
+      {selectedIds.length > 0 && canDelete && (
         <div className="flex items-center gap-4 rounded-lg bg-muted p-3">
           <span className="text-sm font-medium">
             {selectedIds.length} selected
@@ -363,22 +367,26 @@ export function ProductsTable({
                             <Edit className="h-4 w-4" />
                           </Button>
                         </Link>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          title="Duplicate"
-                          onClick={() => handleDuplicate(product.id)}
-                        >
-                          <Copy className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          title="Delete"
-                          onClick={() => setDeleteModal({ open: true, id: product.id })}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
+                        {canDuplicate && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Duplicate"
+                            onClick={() => handleDuplicate(product.id)}
+                          >
+                            <Copy className="h-4 w-4" />
+                          </Button>
+                        )}
+                        {canDelete && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Delete"
+                            onClick={() => setDeleteModal({ open: true, id: product.id })}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>

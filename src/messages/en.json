@@ -41,7 +41,11 @@
     "inventory": "Inventory",
     "reports": "Reports",
     "settings": "Settings",
-    "customers": "Customers"
+    "customers": "Customers",
+    "marketing": "Marketing",
+    "ai": "AI models",
+    "translations": "Translations",
+    "permissions": "Permissions"
   },
   "dashboard": {
     "title": "Dashboard",

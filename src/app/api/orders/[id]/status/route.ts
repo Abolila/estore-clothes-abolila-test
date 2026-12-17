@@ -13,7 +13,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
-import { getSession } from '@/lib/auth'
+import { requirePermission } from '@/lib/api-auth'
 
 interface RouteParams {
   params: { id: string }
@@ -38,10 +38,9 @@ const STATUS_TRANSITIONS: Record<string, string[]> = {
  */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
-    const user = await getSession()
-    if (!user || !['ADMIN', 'STAFF'].includes(user.role)) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+    const auth = await requirePermission('orders.update')
+    if (auth instanceof NextResponse) return auth
+    const { user } = auth
 
     const { status, note } = await request.json()
 

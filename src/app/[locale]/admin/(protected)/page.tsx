@@ -27,6 +27,7 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import Link from 'next/link'
+import { AdminPageGate } from '@/components/admin/AdminPageGate'
 
 interface DashboardProps {
   params: { locale: string }
@@ -243,6 +244,7 @@ export default async function DashboardPage({ params: { locale } }: DashboardPro
   const stats = await getDashboardStats()
 
   return (
+    <AdminPageGate locale={locale} route="dashboard">
     <div className="space-y-6">
       {/* Page Header */}
       <div>
@@ -297,5 +299,6 @@ export default async function DashboardPage({ params: { locale } }: DashboardPro
         </div>
       </div>
     </div>
+    </AdminPageGate>
   )
 }

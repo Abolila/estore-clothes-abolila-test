@@ -41,7 +41,11 @@
     "inventory": "מלאי",
     "reports": "דוחות",
     "settings": "הגדרות",
-    "customers": "לקוחות"
+    "customers": "לקוחות",
+    "marketing": "שיווק",
+    "ai": "מודלי AI",
+    "translations": "תרגומים",
+    "permissions": "הרשאות"
   },
   "dashboard": {
     "title": "לוח בקרה",

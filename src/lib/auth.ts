@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { prisma } from './db'
 import bcrypt from 'bcryptjs'
+import { isAdminPanelRole, hasPermission, type Permission } from './permissions'
 
 export interface AuthUser {
   id: string
@@ -64,5 +65,12 @@ export async function deleteSession(token: string): Promise<void> {
 
 export async function isAdmin(): Promise<boolean> {
   const user = await getSession()
-  return user?.role === 'ADMIN' || user?.role === 'STAFF'
+  return Boolean(user && isAdminPanelRole(user.role))
+}
+
+export async function sessionHasPermission(
+  permission: Permission
+): Promise<boolean> {
+  const user = await getSession()
+  return Boolean(user && hasPermission(user.role, permission))
 }
