@@ -654,8 +654,8 @@ export function generateOrderConfirmationMessage(
   locale: string
 ): string {
   const messages: Record<string, string> = {
-    ar: `شكراً ${customerName}! 🎉\n\nتم استلام طلبك رقم ${orderNumber} بنجاح.\nسنتصل بك قريباً لتأكيد الطلب والتوصيل.\n\nمتجر أبوليلا`,
-    he: `תודה ${customerName}! 🎉\n\nהזמנתך מספר ${orderNumber} התקבלה בהצלחה.\nניצור איתך קשר בקרוב לאישור ומשלוח.\n\nחנות אבולילא`,
+    ar: `شكراً ${customerName}! 🎉\n\nتم استلام طلبك رقم ${orderNumber} بنجاح.\nسنتصل بك قريباً لتأكيد الطلب والتوصيل.\n\nمتجر أبوليلى`,
+    he: `תודה ${customerName}! 🎉\n\nהזמנתך מספר ${orderNumber} התקבלה בהצלחה.\nניצור איתך קשר בקרוב לאישור ומשלוח.\n\nחנות אבוליילי`,
     en: `Thank you ${customerName}! 🎉\n\nYour order ${orderNumber} has been received.\nWe'll contact you soon to confirm and deliver.\n\nABOLILA Store`,
   };
   

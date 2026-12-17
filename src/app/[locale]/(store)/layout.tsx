@@ -88,7 +88,7 @@ async function Footer({ locale }: { locale: string }) {
           <div>
             <h3 className="mb-4 text-lg font-bold">ABOLILA STORE</h3>
             <p className="text-sm text-gray-600">
-              متجر أبوليلا للملابس والأحذية
+              متجر أبوليلى للملابس والأحذية
             </p>
           </div>
           <div>

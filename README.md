@@ -1,6 +1,6 @@
 # ABOLILA STORE
 
-متجر أبوليلا للملابس والأحذية - Palestinian clothing and footwear e-commerce store.
+متجر أبوليلى للملابس والأحذية - Palestinian clothing and footwear e-commerce store.
 
 ## Features
 
