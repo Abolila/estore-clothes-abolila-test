@@ -1,6 +1,6 @@
 # ABOLILA STORE — status
 
-Updated: 17 Dec 2026. Brand: أبوليلى (one word). Hebrew: אבוליילי. Locales: ar, en, he. Checkout is cash on delivery only.
+Updated: 17 Dec 2026. Brand: أبوليلى (one word). Hebrew: אבולيילי. Locales: ar, en, he. Checkout is cash on delivery only.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
