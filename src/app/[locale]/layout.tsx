@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
 import { Inter, Playfair_Display } from 'next/font/google';
-import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { locales, type Locale, isRtl } from '@/i18n';
 import '../globals.css';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
+import IntlProvider from '@/components/layout/IntlProvider';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -37,17 +36,17 @@ export default async function LocaleLayout({ children, params: { locale } }: Pro
     notFound();
   }
 
-  const messages = await getMessages();
+  const messages = (await import(`../../../messages/${locale}.json`)).default;
   const dir = isRtl(locale as Locale) ? 'rtl' : 'ltr';
 
   return (
     <html lang={locale} dir={dir} className={`${inter.variable} ${playfair.variable}`}>
       <body className="min-h-screen flex flex-col">
-        <NextIntlClientProvider messages={messages}>
+        <IntlProvider locale={locale} messages={messages}>
           <Header />
           <main className="flex-1">{children}</main>
-          <Footer />
-        </NextIntlClientProvider>
+          <Footer locale={locale} />
+        </IntlProvider>
       </body>
     </html>
   );

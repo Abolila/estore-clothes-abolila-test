@@ -32,19 +32,71 @@ model CategoryTranslation {
 }
 
 model Product {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  categoryId  String
-  category    Category @relation(fields: [categoryId], references: [id])
-  price       Float
-  comparePrice Float?
-  images      ProductImage[]
-  variants    ProductVariant[]
-  translations ProductTranslation[]
-  featured    Boolean  @default(false)
-  active      Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  categoryId      String
+  category        Category @relation(fields: [categoryId], references: [id])
+  price           Float
+  comparePrice    Float?
+  images          ProductImage[]
+  variants        ProductVariant[]
+  translations    ProductTranslation[]
+  attributeValues ProductAttributeValue[]
+  outfitSlot      String?
+  gender          String?
+  styleTags       String?
+  occasionTags    String?
+  featured        Boolean  @default(false)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([outfitSlot])
+  @@index([gender])
+}
+
+model AttributeTemplate {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  categorySlug String?
+  fields       AttributeField[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AttributeField {
+  id           String   @id @default(cuid())
+  templateId   String
+  template     AttributeTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  key          String
+  type         String   @default("text")
+  options      String?
+  sortOrder    Int      @default(0)
+  translations AttributeFieldTranslation[]
+
+  @@unique([templateId, key])
+}
+
+model AttributeFieldTranslation {
+  id      String @id @default(cuid())
+  fieldId String
+  field   AttributeField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  locale  String
+  label   String
+
+  @@unique([fieldId, locale])
+}
+
+model ProductAttributeValue {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  fieldKey  String
+  value     String
+
+  @@unique([productId, fieldKey])
+  @@index([productId])
 }
 
 model ProductTranslation {

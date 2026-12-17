@@ -21,6 +21,7 @@ const navItems = [
   { key: 'kids', href: '/category/kids' },
   { key: 'shoes', href: '/category/shoes' },
   { key: 'accessories', href: '/category/accessories' },
+  { key: 'outfitBuilder', href: '/outfit-builder', highlight: true },
 ];
 
 export default function Header() {
@@ -54,14 +55,15 @@ export default function Header() {
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-8">
+            <nav className="hidden lg:flex items-center gap-[21px]">
               {navItems.map((item) => (
                 <Link
                   key={item.key}
                   href={`/${locale}${item.href}`}
                   className={cn(
                     'text-sm uppercase tracking-wider link-underline py-2',
-                    pathname.includes(item.href) && 'font-semibold'
+                    pathname.includes(item.href) && 'font-semibold',
+                    'highlight' in item && item.highlight && 'font-semibold'
                   )}
                 >
                   {t(item.key)}

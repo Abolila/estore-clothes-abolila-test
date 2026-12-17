@@ -20,6 +20,12 @@ export default function AdminLayout({ children, params: { locale } }: AdminLayou
             <Link href={`/${locale}/admin/translations`} className="hover:text-primary-300 transition-colors">
               Translations
             </Link>
+            <Link href={`/${locale}/admin/attribute-templates`} className="hover:text-primary-300 transition-colors">
+              Attributes
+            </Link>
+            <Link href={`/${locale}/admin/product-attributes`} className="hover:text-primary-300 transition-colors">
+              Product values
+            </Link>
             <Link href={`/${locale}`} className="hover:text-primary-300 transition-colors">
               View Store →
             </Link>
