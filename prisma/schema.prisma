@@ -1,0 +1,295 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User & Authentication
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String
+  name          String
+  phone         String?
+  role          String    @default("CUSTOMER") // ADMIN, STAFF, CUSTOMER
+  avatar        String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  orders        Order[]
+  auditLogs     AuditLog[]
+  sessions      Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Categories
+model Category {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  nameAr      String
+  nameEn      String
+  nameHe      String
+  descriptionAr String?
+  descriptionEn String?
+  descriptionHe String?
+  image       String?
+  parentId    String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  parent      Category?  @relation("CategoryToCategory", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryToCategory")
+  products    Product[]
+}
+
+// Products
+model Product {
+  id              String    @id @default(cuid())
+  sku             String    @unique
+  slug            String    @unique
+  nameAr          String
+  nameEn          String
+  nameHe          String
+  descriptionAr   String?
+  descriptionEn   String?
+  descriptionHe   String?
+  price           Float
+  compareAtPrice  Float?
+  costPrice       Float?
+  categoryId      String?
+  status          String    @default("DRAFT") // ACTIVE, DRAFT, ARCHIVED
+  isFeatured      Boolean   @default(false)
+  metaTitleAr     String?
+  metaTitleEn     String?
+  metaTitleHe     String?
+  metaDescriptionAr String?
+  metaDescriptionEn String?
+  metaDescriptionHe String?
+  tags            String?   // comma-separated
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  category        Category? @relation(fields: [categoryId], references: [id])
+  images          ProductImage[]
+  variants        ProductVariant[]
+  orderItems      OrderItem[]
+  activityLogs    ActivityLog[]
+}
+
+model ProductImage {
+  id          String   @id @default(cuid())
+  productId   String
+  url         String
+  thumbnailUrl String?
+  altText     String?
+  sortOrder   Int      @default(0)
+  isPrimary   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductVariant {
+  id          String   @id @default(cuid())
+  productId   String
+  sku         String   @unique
+  size        String?
+  color       String?
+  colorCode   String?  // hex color
+  price       Float?   // override product price if set
+  stock       Int      @default(0)
+  lowStockThreshold Int @default(5)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItems  OrderItem[]
+  stockLogs   StockLog[]
+}
+
+// Stock Management
+model StockLog {
+  id          String   @id @default(cuid())
+  variantId   String
+  quantity    Int      // positive for addition, negative for reduction
+  reason      String   // SALE, RETURN, ADJUSTMENT, RESTOCK, DAMAGE
+  note        String?
+  userId      String?
+  createdAt   DateTime @default(now())
+
+  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+}
+
+// Orders
+model Order {
+  id              String    @id @default(cuid())
+  orderNumber     String    @unique
+  userId          String?
+  status          String    @default("NEW") // NEW, CONFIRMED, PREPARING, OUT_FOR_DELIVERY, DELIVERED, CANCELLED, RETURNED
+  customerName    String
+  customerEmail   String?
+  customerPhone   String
+  shippingAddress String
+  shippingCity    String
+  shippingZone    String?
+  deliveryCompany String?
+  trackingNumber  String?
+  subtotal        Float
+  shippingCost    Float     @default(0)
+  tax             Float     @default(0)
+  discount        Float     @default(0)
+  total           Float
+  paymentMethod   String    @default("COD") // COD, CARD, TRANSFER
+  paymentStatus   String    @default("PENDING") // PENDING, PAID, REFUNDED
+  notes           String?
+  internalNotes   String?
+  cancelReason    String?
+  returnReason    String?
+  returnStatus    String?   // REQUEST, APPROVED, REJECTED, RECEIVED, REFUNDED
+  refundStatus    String?   // PENDING, COMPLETED
+  refundAmount    Float?
+  expectedDeliveryDate DateTime?
+  sentToDeliveryAt DateTime?
+  deliveredAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user            User?     @relation(fields: [userId], references: [id])
+  items           OrderItem[]
+  statusHistory   OrderStatusHistory[]
+  activityLogs    ActivityLog[]
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  productId   String
+  variantId   String?
+  nameAr      String
+  nameEn      String
+  nameHe      String
+  size        String?
+  color       String?
+  price       Float
+  quantity    Int
+  total       Float
+  createdAt   DateTime @default(now())
+
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id])
+  variant     ProductVariant? @relation(fields: [variantId], references: [id])
+}
+
+model OrderStatusHistory {
+  id        String   @id @default(cuid())
+  orderId   String
+  status    String
+  note      String?
+  userId    String?
+  createdAt DateTime @default(now())
+
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+// Delivery Zones
+model DeliveryZone {
+  id          String   @id @default(cuid())
+  nameAr      String
+  nameEn      String
+  nameHe      String
+  rate        Float
+  estimatedDays Int    @default(3)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  cities      DeliveryCity[]
+}
+
+model DeliveryCity {
+  id          String   @id @default(cuid())
+  zoneId      String
+  nameAr      String
+  nameEn      String
+  nameHe      String
+  rate        Float?   // override zone rate if set
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  zone        DeliveryZone @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+}
+
+// Store Settings
+model StoreSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  updatedAt   DateTime @updatedAt
+}
+
+// Activity Log (for user funnel tracking)
+model ActivityLog {
+  id        String   @id @default(cuid())
+  sessionId String
+  action    String   // view_product, add_to_cart, start_checkout, complete_order, cancel_order, return_order
+  productId String?
+  orderId   String?
+  metadata  String?  // JSON string for SQLite
+  createdAt DateTime @default(now())
+
+  product   Product? @relation(fields: [productId], references: [id])
+  order     Order?   @relation(fields: [orderId], references: [id])
+
+  @@index([sessionId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+// Audit Log (for admin actions)
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String   // CREATE, UPDATE, DELETE, LOGIN, LOGOUT, STATUS_CHANGE
+  entity    String   // Product, Order, User, etc.
+  entityId  String?
+  oldValue  String?  // JSON string
+  newValue  String?  // JSON string
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@index([entity, entityId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// Translation Management
+model Translation {
+  id        String   @id @default(cuid())
+  key       String   // e.g., "home.hero.title", "product.addToCart"
+  locale    String   // ar, en, he
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@unique([key, locale])
+  @@index([key])
+  @@index([locale])
+}
