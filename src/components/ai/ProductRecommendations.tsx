@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import ProductCard from '@/components/product/ProductCard';
 
 /**
@@ -208,6 +209,7 @@ interface RecentlyViewedProps {
 const RECENTLY_VIEWED_KEY = 'abolila_recently_viewed';
 
 export function RecentlyViewed({ locale, excludeProductId, maxItems = 6 }: RecentlyViewedProps) {
+  const t = useTranslations('discovery');
   const [products, setProducts] = useState<Product[]>([]);
 
   useEffect(() => {
@@ -239,7 +241,7 @@ export function RecentlyViewed({ locale, excludeProductId, maxItems = 6 }: Recen
   return (
     <section className="py-8 bg-primary-50">
       <div className="container mx-auto px-4">
-        <h2 className="font-medium text-lg mb-4">Recently Viewed</h2>
+        <h2 className="font-display text-2xl mb-phi-4">{t('recentlyViewed')}</h2>
         <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-4">
           {products.map((product) => (
             <div key={product.id} className="flex-shrink-0 w-40 md:w-48">

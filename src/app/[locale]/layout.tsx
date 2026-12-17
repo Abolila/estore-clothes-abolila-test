@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter, Playfair_Display } from 'next/font/google';
 import { notFound } from 'next/navigation';
+import { unstable_setRequestLocale } from 'next-intl/server';
 import { locales, type Locale, isRtl } from '@/i18n';
 import '../globals.css';
 import Header from '@/components/layout/Header';
@@ -17,10 +18,11 @@ const playfair = Playfair_Display({
   variable: '--font-playfair',
 });
 
-export const metadata: Metadata = {
-  title: 'ABOLILA - Premium Fashion Store',
-  description: 'Discover premium fashion at ABOLILA. Shop the latest trends in men\'s, women\'s, and kids\' clothing.',
-};
+export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
+  unstable_setRequestLocale(locale);
+  const { homeMetadata: meta } = await import('@/lib/seo');
+  return meta(locale);
+}
 
 interface Props {
   children: React.ReactNode;
@@ -35,6 +37,7 @@ export default async function LocaleLayout({ children, params: { locale } }: Pro
   if (!locales.includes(locale as Locale)) {
     notFound();
   }
+  unstable_setRequestLocale(locale);
 
   const messages = (await import(`../../../messages/${locale}.json`)).default;
   const dir = isRtl(locale as Locale) ? 'rtl' : 'ltr';

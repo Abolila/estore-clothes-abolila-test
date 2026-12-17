@@ -10,7 +10,9 @@ import {
   XMarkIcon,
   MagnifyingGlassIcon,
   ShoppingBagIcon,
+  HeartIcon,
 } from '@heroicons/react/24/outline';
+import CartBadge from './CartBadge';
 import SearchModal from '@/components/search/SearchModal';
 import LocaleSwitcher from './LocaleSwitcher';
 import { cn } from '@/lib/utils';
@@ -27,6 +29,7 @@ const navItems = [
 export default function Header() {
   const t = useTranslations('nav');
   const tCommon = useTranslations('common');
+  const storeName = tCommon('storeName');
   const { locale } = useParams();
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -51,7 +54,7 @@ export default function Header() {
               href={`/${locale}`}
               className="font-display text-2xl md:text-3xl tracking-tight hover:opacity-80 transition-opacity"
             >
-              ABOLILA
+              {storeName}
             </Link>
 
             {/* Desktop Navigation */}
@@ -84,14 +87,20 @@ export default function Header() {
               <LocaleSwitcher />
 
               <Link
+                href={`/${locale}/wishlist`}
+                className="p-2 hover:bg-primary-100 rounded-lg transition-colors"
+                aria-label={tCommon('wishlistNav')}
+              >
+                <HeartIcon className="w-5 h-5" />
+              </Link>
+
+              <Link
                 href={`/${locale}/cart`}
                 className="p-2 hover:bg-primary-100 rounded-lg transition-colors relative"
                 aria-label={tCommon('cart')}
               >
                 <ShoppingBagIcon className="w-5 h-5" />
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-black text-white text-xs flex items-center justify-center rounded-full">
-                  0
-                </span>
+                <CartBadge />
               </Link>
             </div>
           </div>
@@ -116,7 +125,7 @@ export default function Header() {
                 className="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white z-50 shadow-xl"
               >
                 <div className="flex items-center justify-between p-4 border-b">
-                  <span className="font-display text-xl">ABOLILA</span>
+                  <span className="font-display text-xl">{storeName}</span>
                   <button
                     onClick={() => setMobileMenuOpen(false)}
                     className="p-2 hover:bg-primary-100 rounded-lg"

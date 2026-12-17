@@ -3,7 +3,7 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 /**
- * Seed script for ABOLILA Store
+ * Seed script for AboLila store
  * 
  * Creates:
  * - 5 categories: Men, Women, Kids, Shoes, Accessories
