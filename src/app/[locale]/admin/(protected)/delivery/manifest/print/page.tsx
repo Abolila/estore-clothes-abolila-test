@@ -33,12 +33,23 @@ export default async function ManifestPrintPage({
   const manifestDate =
     searchParams.date || new Date().toISOString().slice(0, 10)
 
+  const settingsRows = await prisma.storeSetting.findMany({
+    where: {
+      key: { in: ['store_name', 'store_name_ar', 'store_name_he'] },
+    },
+  })
+  const storeSettings: Record<string, string> = {}
+  for (const row of settingsRows) {
+    storeSettings[row.key] = row.value
+  }
+
   return (
     <DailyManifest
       orders={orders}
       companyName={companyName}
       manifestDate={manifestDate}
       locale={locale}
+      storeSettings={storeSettings}
     />
   )
 }

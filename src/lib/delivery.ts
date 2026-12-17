@@ -38,3 +38,23 @@ export function codNotice(locale: string): string {
   if (locale === 'he') return COD_NOTICE.he
   return COD_NOTICE.en
 }
+
+const STORE_NAME_DEFAULTS = {
+  en: 'AboLila',
+  ar: 'أبوليلى',
+  he: 'אבוליילי',
+} as const
+
+/** Store brand for UI and print, from settings with locale defaults */
+export function storeDisplayName(
+  settings: Record<string, string>,
+  locale: string
+): string {
+  if (locale === 'ar') {
+    return settings.store_name_ar || STORE_NAME_DEFAULTS.ar
+  }
+  if (locale === 'he') {
+    return settings.store_name_he || STORE_NAME_DEFAULTS.he
+  }
+  return settings.store_name || STORE_NAME_DEFAULTS.en
+}

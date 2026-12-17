@@ -236,8 +236,9 @@ async function main() {
 
   // Create store settings
   const settings = [
-    { key: 'store_name', value: 'ABOLILA Store' },
+    { key: 'store_name', value: 'AboLila' },
     { key: 'store_name_ar', value: 'أبوليلى' },
+    { key: 'store_name_he', value: 'אבוליילי' },
     { key: 'store_email', value: 'info@abolila.com' },
     { key: 'store_phone', value: '+972501234567' },
     { key: 'store_address', value: 'Tel Aviv, Israel' },

@@ -20,8 +20,8 @@ import '../globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'ABOLILA Store',
-  description: 'Admin Panel for ABOLILA Clothing Store',
+  title: 'AboLila',
+  description: 'Admin panel for AboLila',
 }
 
 interface RootLayoutProps {

@@ -6,6 +6,7 @@ import { formatPrice } from '@/lib/utils'
 import { Button } from '@/components/admin/ui'
 import { Printer, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
+import { storeDisplayName } from '@/lib/delivery'
 
 type Order = {
   id: string
@@ -36,7 +37,7 @@ export function CourierLabel({
   locale: string
 }) {
   const printRef = useRef<HTMLDivElement>(null)
-  const storeName = storeSettings.store_name_ar || 'أبوليلى'
+  const storeName = storeDisplayName(storeSettings, locale)
   const pieces = order.items.reduce((s, i) => s + i.quantity, 0)
   const boxClass =
     format === 'thermal'

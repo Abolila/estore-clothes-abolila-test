@@ -6,7 +6,7 @@ import { formatPrice } from '@/lib/utils'
 import { Button } from '@/components/admin/ui'
 import { Printer, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
-import { codNotice } from '@/lib/delivery'
+import { codNotice, storeDisplayName } from '@/lib/delivery'
 
 type Order = {
   id: string
@@ -47,10 +47,7 @@ export function CustomerReceipt({
   locale: string
 }) {
   const printRef = useRef<HTMLDivElement>(null)
-  const storeName =
-    locale === 'ar'
-      ? storeSettings.store_name_ar || 'أبوليلى'
-      : storeSettings.store_name || 'أبوليلى'
+  const storeName = storeDisplayName(storeSettings, locale)
 
   const boxClass =
     format === 'thermal'

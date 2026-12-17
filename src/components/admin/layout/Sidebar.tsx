@@ -33,6 +33,7 @@ import {
   canAccessAdminRoute,
   type AdminRouteKey,
 } from '@/lib/permissions'
+import { storeDisplayName } from '@/lib/delivery'
 
 interface NavItem {
   route: AdminRouteKey
@@ -44,10 +45,13 @@ interface NavItem {
 export function Sidebar({
   locale,
   role,
+  storeSettings = {},
 }: {
   locale: string
   role: string
+  storeSettings?: Record<string, string>
 }) {
+  const brandName = storeDisplayName(storeSettings, locale)
   const [collapsed, setCollapsed] = useState(false)
   const pathname = usePathname()
   const t = useTranslations('nav')
@@ -92,7 +96,7 @@ export function Sidebar({
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Tag className="h-5 w-5" />
             </div>
-            <span className="text-lg font-bold">أبوليلى</span>
+            <span className="text-lg font-bold">{brandName}</span>
           </Link>
         )}
         <button
@@ -145,7 +149,7 @@ export function Sidebar({
 
       <div className="border-t p-4">
         {!collapsed && (
-          <p className="text-xs text-muted-foreground">© 2024 أبوليلى</p>
+          <p className="text-xs text-muted-foreground">© 2024 {brandName}</p>
         )}
       </div>
     </aside>

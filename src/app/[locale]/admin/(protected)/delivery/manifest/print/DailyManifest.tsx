@@ -4,6 +4,7 @@ import { Button } from '@/components/admin/ui'
 import { formatPrice } from '@/lib/utils'
 import { Printer, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
+import { storeDisplayName } from '@/lib/delivery'
 
 export type ManifestOrder = {
   id: string
@@ -22,13 +23,16 @@ export function DailyManifest({
   companyName,
   manifestDate,
   locale,
+  storeSettings = {},
 }: {
   orders: ManifestOrder[]
   companyName: string | null
   manifestDate: string
   locale: string
+  storeSettings?: Record<string, string>
 }) {
   const totalCod = orders.reduce((s, o) => s + o.total, 0)
+  const brand = storeDisplayName(storeSettings, locale)
 
   return (
     <>
@@ -45,7 +49,7 @@ export function DailyManifest({
       <div className="mx-auto max-w-4xl pt-20 print:pt-0">
         <div className="print-a5 bg-white p-8 shadow-lg print:shadow-none">
           <header className="border-b pb-4">
-            <h1 className="text-2xl font-bold">أبوليلى — Daily manifest</h1>
+            <h1 className="text-2xl font-bold">{brand} — Daily manifest</h1>
             <p className="text-sm text-gray-600">Date: {manifestDate}</p>
             {companyName && (
               <p className="text-sm">

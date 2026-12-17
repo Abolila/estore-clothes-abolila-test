@@ -9,6 +9,7 @@
 import { useRef } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { formatPrice } from '@/lib/utils'
+import { storeDisplayName } from '@/lib/delivery'
 import { Button } from '@/components/admin/ui'
 import { Printer, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
@@ -52,7 +53,7 @@ export function DeliverySlip({
     window.print()
   }
 
-  const storeName = storeSettings.store_name || 'ABOLILA Store'
+  const storeName = storeDisplayName(storeSettings, locale)
   const storePhone = storeSettings.store_phone || ''
   const storeAddress = storeSettings.store_address || ''
 
