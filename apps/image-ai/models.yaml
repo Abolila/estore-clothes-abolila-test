@@ -1,0 +1,58 @@
+# أبوليلى (ABOLILA) Image AI — model catalog
+# Optional ONNX files are drop-ins under models/ (see docs/AI_MODELS.md).
+# POST /api/models/reload re-reads this file and models.local.yaml without restart.
+
+version: 1
+
+active:
+  upscale: pillow-lanczos
+  background: rembg-u2net
+
+models:
+  - id: pillow-lanczos
+    name: Pillow LANCZOS
+    capability: upscale
+    backend: pillow
+    builtin: true
+    description_ar: تكبير افتراضي بواسطة Pillow (وضع المعالج فقط، بدون ملفات إضافية).
+    description_en: Default CPU upscaling via Pillow; no extra model files.
+
+  - id: rembg-u2net
+    name: rembg U²-Net
+    capability: background
+    backend: rembg
+    builtin: true
+    description_en: Default background removal via rembg (ONNX CPU, downloaded on first use).
+
+  - id: realesrgan-x4plus-anime
+    name: Real-ESRGAN x4plus anime
+    capability: upscale
+    backend: onnx
+    origin: Tencent ARC (China)
+    license: BSD-3-Clause
+    scale: 4
+    path: models/realesrgan-x4plus-anime.onnx
+    optional: true
+    description_en: Anime-optimized 4x super-resolution for stylized product art on CPU.
+
+  - id: realesrgan-x4plus
+    name: Real-ESRGAN x4plus
+    capability: upscale
+    backend: onnx
+    origin: Tencent ARC (China)
+    license: BSD-3-Clause
+    scale: 4
+    path: models/realesrgan-x4plus.onnx
+    optional: true
+    description_en: General-purpose photo 4x super-resolution for fashion and texture detail.
+
+  - id: realesr-animevideov3
+    name: Real-ESRGAN anime video v3
+    capability: upscale
+    backend: onnx
+    origin: Tencent ARC (China)
+    license: BSD-3-Clause
+    scale: 4
+    path: models/realesr-animevideov3.onnx
+    optional: true
+    description_en: Anime video v3 upscaler for animated WebP/GIF frames exported as stills.

@@ -1,9 +1,12 @@
-"""Image upscaling service using Pillow (CPU-friendly, no GPU required)."""
+"""Image upscaling — Pillow by default; optional ONNX Real-ESRGAN drop-ins."""
 
 from enum import Enum
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from PIL import Image, ImageFilter, ImageEnhance
+
+if TYPE_CHECKING:
+    from services.model_registry import ModelRegistry
 
 
 class UpscaleMethod(str, Enum):
@@ -13,8 +16,23 @@ class UpscaleMethod(str, Enum):
 
 
 class UpscalingService:
-    """Service for upscaling images using Pillow resampling methods (CPU only)."""
-    
+    """CPU upscaling via Pillow or optional local ONNX super-resolution models."""
+
+    def __init__(self, registry: Optional["ModelRegistry"] = None):
+        self._registry = registry
+        self._onnx_service = None
+
+    def _onnx_upscaler(self):
+        if self._onnx_service is None:
+            from services.onnx_upscale import OnnxUpscaleService
+
+            if self._registry is None:
+                from services.model_registry import get_model_registry
+
+                self._registry = get_model_registry()
+            self._onnx_service = OnnxUpscaleService(self._registry)
+        return self._onnx_service
+
     def upscale(
         self,
         image: Image.Image,
@@ -36,10 +54,22 @@ class UpscalingService:
         """
         if scale not in (2, 4):
             raise ValueError("Scale must be 2 or 4")
-        
+
+        active = None
+        if self._registry is not None:
+            active = self._registry.active_upscale_model()
+        if active is not None and active.backend == "onnx" and self._registry.is_usable(active):
+            try:
+                result = self._onnx_upscaler().upscale(image, active, target_scale=scale)
+                if sharpen:
+                    result = self._post_process(result)
+                return result
+            except Exception as exc:
+                print(f"ONNX upscale failed ({active.id}): {exc}, using Pillow fallback")
+
         if method is None:
             method = UpscaleMethod.LANCZOS
-        
+
         result = self._upscale_pillow(image, scale, method)
         
         if sharpen:
