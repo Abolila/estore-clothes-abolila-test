@@ -14,9 +14,12 @@
 import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { prisma } from '@/lib/db'
+import { getSession } from '@/lib/auth'
+import { hasPermission } from '@/lib/permissions'
+import { AdminPageGate } from '@/components/admin/AdminPageGate'
 import { ProductsTable } from './ProductsTable'
 import { Button } from '@/components/admin/ui'
-import { Plus, Download, Upload } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import Link from 'next/link'
 
 interface ProductsPageProps {
@@ -77,6 +80,11 @@ export default async function ProductsPage({
 }: ProductsPageProps) {
   const t = await getTranslations('products')
 
+  const user = await getSession()
+  const role = user?.role ?? 'CUSTOMER'
+  const canCreate = hasPermission(role, 'products.create')
+  const canDelete = hasPermission(role, 'products.delete')
+
   const [{ products, total, page, totalPages }, categories] = await Promise.all([
     getProducts({
       status: searchParams.status,
@@ -87,6 +95,7 @@ export default async function ProductsPage({
   ])
 
   return (
+    <AdminPageGate locale={locale} route="products">
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -98,21 +107,13 @@ export default async function ProductsPage({
         </div>
 
         <div className="flex items-center gap-3">
-          <Link href={`/${locale}/admin/products/import`}>
-            <Button variant="outline" leftIcon={<Upload className="h-4 w-4" />}>
-              Import CSV
-            </Button>
-          </Link>
-          <Link href={`/${locale}/admin/products/export`}>
-            <Button variant="outline" leftIcon={<Download className="h-4 w-4" />}>
-              Export
-            </Button>
-          </Link>
-          <Link href={`/${locale}/admin/products/new`}>
-            <Button leftIcon={<Plus className="h-4 w-4" />}>
-              {t('addProduct')}
-            </Button>
-          </Link>
+          {canCreate && (
+            <Link href={`/${locale}/admin/products/new`}>
+              <Button leftIcon={<Plus className="h-4 w-4" />}>
+                {t('addProduct')}
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
 
@@ -126,8 +127,11 @@ export default async function ProductsPage({
           searchQuery={searchParams.search || ''}
           page={page}
           totalPages={totalPages}
+          canDelete={canDelete}
+          canDuplicate={canCreate}
         />
       </Suspense>
     </div>
+    </AdminPageGate>
   )
 }

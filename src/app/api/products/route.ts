@@ -17,7 +17,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
-import { getSession } from '@/lib/auth'
+import { requirePermission } from '@/lib/api-auth'
 import { slugify, generateSKU } from '@/lib/utils'
 
 /**
@@ -26,10 +26,8 @@ import { slugify, generateSKU } from '@/lib/utils'
  */
 export async function GET(request: NextRequest) {
   try {
-    const user = await getSession()
-    if (!user || !['ADMIN', 'STAFF'].includes(user.role)) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+    const auth = await requirePermission('products.view')
+    if (auth instanceof NextResponse) return auth
 
     const { searchParams } = new URL(request.url)
     const status = searchParams.get('status')
@@ -104,10 +102,9 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    const user = await getSession()
-    if (!user || !['ADMIN', 'STAFF'].includes(user.role)) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+    const auth = await requirePermission('products.create')
+    if (auth instanceof NextResponse) return auth
+    const { user } = auth
 
     const data = await request.json()
 

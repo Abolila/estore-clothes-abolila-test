@@ -1,0 +1,16 @@
+{
+  "background_removal": {
+    "model": "u2net",
+    "session": "u2net"
+  },
+  "upscaling": {
+    "method": "lanczos",
+    "default_factor": 2
+  },
+  "enhancement": {
+    "auto_enhance": true
+  },
+  "variations": {
+    "types": ["clean_bg", "enhanced", "studio", "lifestyle", "high_contrast"]
+  }
+}

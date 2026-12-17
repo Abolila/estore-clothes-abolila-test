@@ -41,7 +41,11 @@
     "inventory": "المخزون",
     "reports": "التقارير",
     "settings": "الإعدادات",
-    "customers": "العملاء"
+    "customers": "العملاء",
+    "marketing": "التسويق",
+    "ai": "نماذج الذكاء",
+    "translations": "الترجمات",
+    "permissions": "الصلاحيات"
   },
   "dashboard": {
     "title": "لوحة التحكم",

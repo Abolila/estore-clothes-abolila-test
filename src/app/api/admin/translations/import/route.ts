@@ -9,7 +9,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
-import { getSession } from '@/lib/auth'
+import { requirePermission } from '@/lib/api-auth'
 
 /**
  * POST /api/admin/translations/import
@@ -24,10 +24,9 @@ import { getSession } from '@/lib/auth'
  */
 export async function POST(request: NextRequest) {
   try {
-    const user = await getSession()
-    if (!user || user.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+    const auth = await requirePermission('settings.edit')
+    if (auth instanceof NextResponse) return auth
+    const { user } = auth
 
     const data = await request.json()
     

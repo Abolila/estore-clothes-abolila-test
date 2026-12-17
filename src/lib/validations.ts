@@ -142,7 +142,16 @@ export const userSchema = z.object({
     .regex(/[0-9]/, 'Password must contain a number'),
   name: z.string().min(1).max(100),
   phone: z.string().max(20).optional(),
-  role: z.enum(['ADMIN', 'STAFF', 'CUSTOMER']),
+  role: z.enum([
+    'SUPER_ADMIN',
+    'ADMIN',
+    'MANAGER',
+    'STAFF',
+    'WAREHOUSE',
+    'SUPPORT',
+    'DEVELOPER',
+    'CUSTOMER',
+  ]),
 })
 
 /**

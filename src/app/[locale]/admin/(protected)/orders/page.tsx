@@ -15,6 +15,7 @@ import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { prisma } from '@/lib/db'
 import { OrdersTable } from './OrdersTable'
+import { AdminPageGate } from '@/components/admin/AdminPageGate'
 import {
   ShoppingCart,
   CheckCircle,
@@ -168,6 +169,7 @@ export default async function OrdersPage({
   ]
 
   return (
+    <AdminPageGate locale={locale} route="orders">
     <div className="space-y-6">
       {/* Header */}
       <div>
@@ -219,5 +221,6 @@ export default async function OrdersPage({
         />
       </Suspense>
     </div>
+    </AdminPageGate>
   )
 }

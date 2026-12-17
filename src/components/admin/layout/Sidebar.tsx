@@ -1,13 +1,5 @@
 /**
  * @fileoverview Admin sidebar navigation component
- * 
- * Features:
- * - Collapsible navigation
- * - Active state highlighting
- * - i18n support
- * - RTL compatible
- * 
- * @module components/admin/layout/Sidebar
  */
 
 'use client'
@@ -30,38 +22,47 @@ import {
   Megaphone,
   Sparkles,
   Globe,
+  Shield,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import {
+  canAccessAdminRoute,
+  type AdminRouteKey,
+} from '@/lib/permissions'
 
 interface NavItem {
+  route: AdminRouteKey
   href: string
   icon: React.ElementType
   labelKey: string
-  badge?: number
 }
 
-/**
- * Sidebar navigation component for admin panel
- * 
- * @param props.locale - Current locale for link generation
- */
-export function Sidebar({ locale }: { locale: string }) {
+export function Sidebar({
+  locale,
+  role,
+}: {
+  locale: string
+  role: string
+}) {
   const [collapsed, setCollapsed] = useState(false)
   const pathname = usePathname()
   const t = useTranslations('nav')
 
-  const navItems: NavItem[] = [
-    { href: `/${locale}/admin`, icon: LayoutDashboard, labelKey: 'dashboard' },
-    { href: `/${locale}/admin/products`, icon: Package, labelKey: 'products' },
-    { href: `/${locale}/admin/orders`, icon: ShoppingCart, labelKey: 'orders' },
-    { href: `/${locale}/admin/inventory`, icon: Warehouse, labelKey: 'inventory' },
-    { href: `/${locale}/admin/customers`, icon: Users, labelKey: 'customers' },
-    { href: `/${locale}/admin/marketing`, icon: Megaphone, labelKey: 'marketing' },
-    { href: `/${locale}/admin/reports`, icon: BarChart3, labelKey: 'reports' },
-    { href: `/${locale}/admin/ai`, icon: Sparkles, labelKey: 'ai' },
-    { href: `/${locale}/admin/settings`, icon: Settings, labelKey: 'settings' },
-    { href: `/${locale}/admin/settings/translations`, icon: Globe, labelKey: 'translations' },
-  ]
+  const allNavItems = [
+    { route: 'dashboard' as const, href: `/${locale}/admin`, icon: LayoutDashboard, labelKey: 'dashboard' },
+    { route: 'products' as const, href: `/${locale}/admin/products`, icon: Package, labelKey: 'products' },
+    { route: 'orders' as const, href: `/${locale}/admin/orders`, icon: ShoppingCart, labelKey: 'orders' },
+    { route: 'inventory' as const, href: `/${locale}/admin/inventory`, icon: Warehouse, labelKey: 'inventory' },
+    { route: 'customers' as const, href: `/${locale}/admin/customers`, icon: Users, labelKey: 'customers' },
+    { route: 'marketing' as const, href: `/${locale}/admin/marketing`, icon: Megaphone, labelKey: 'marketing' },
+    { route: 'reports' as const, href: `/${locale}/admin/reports`, icon: BarChart3, labelKey: 'reports' },
+    { route: 'ai' as const, href: `/${locale}/admin/ai`, icon: Sparkles, labelKey: 'ai' },
+    { route: 'settings' as const, href: `/${locale}/admin/settings`, icon: Settings, labelKey: 'settings' },
+    { route: 'translations' as const, href: `/${locale}/admin/settings/translations`, icon: Globe, labelKey: 'translations' },
+    { route: 'permissions' as const, href: `/${locale}/admin/settings/permissions`, icon: Shield, labelKey: 'permissions' },
+  ] satisfies NavItem[]
+
+  const navItems = allNavItems.filter((item) => canAccessAdminRoute(role, item.route))
 
   const isActive = (href: string) => {
     if (href === `/${locale}/admin`) {
@@ -77,14 +78,13 @@ export function Sidebar({ locale }: { locale: string }) {
         collapsed ? 'w-16' : 'w-64'
       )}
     >
-      {/* Logo */}
       <div className="flex h-16 items-center justify-between border-b px-4">
         {!collapsed && (
           <Link href={`/${locale}/admin`} className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Tag className="h-5 w-5" />
             </div>
-            <span className="text-lg font-bold">ABOLILA</span>
+            <span className="text-lg font-bold">أبوليلى</span>
           </Link>
         )}
         <button
@@ -100,14 +100,12 @@ export function Sidebar({ locale }: { locale: string }) {
         </button>
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 overflow-y-auto p-4">
         <ul className="space-y-2">
           {navItems.map((item) => {
             const Icon = item.icon
             const active = isActive(item.href)
-            
-            // Handle potentially missing translation keys gracefully
+
             let label: string
             try {
               label = t(item.labelKey)
@@ -129,16 +127,7 @@ export function Sidebar({ locale }: { locale: string }) {
                   title={collapsed ? label : undefined}
                 >
                   <Icon className="h-5 w-5 shrink-0" />
-                  {!collapsed && (
-                    <>
-                      <span className="flex-1">{label}</span>
-                      {item.badge !== undefined && item.badge > 0 && (
-                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs text-destructive-foreground">
-                          {item.badge}
-                        </span>
-                      )}
-                    </>
-                  )}
+                  {!collapsed && <span className="flex-1">{label}</span>}
                 </Link>
               </li>
             )
@@ -146,12 +135,9 @@ export function Sidebar({ locale }: { locale: string }) {
         </ul>
       </nav>
 
-      {/* Footer */}
       <div className="border-t p-4">
         {!collapsed && (
-          <p className="text-xs text-muted-foreground">
-            © 2024 ABOLILA Store
-          </p>
+          <p className="text-xs text-muted-foreground">© 2024 أبوليلى</p>
         )}
       </div>
     </aside>
