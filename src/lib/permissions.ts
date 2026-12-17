@@ -39,6 +39,10 @@ export const PERMISSIONS = [
   'staff.view',
   'staff.manage',
   'audit.view',
+  'delivery.view',
+  'delivery.manage',
+  'settlements.view',
+  'settlements.manage',
 ] as const
 
 export type Permission = (typeof PERMISSIONS)[number]
@@ -75,6 +79,10 @@ const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {
     'marketing.view',
     'marketing.edit',
     'reports.view',
+    'delivery.view',
+    'delivery.manage',
+    'settlements.view',
+    'settlements.manage',
   ],
   STAFF: ['dashboard.view', 'products.view', 'products.create', 'products.edit'],
   WAREHOUSE: [
@@ -83,8 +91,16 @@ const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {
     'inventory.adjust',
     'orders.view',
     'orders.update',
+    'delivery.view',
+    'delivery.manage',
   ],
-  SUPPORT: ['dashboard.view', 'orders.view', 'orders.update', 'customers.view'],
+  SUPPORT: [
+    'dashboard.view',
+    'orders.view',
+    'orders.update',
+    'customers.view',
+    'delivery.view',
+  ],
   DEVELOPER: [
     'dashboard.view',
     'ai.view',
@@ -111,6 +127,10 @@ export type AdminRouteKey =
   | 'dashboard'
   | 'products'
   | 'orders'
+  | 'preparation'
+  | 'delivery'
+  | 'settlements'
+  | 'deliveryCompanies'
   | 'inventory'
   | 'customers'
   | 'marketing'
@@ -125,6 +145,10 @@ const ROUTE_PERMISSION: Record<AdminRouteKey, Permission> = {
   dashboard: 'dashboard.view',
   products: 'products.view',
   orders: 'orders.view',
+  preparation: 'delivery.view',
+  delivery: 'delivery.manage',
+  settlements: 'settlements.view',
+  deliveryCompanies: 'delivery.manage',
   inventory: 'inventory.view',
   customers: 'customers.view',
   marketing: 'marketing.view',

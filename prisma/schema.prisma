@@ -20,9 +20,11 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  orders        Order[]
-  auditLogs     AuditLog[]
-  sessions      Session[]
+  orders               Order[]
+  auditLogs            AuditLog[]
+  sessions             Session[]
+  cashCollectionsRecorded OrderCashCollection[]
+  courierSettlementsCreated CourierSettlement[]
 }
 
 model Session {
@@ -136,6 +138,70 @@ model StockLog {
   variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
 }
 
+// Delivery companies (manual assignment, no courier API)
+model DeliveryCompany {
+  id        String   @id @default(cuid())
+  nameAr    String
+  nameEn    String
+  nameHe    String
+  fee       Float    @default(0)
+  isActive  Boolean  @default(true)
+  notes     String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders       Order[]
+  settlements  CourierSettlement[]
+}
+
+// Cash collected from customer by courier (not the same as handing parcel to courier)
+model OrderCashCollection {
+  id           String   @id @default(cuid())
+  orderId      String   @unique
+  amount       Float
+  collectedAt  DateTime @default(now())
+  note         String?
+  recordedById String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  order      Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  recordedBy User? @relation(fields: [recordedById], references: [id])
+}
+
+// Settlement batches per delivery company
+model CourierSettlement {
+  id                String    @id @default(cuid())
+  deliveryCompanyId String
+  periodStart       DateTime?
+  periodEnd         DateTime?
+  expectedAmount    Float     @default(0)
+  receivedAmount    Float     @default(0)
+  status            String    @default("OPEN") // OPEN, SETTLED
+  note              String?
+  settledAt         DateTime?
+  createdById       String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  deliveryCompany DeliveryCompany @relation(fields: [deliveryCompanyId], references: [id])
+  createdBy       User?           @relation(fields: [createdById], references: [id])
+  lines           CourierSettlementLine[]
+}
+
+model CourierSettlementLine {
+  id           String @id @default(cuid())
+  settlementId String
+  orderId      String
+  amount       Float
+
+  settlement CourierSettlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  order        Order             @relation(fields: [orderId], references: [id])
+
+  @@unique([settlementId, orderId])
+}
+
 // Orders
 model Order {
   id              String    @id @default(cuid())
@@ -145,21 +211,26 @@ model Order {
   customerName    String
   customerEmail   String?
   customerPhone   String
+  customerPhoneSecondary String?
   shippingAddress String
   shippingCity    String
+  shippingArea    String?
   shippingZone    String?
+  deliveryInstructions String?
   deliveryCompany String?
+  deliveryCompanyId String?
   trackingNumber  String?
   subtotal        Float
   shippingCost    Float     @default(0)
   tax             Float     @default(0)
   discount        Float     @default(0)
   total           Float
-  paymentMethod   String    @default("COD") // COD, CARD, TRANSFER
-  paymentStatus   String    @default("PENDING") // PENDING, PAID, REFUNDED
+  paymentMethod   String    @default("COD") // COD only in production checkout
+  paymentStatus   String    @default("PENDING") // PENDING until cash collection recorded
   notes           String?
   internalNotes   String?
   cancelReason    String?
+  failedDeliveryReason String?
   returnReason    String?
   returnStatus    String?   // REQUEST, APPROVED, REJECTED, RECEIVED, REFUNDED
   refundStatus    String?   // PENDING, COMPLETED
@@ -171,9 +242,12 @@ model Order {
   updatedAt       DateTime  @updatedAt
 
   user            User?     @relation(fields: [userId], references: [id])
+  deliveryCompanyRef DeliveryCompany? @relation(fields: [deliveryCompanyId], references: [id])
   items           OrderItem[]
   statusHistory   OrderStatusHistory[]
   activityLogs    ActivityLog[]
+  cashCollection  OrderCashCollection?
+  settlementLines CourierSettlementLine[]
 }
 
 model OrderItem {

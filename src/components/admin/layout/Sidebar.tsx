@@ -23,12 +23,17 @@ import {
   Sparkles,
   Globe,
   Shield,
+  PackageCheck,
+  Truck,
+  Wallet,
+  Building2,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   canAccessAdminRoute,
   type AdminRouteKey,
 } from '@/lib/permissions'
+import { storeDisplayName } from '@/lib/delivery'
 
 interface NavItem {
   route: AdminRouteKey
@@ -40,10 +45,13 @@ interface NavItem {
 export function Sidebar({
   locale,
   role,
+  storeSettings = {},
 }: {
   locale: string
   role: string
+  storeSettings?: Record<string, string>
 }) {
+  const brandName = storeDisplayName(storeSettings, locale)
   const [collapsed, setCollapsed] = useState(false)
   const pathname = usePathname()
   const t = useTranslations('nav')
@@ -52,6 +60,10 @@ export function Sidebar({
     { route: 'dashboard' as const, href: `/${locale}/admin`, icon: LayoutDashboard, labelKey: 'dashboard' },
     { route: 'products' as const, href: `/${locale}/admin/products`, icon: Package, labelKey: 'products' },
     { route: 'orders' as const, href: `/${locale}/admin/orders`, icon: ShoppingCart, labelKey: 'orders' },
+    { route: 'preparation' as const, href: `/${locale}/admin/preparation`, icon: PackageCheck, labelKey: 'preparation' },
+    { route: 'delivery' as const, href: `/${locale}/admin/delivery`, icon: Truck, labelKey: 'delivery' },
+    { route: 'settlements' as const, href: `/${locale}/admin/settlements`, icon: Wallet, labelKey: 'settlements' },
+    { route: 'deliveryCompanies' as const, href: `/${locale}/admin/settings/delivery-companies`, icon: Building2, labelKey: 'deliveryCompanies' },
     { route: 'inventory' as const, href: `/${locale}/admin/inventory`, icon: Warehouse, labelKey: 'inventory' },
     { route: 'customers' as const, href: `/${locale}/admin/customers`, icon: Users, labelKey: 'customers' },
     { route: 'marketing' as const, href: `/${locale}/admin/marketing`, icon: Megaphone, labelKey: 'marketing' },
@@ -84,7 +96,7 @@ export function Sidebar({
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Tag className="h-5 w-5" />
             </div>
-            <span className="text-lg font-bold">أبوليلى</span>
+            <span className="text-lg font-bold">{brandName}</span>
           </Link>
         )}
         <button
@@ -137,7 +149,7 @@ export function Sidebar({
 
       <div className="border-t p-4">
         {!collapsed && (
-          <p className="text-xs text-muted-foreground">© 2024 أبوليلى</p>
+          <p className="text-xs text-muted-foreground">© 2024 {brandName}</p>
         )}
       </div>
     </aside>

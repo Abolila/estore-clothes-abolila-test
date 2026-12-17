@@ -190,17 +190,55 @@ async function main() {
     },
   ]
 
+  let zoneCount = 0
   for (const zone of zones) {
-    await prisma.deliveryZone.create({
-      data: zone,
+    const existing = await prisma.deliveryZone.findFirst({
+      where: { nameEn: zone.nameEn },
     })
+    const row =
+      existing ??
+      (await prisma.deliveryZone.create({
+        data: zone,
+      }))
+    zoneCount++
+    const cityExists = await prisma.deliveryCity.findFirst({
+      where: { zoneId: row.id },
+    })
+    if (!cityExists) {
+      await prisma.deliveryCity.create({
+        data: {
+          zoneId: row.id,
+          nameEn: 'Configure cities in admin',
+          nameAr: 'أضف المدن من لوحة التحكم',
+          nameHe: 'הגדר ערים בניהול',
+        },
+      })
+    }
   }
-  console.log('✅ Delivery zones created:', zones.length)
+  console.log('✅ Delivery zones created:', zoneCount)
+
+  // Inactive example delivery company (fees/names editable in admin)
+  await prisma.deliveryCompany.upsert({
+    where: { id: 'example-inactive-courier' },
+    update: {},
+    create: {
+      id: 'example-inactive-courier',
+      nameEn: 'Example Courier (inactive)',
+      nameAr: 'شركة توصيل مثال (غير مفعّلة)',
+      nameHe: 'שליח לדוגמה (לא פעיל)',
+      fee: 0,
+      isActive: false,
+      notes: 'Template row — set your real company name and fees in admin.',
+      sortOrder: 99,
+    },
+  })
+  console.log('✅ Example delivery company seeded (inactive)')
 
   // Create store settings
   const settings = [
-    { key: 'store_name', value: 'ABOLILA Store' },
+    { key: 'store_name', value: 'AboLila' },
     { key: 'store_name_ar', value: 'أبوليلى' },
+    { key: 'store_name_he', value: 'אבוליילי' },
     { key: 'store_email', value: 'info@abolila.com' },
     { key: 'store_phone', value: '+972501234567' },
     { key: 'store_address', value: 'Tel Aviv, Israel' },

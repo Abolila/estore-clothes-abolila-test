@@ -45,7 +45,11 @@
     "marketing": "Marketing",
     "ai": "AI models",
     "translations": "Translations",
-    "permissions": "Permissions"
+    "permissions": "Permissions",
+    "preparation": "Preparation",
+    "delivery": "Delivery",
+    "settlements": "Settlements",
+    "deliveryCompanies": "Delivery companies"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -132,7 +136,10 @@
     "timeline": "Order Timeline",
     "updateStatus": "Update Status",
     "printSlip": "Print Delivery Slip",
+    "printReceipt": "Customer receipt",
+    "printCourierLabel": "Courier label",
     "printInvoice": "Print Invoice",
+    "failedDeliveryReason": "Failed delivery reason",
     "deliveryCompany": "Delivery Company",
     "trackingNumber": "Tracking Number",
     "expectedDelivery": "Expected Delivery",

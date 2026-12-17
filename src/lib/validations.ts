@@ -67,12 +67,20 @@ export const orderSchema = z.object({
   customerName: z.string().min(1, 'Name is required').max(200),
   customerEmail: z.string().email().optional().nullable(),
   customerPhone: z.string().min(8, 'Valid phone required').max(20),
+  customerPhoneSecondary: z.string().max(20).optional().nullable(),
   shippingAddress: z.string().min(5, 'Address is required').max(500),
   shippingCity: z.string().min(1, 'City is required').max(100),
+  shippingArea: z.string().max(200).optional().nullable(),
   shippingZone: z.string().max(100).optional().nullable(),
+  deliveryInstructions: z.string().max(1000).optional().nullable(),
   deliveryCompany: z.string().max(100).optional().nullable(),
+  deliveryCompanyId: z.string().cuid().optional().nullable(),
   notes: z.string().max(1000).optional().nullable(),
-  paymentMethod: z.enum(['COD', 'CARD', 'TRANSFER']).optional(),
+  paymentMethod: z.enum(['COD']).optional(),
+  shippingCost: z.number().min(0).optional(),
+  tax: z.number().min(0).optional(),
+  discount: z.number().min(0).optional(),
+  expectedDeliveryDate: z.string().datetime().optional().nullable(),
   items: z.array(z.object({
     productId: z.string().cuid(),
     variantId: z.string().cuid().optional().nullable(),
@@ -100,6 +108,40 @@ export const orderStatusSchema = z.object({
     'RETURNED',
   ]),
   note: z.string().max(500).optional(),
+  failedDeliveryReason: z.string().max(500).optional().nullable(),
+  returnReason: z.string().max(500).optional().nullable(),
+})
+
+export const deliveryCompanySchema = z.object({
+  nameAr: z.string().min(1).max(120),
+  nameEn: z.string().min(1).max(120),
+  nameHe: z.string().max(120).optional(),
+  fee: z.number().min(0),
+  isActive: z.boolean().optional(),
+  notes: z.string().max(500).optional().nullable(),
+  sortOrder: z.number().int().min(0).optional(),
+})
+
+export const deliveryCompanyUpdateSchema = deliveryCompanySchema.partial()
+
+export const cashCollectionSchema = z.object({
+  amount: z.number().positive(),
+  collectedAt: z.string().datetime().optional(),
+  note: z.string().max(500).optional().nullable(),
+})
+
+export const assignCourierSchema = z.object({
+  deliveryCompanyId: z.string().cuid(),
+  trackingNumber: z.string().max(100).optional().nullable(),
+})
+
+export const courierSettlementSchema = z.object({
+  deliveryCompanyId: z.string().cuid(),
+  periodStart: z.string().datetime().optional().nullable(),
+  periodEnd: z.string().datetime().optional().nullable(),
+  receivedAmount: z.number().min(0).optional(),
+  note: z.string().max(1000).optional().nullable(),
+  orderIds: z.array(z.string().cuid()).optional(),
 })
 
 /**

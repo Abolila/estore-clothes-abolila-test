@@ -49,18 +49,27 @@ export function OrderStatusButtons({
   const [cancelReason, setCancelReason] = useState('')
   const [returnModal, setReturnModal] = useState(false)
   const [returnReason, setReturnReason] = useState('')
+  const [failedDeliveryReason, setFailedDeliveryReason] = useState('')
   const [isPending, startTransition] = useTransition()
 
   const router = useRouter()
 
   const allowedStatuses = STATUS_WORKFLOW[currentStatus as keyof typeof STATUS_WORKFLOW] || []
 
-  const handleStatusChange = async (newStatus: string, note?: string) => {
+  const handleStatusChange = async (
+    newStatus: string,
+    note?: string,
+    extra?: { returnReason?: string; failedDeliveryReason?: string }
+  ) => {
     try {
       const response = await fetch(`/api/orders/${orderId}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus, note }),
+        body: JSON.stringify({
+          status: newStatus,
+          note,
+          ...extra,
+        }),
       })
 
       if (response.ok) {
@@ -82,9 +91,13 @@ export function OrderStatusButtons({
 
   const handleReturn = () => {
     if (!returnReason.trim()) return
-    handleStatusChange('RETURNED', returnReason)
+    handleStatusChange('RETURNED', returnReason, {
+      returnReason,
+      failedDeliveryReason: failedDeliveryReason.trim() || undefined,
+    })
     setReturnModal(false)
     setReturnReason('')
+    setFailedDeliveryReason('')
   }
 
   if (allowedStatuses.length === 0) {
@@ -202,6 +215,12 @@ export function OrderStatusButtons({
             onChange={(e) => setReturnReason(e.target.value)}
             placeholder="e.g., Wrong size, Defective item"
             required
+          />
+          <Input
+            label="Failed delivery reason (optional)"
+            value={failedDeliveryReason}
+            onChange={(e) => setFailedDeliveryReason(e.target.value)}
+            placeholder="e.g., Customer unavailable, refused COD"
           />
           <div className="flex justify-end gap-3">
             <Button variant="outline" onClick={() => setReturnModal(false)}>

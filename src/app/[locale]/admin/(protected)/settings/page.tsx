@@ -21,6 +21,7 @@ function SettingsLinks({ locale }: { locale: string }) {
   const links = [
     { href: `/${locale}/admin/settings/translations`, title: 'Translations' },
     { href: `/${locale}/admin/settings/permissions`, title: 'Permissions matrix' },
+    { href: `/${locale}/admin/settings/delivery-companies`, title: 'Delivery companies' },
   ]
   return (
     <div className="grid gap-4 md:grid-cols-2">
