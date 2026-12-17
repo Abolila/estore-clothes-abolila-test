@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { AdminPageGate } from "@/components/admin/AdminPageGate";
 
 interface AdminProductsPageProps {
   params: Promise<{ locale: string }>;
@@ -104,5 +105,6 @@ export default async function AdminProductsPage({ params }: AdminProductsPagePro
         </CardContent>
       </Card>
     </div>
+    </AdminPageGate>
   );
 }

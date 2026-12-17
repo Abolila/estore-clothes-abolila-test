@@ -34,12 +34,12 @@ export async function POST() {
     data: {
       userId: auth.user.id,
       action: 'UPDATE',
-      entity: 'ImageAiConfig',
+      entityType: 'ImageAiConfig',
       entityId: 'models',
-      newValue: JSON.stringify({
+      changes: {
         localReloaded: true,
         serviceReloaded: remoteRes.ok,
-      }),
+      },
     },
   })
 

@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { unstable_setRequestLocale } from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
 
 export const dynamic = 'force-dynamic';
 import { getSeoMessages } from '@/lib/seo';
@@ -9,7 +9,7 @@ interface Props {
 }
 
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
-  unstable_setRequestLocale(locale);
+  setRequestLocale(locale);
   const m = await getSeoMessages(locale);
   return {
     title: m.seo.returnsTitle,
@@ -18,7 +18,7 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 }
 
 export default async function ReturnsPage({ params: { locale } }: Props) {
-  unstable_setRequestLocale(locale);
+  setRequestLocale(locale);
   const messages = (await import(`../../../../messages/${locale}.json`)).default as {
     returns: Record<string, string>;
   };

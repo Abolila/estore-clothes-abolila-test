@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   ArrowDownRight,
 } from "lucide-react";
+import { AdminPageGate } from "@/components/admin/AdminPageGate";
 
 interface AdminDashboardProps {
   params: Promise<{ locale: string }>;
@@ -178,5 +179,6 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
         </Card>
       </div>
     </div>
+    </AdminPageGate>
   );
 }

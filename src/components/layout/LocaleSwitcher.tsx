@@ -4,7 +4,7 @@ import { Fragment } from 'react';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { Menu, Transition } from '@headlessui/react';
 import { GlobeAltIcon } from '@heroicons/react/24/outline';
-import { locales, type Locale } from '@/i18n';
+import { locales, type Locale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 const localeNames: Record<Locale, string> = {

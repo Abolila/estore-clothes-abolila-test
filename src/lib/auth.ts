@@ -3,6 +3,14 @@ import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { prisma } from "./prisma";
 import type { User, UserRole } from "@prisma/client";
+import { hasPermission, isAdminPanelRole, type Permission } from "./permissions";
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+}
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
 const TOKEN_EXPIRY = "7d";
@@ -91,4 +99,44 @@ export function setAuthCookie(token: string): void {
 
 export function clearAuthCookie(): void {
   cookies().then((c) => c.delete("auth-token"));
+}
+
+/** Admin panel session (JWT-backed; same cookie as storefront staff login). */
+export async function getSession(): Promise<AuthUser | null> {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+  };
+}
+
+export async function createSession(userId: string): Promise<string> {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) {
+    throw new Error("User not found");
+  }
+  return generateToken({
+    userId: user.id,
+    email: user.email,
+    role: user.role,
+  });
+}
+
+export async function deleteSession(_token: string): Promise<void> {
+  clearAuthCookie();
+}
+
+export async function isAdmin(): Promise<boolean> {
+  const user = await getSession();
+  return Boolean(user && isAdminPanelRole(user.role));
+}
+
+export async function sessionHasPermission(
+  permission: Permission,
+): Promise<boolean> {
+  const user = await getSession();
+  return Boolean(user && hasPermission(user.role, permission));
 }

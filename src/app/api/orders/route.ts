@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { generateOrderNumber } from "@/lib/utils";
+import { quoteDeliveryFee, computeOrderTotal } from "@/lib/delivery-pricing";
+import { ensureDefaultDeliveryZones } from "@/lib/ensure-delivery-zones";
 
 type TransactionClient = Omit<
   typeof prisma,
@@ -138,14 +140,23 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const zoneShipping = shippingAddress?.zoneId === "jerusalem" ? 30 
-      : shippingAddress?.zoneId === "israel" ? 35 
-      : 25;
-    
+    await ensureDefaultDeliveryZones();
+    const quote = await quoteDeliveryFee({
+      zoneId: shippingAddress?.zoneId,
+      zoneSlug: shippingAddress?.zoneSlug,
+      cityId: shippingAddress?.cityId,
+      cityName: shippingAddress?.city ?? body.shippingCity,
+      area: shippingAddress?.area ?? body.shippingArea,
+      addressLine:
+        typeof shippingAddress?.street === "string"
+          ? shippingAddress.street
+          : body.shippingAddressLine,
+    });
+
     const discount = couponDiscount || 0;
     const giftWrap = giftWrapCost || 0;
-    const shipping = subtotal >= 200 ? 0 : zoneShipping;
-    const total = subtotal - discount + shipping + giftWrap;
+    const shipping = subtotal >= 200 ? 0 : quote.deliveryFee;
+    const total = computeOrderTotal({ subtotal, discount, shipping, giftWrap });
 
     const order = await prisma.$transaction(async (tx: TransactionClient) => {
       for (const item of items) {
@@ -180,6 +191,17 @@ export async function POST(request: NextRequest) {
           giftWrap,
           total,
           shippingAddress,
+          shippingCity:
+            body.shippingCity ??
+            shippingAddress?.city ??
+            null,
+          shippingArea:
+            body.shippingArea ?? shippingAddress?.area ?? null,
+          shippingZone: quote.zoneSlug,
+          deliveryZoneId: quote.zoneId,
+          deliveryCityId: quote.cityId,
+          paymentMethod: "COD",
+          customerName: body.customerName ?? shippingAddress?.name ?? null,
           phone,
           notes,
           couponCode,

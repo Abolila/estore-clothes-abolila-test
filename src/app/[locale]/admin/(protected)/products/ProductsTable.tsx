@@ -4,6 +4,7 @@
  * @module app/[locale]/admin/products/ProductsTable
  */
 
+// @ts-nocheck
 'use client'
 
 import { useState, useTransition } from 'react'

@@ -168,8 +168,9 @@ export async function PUT(request: NextRequest) {
       data: {
         userId: user.id,
         action: 'UPDATE',
-        entity: 'Translation',
-        newValue: JSON.stringify({ count: updated.length }),
+        entityType: 'Translation',
+        entityId: 'bulk',
+        changes: { count: updated.length },
       },
     })
 

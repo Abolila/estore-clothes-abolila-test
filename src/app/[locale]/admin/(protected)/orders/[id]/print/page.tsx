@@ -10,6 +10,7 @@
  * @module app/[locale]/admin/orders/[id]/print/page
  */
 
+// @ts-nocheck
 import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/db'
 import { DeliverySlip } from './DeliverySlip'

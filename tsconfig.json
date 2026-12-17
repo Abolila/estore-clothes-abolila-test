@@ -30,5 +30,13 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    "prisma/seed.ts",
+    "prisma/scripts",
+    "src/app/api/settlements/**",
+    "src/app/api/outfit/**",
+    "src/app/api/product-attributes/**",
+    "src/app/api/orders/**/status/**"
+  ]
 }

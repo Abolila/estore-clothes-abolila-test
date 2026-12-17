@@ -12,25 +12,23 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { requirePermission } from '@/lib/api-auth'
 
-interface RouteParams {
-  params: { id: string }
-}
+type RouteCtx = { params: Promise<{ id: string }> }
 
 /**
  * GET /api/products/[id]
  * Get product details
  */
-export async function GET(request: NextRequest, { params }: RouteParams) {
+export async function GET(request: NextRequest, context: RouteCtx) {
   try {
     const auth = await requirePermission('products.view')
     if (auth instanceof NextResponse) return auth
 
     const product = await prisma.product.findUnique({
-      where: { id: params.id },
+      where: { id: (await context.params).id },
       include: {
         category: true,
         images: { orderBy: { sortOrder: 'asc' } },
-        variants: { orderBy: { createdAt: 'asc' } },
+        variants: { orderBy: { sku: 'asc' } },
       },
     })
 
@@ -52,7 +50,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
  * PATCH /api/products/[id]
  * Update product
  */
-export async function PATCH(request: NextRequest, { params }: RouteParams) {
+export async function PATCH(request: NextRequest, context: RouteCtx) {
   try {
     const auth = await requirePermission('products.edit')
     if (auth instanceof NextResponse) return auth
@@ -62,7 +60,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     // Get current product for audit log
     const currentProduct = await prisma.product.findUnique({
-      where: { id: params.id },
+      where: { id: (await context.params).id },
     })
 
     if (!currentProduct) {
@@ -71,7 +69,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     // Update product
     const product = await prisma.product.update({
-      where: { id: params.id },
+      where: { id: (await context.params).id },
       data: {
         ...(data.nameAr !== undefined && { nameAr: data.nameAr }),
         ...(data.nameEn !== undefined && { nameEn: data.nameEn }),
@@ -106,10 +104,12 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       data: {
         userId: user.id,
         action: 'UPDATE',
-        entity: 'Product',
+        entityType: 'Product',
         entityId: product.id,
-        oldValue: JSON.stringify(currentProduct),
-        newValue: JSON.stringify(product),
+        changes: {
+          before: currentProduct,
+          after: product,
+        },
       },
     })
 
@@ -127,14 +127,14 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
  * DELETE /api/products/[id]
  * Delete product
  */
-export async function DELETE(request: NextRequest, { params }: RouteParams) {
+export async function DELETE(request: NextRequest, context: RouteCtx) {
   try {
     const auth = await requirePermission('products.delete')
     if (auth instanceof NextResponse) return auth
     const { user } = auth
 
     const product = await prisma.product.findUnique({
-      where: { id: params.id },
+      where: { id: (await context.params).id },
     })
 
     if (!product) {
@@ -142,7 +142,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     }
 
     await prisma.product.delete({
-      where: { id: params.id },
+      where: { id: (await context.params).id },
     })
 
     // Log the action
@@ -150,9 +150,9 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
       data: {
         userId: user.id,
         action: 'DELETE',
-        entity: 'Product',
-        entityId: params.id,
-        oldValue: JSON.stringify(product),
+        entityType: 'Product',
+        entityId: (await context.params).id,
+        changes: { deleted: product },
       },
     })
 

@@ -1,150 +1,148 @@
-/**
- * @fileoverview Single order API endpoints
- * 
- * GET /api/orders/[id] - Get order details
- * PATCH /api/orders/[id] - Update order
- * 
- * @module api/orders/[id]
- */
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { requirePermission } from "@/lib/api-auth";
+import { computeOrderTotal } from "@/lib/delivery-pricing";
 
-import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/db'
-import { requirePermission } from '@/lib/api-auth'
+type Ctx = { params: Promise<{ id: string }> };
 
-interface RouteParams {
-  params: { id: string }
-}
-
-/**
- * GET /api/orders/[id]
- * Get order details
- */
-export async function GET(request: NextRequest, { params }: RouteParams) {
+export async function GET(_request: NextRequest, context: Ctx) {
   try {
-    const auth = await requirePermission('orders.view')
-    if (auth instanceof NextResponse) return auth
+    const auth = await requirePermission("orders.view");
+    if (auth instanceof NextResponse) return auth;
 
+    const { id } = await context.params;
     const order = await prisma.order.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: {
         items: {
           include: {
-            product: {
+            variant: {
               include: {
-                images: { orderBy: { sortOrder: 'asc' } },
+                product: { include: { translations: true } },
               },
             },
-            variant: true,
           },
         },
-        statusHistory: {
-          orderBy: { createdAt: 'desc' },
-        },
-        user: {
+        customer: {
           select: { id: true, name: true, email: true, phone: true },
         },
       },
-    })
+    });
 
     if (!order) {
-      return NextResponse.json({ error: 'Order not found' }, { status: 404 })
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ order })
+    return NextResponse.json({ order });
   } catch (error) {
-    console.error('Order GET error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    console.error("Order GET error:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
 
-/**
- * PATCH /api/orders/[id]
- * Update order details
- */
-export async function PATCH(request: NextRequest, { params }: RouteParams) {
+export async function PATCH(request: NextRequest, context: Ctx) {
   try {
-    const auth = await requirePermission('orders.update')
-    if (auth instanceof NextResponse) return auth
-    const { user } = auth
+    const auth = await requirePermission("orders.update");
+    if (auth instanceof NextResponse) return auth;
+    const { user } = auth;
+    const { id } = await context.params;
+    const data = await request.json();
 
-    const data = await request.json()
-
-    const currentOrder = await prisma.order.findUnique({
-      where: { id: params.id },
-    })
-
+    const currentOrder = await prisma.order.findUnique({ where: { id } });
     if (!currentOrder) {
-      return NextResponse.json({ error: 'Order not found' }, { status: 404 })
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
 
+    const subtotal =
+      data.subtotal !== undefined
+        ? Number(data.subtotal)
+        : Number(currentOrder.subtotal);
+    const discount =
+      data.discount !== undefined
+        ? Number(data.discount)
+        : Number(currentOrder.discount);
+    const shipping =
+      data.shipping !== undefined
+        ? Number(data.shipping)
+        : Number(currentOrder.shipping);
+    const giftWrap =
+      data.giftWrap !== undefined
+        ? Number(data.giftWrap)
+        : Number(currentOrder.giftWrap);
+
+    const total =
+      data.total !== undefined
+        ? Number(data.total)
+        : computeOrderTotal({ subtotal, discount, shipping, giftWrap });
+
+    const invoiceTouched =
+      data.shipping !== undefined ||
+      data.discount !== undefined ||
+      data.giftWrap !== undefined ||
+      data.total !== undefined ||
+      data.subtotal !== undefined;
+
     const order = await prisma.order.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         ...(data.customerName !== undefined && { customerName: data.customerName }),
-        ...(data.customerPhone !== undefined && { customerPhone: data.customerPhone }),
-        ...(data.customerPhoneSecondary !== undefined && {
-          customerPhoneSecondary: data.customerPhoneSecondary,
-        }),
-        ...(data.customerEmail !== undefined && { customerEmail: data.customerEmail }),
-        ...(data.shippingAddress !== undefined && { shippingAddress: data.shippingAddress }),
         ...(data.shippingCity !== undefined && { shippingCity: data.shippingCity }),
         ...(data.shippingArea !== undefined && { shippingArea: data.shippingArea }),
         ...(data.shippingZone !== undefined && { shippingZone: data.shippingZone }),
-        ...(data.deliveryInstructions !== undefined && {
-          deliveryInstructions: data.deliveryInstructions,
-        }),
-        ...(data.deliveryCompany !== undefined && { deliveryCompany: data.deliveryCompany }),
-        ...(data.deliveryCompanyId !== undefined && {
-          deliveryCompanyId: data.deliveryCompanyId,
-        }),
-        ...(data.failedDeliveryReason !== undefined && {
-          failedDeliveryReason: data.failedDeliveryReason,
-        }),
-        ...(data.returnReason !== undefined && { returnReason: data.returnReason }),
-        ...(data.trackingNumber !== undefined && { trackingNumber: data.trackingNumber }),
+        ...(data.shippingAddress !== undefined && { shippingAddress: data.shippingAddress }),
         ...(data.notes !== undefined && { notes: data.notes }),
-        ...(data.internalNotes !== undefined && { internalNotes: data.internalNotes }),
-        ...(data.expectedDeliveryDate !== undefined && {
-          expectedDeliveryDate: data.expectedDeliveryDate
-            ? new Date(data.expectedDeliveryDate)
-            : null,
+        ...(data.deliveryFeeNote !== undefined && {
+          deliveryFeeNote: data.deliveryFeeNote,
+        }),
+        paymentMethod: "COD",
+        subtotal,
+        discount,
+        shipping,
+        giftWrap,
+        total,
+        ...(invoiceTouched && {
+          invoiceAdjustedAt: new Date(),
+          invoiceAdjustedBy: user.id,
         }),
       },
       include: {
         items: {
           include: {
-            product: {
-              include: {
-                images: { where: { isPrimary: true }, take: 1 },
-              },
-            },
+            variant: { include: { product: { include: { translations: true } } } },
           },
         },
-        statusHistory: { orderBy: { createdAt: 'desc' } },
       },
-    })
+    });
 
-    // Log the action
     await prisma.auditLog.create({
       data: {
         userId: user.id,
-        action: 'UPDATE',
-        entity: 'Order',
+        action: "ORDER_INVOICE_UPDATE",
+        entityType: "Order",
         entityId: order.id,
-        oldValue: JSON.stringify(currentOrder),
-        newValue: JSON.stringify(order),
+        changes: {
+          before: {
+            subtotal: currentOrder.subtotal,
+            discount: currentOrder.discount,
+            shipping: currentOrder.shipping,
+            giftWrap: currentOrder.giftWrap,
+            total: currentOrder.total,
+          },
+          after: {
+            subtotal: order.subtotal,
+            discount: order.discount,
+            shipping: order.shipping,
+            giftWrap: order.giftWrap,
+            total: order.total,
+            deliveryFeeNote: order.deliveryFeeNote,
+          },
+        },
       },
-    })
+    });
 
-    return NextResponse.json({ order })
+    return NextResponse.json({ order });
   } catch (error) {
-    console.error('Order PATCH error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    console.error("Order PATCH error:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

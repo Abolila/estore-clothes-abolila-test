@@ -20,11 +20,12 @@ async function getStoreSettings(): Promise<Record<string, string>> {
 
 export default async function ProtectedAdminLayout({
   children,
-  params: { locale },
+  params,
 }: {
   children: React.ReactNode
-  params: { locale: string }
+  params: Promise<{ locale: string }>
 }) {
+  const { locale } = await params
   const user = await getSession()
 
   if (!user) {

@@ -52,7 +52,7 @@ export async function reloadImageAiConfig(): Promise<LocalImageAiConfig> {
 }
 
 export function resolveActiveConfigPath(activeConfigFile: string): string {
-  return path.join(process.cwd(), activeConfigFile)
+  return path.join(/* turbopackIgnore: true */ process.cwd(), 'config', path.basename(activeConfigFile))
 }
 
 export async function readActiveServiceConfig(activeConfigFile: string): Promise<unknown> {

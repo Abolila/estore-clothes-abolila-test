@@ -27,12 +27,39 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart-context";
 import { useToast } from "@/components/ui/toast";
 import { formatPrice, validatePhone } from "@/lib/utils";
-import {
-  deliveryZones,
-  getZoneName,
-  getCityName,
-  formatDeliveryEstimate,
-} from "@/lib/delivery-zones";
+import { getEstimatedDeliveryDate } from "@/lib/delivery-zones";
+
+type ApiZone = {
+  id: string;
+  slug: string;
+  nameAr: string;
+  nameEn: string;
+  nameHe: string;
+  baseRate: number | string;
+  estimatedDays: number;
+  cities: Array<{
+    id: string;
+    nameAr: string;
+    nameEn: string;
+    nameHe: string;
+    rate: number | string | null;
+  }>;
+};
+
+function zoneLabel(zone: ApiZone, locale: string) {
+  if (locale === "ar") return zone.nameAr;
+  if (locale === "he") return zone.nameHe;
+  return zone.nameEn;
+}
+
+function cityLabel(
+  city: ApiZone["cities"][number],
+  locale: string,
+) {
+  if (locale === "ar") return city.nameAr;
+  if (locale === "he") return city.nameHe;
+  return city.nameEn;
+}
 import { trackActivity } from "@/lib/activity-tracker";
 import {
   detectZoneFromPhone,
@@ -88,17 +115,50 @@ export default function CheckoutPage() {
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
   const [couponError, setCouponError] = useState<string | null>(null);
+  const [apiZones, setApiZones] = useState<ApiZone[]>([]);
+  const [quotedShipping, setQuotedShipping] = useState(0);
 
   useEffect(() => {
     trackActivity("start_checkout");
   }, []);
 
+  useEffect(() => {
+    fetch("/api/store/delivery-zones")
+      .then((r) => r.json())
+      .then((data) => setApiZones(data.zones ?? []))
+      .catch(() => setApiZones([]));
+  }, []);
+
+  useEffect(() => {
+    if (!formData.zoneId) {
+      setQuotedShipping(0);
+      return;
+    }
+    const city = apiZones
+      .flatMap((z) => z.cities)
+      .find((c) => c.id === formData.cityId);
+    fetch("/api/store/delivery-quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        zoneId: formData.zoneId,
+        cityId: formData.cityId || undefined,
+        cityName: city ? cityLabel(city, locale) : undefined,
+        area: formData.address,
+        addressLine: formData.address,
+      }),
+    })
+      .then((r) => r.json())
+      .then((q) => setQuotedShipping(Number(q.deliveryFee) || 0))
+      .catch(() => setQuotedShipping(0));
+  }, [formData.zoneId, formData.cityId, formData.address, apiZones, locale]);
+
   const selectedZone = useMemo(
-    () => deliveryZones.find((z) => z.id === formData.zoneId),
-    [formData.zoneId]
+    () => apiZones.find((z) => z.id === formData.zoneId),
+    [apiZones, formData.zoneId]
   );
 
-  const baseShipping = selectedZone?.shippingCost ?? 0;
+  const baseShipping = quotedShipping;
   const freeShippingGap = calculateFreeShippingGap(subtotal);
   const isFreeShipping = appliedCoupon?.discountType === "FREE_SHIPPING" || freeShippingGap === 0;
   const shipping = isFreeShipping ? 0 : baseShipping;
@@ -189,9 +249,9 @@ export default function CheckoutPage() {
           ? "בחר אזור משלוח"
           : "Select delivery zone",
     },
-    ...deliveryZones.map((zone) => ({
+    ...apiZones.map((zone) => ({
       value: zone.id,
-      label: getZoneName(zone, locale),
+      label: zoneLabel(zone, locale),
     })),
   ];
 
@@ -221,7 +281,7 @@ export default function CheckoutPage() {
       },
       ...selectedZone.cities.map((city) => ({
         value: city.id,
-        label: getCityName(city, locale),
+        label: cityLabel(city, locale),
       })),
     ];
   }, [selectedZone, locale]);
@@ -351,15 +411,29 @@ export default function CheckoutPage() {
             variantId: item.variantId,
             quantity: item.quantity,
           })),
+          customerName: formData.name,
+          shippingCity: selectedZone
+            ? cityLabel(
+                selectedZone.cities.find((c) => c.id === formData.cityId) ?? {
+                  id: "",
+                  nameAr: "",
+                  nameEn: "",
+                  nameHe: "",
+                  rate: null,
+                },
+                locale,
+              )
+            : undefined,
+          shippingArea: formData.address,
           shippingAddress: {
             name: formData.name,
             zoneId: formData.zoneId,
-            zoneName: getZoneName(selectedZone!, locale),
+            zoneSlug: selectedZone?.slug,
+            zoneName: selectedZone ? zoneLabel(selectedZone, locale) : "",
             cityId: formData.cityId,
-            cityName: getCityName(
-              selectedZone!.cities.find((c) => c.id === formData.cityId)!,
-              locale
-            ),
+            city: selectedZone?.cities.find((c) => c.id === formData.cityId)?.nameEn,
+            street: formData.address,
+            area: formData.address,
             address: formData.address,
             notes: formData.notes,
           },
@@ -522,7 +596,21 @@ export default function CheckoutPage() {
                       </span>
                     </div>
                     <p className="mt-1 text-blue-700">
-                      {formatDeliveryEstimate(selectedZone, locale)}
+                      {(() => {
+                        const est = getEstimatedDeliveryDate({
+                          id: selectedZone.id,
+                          nameAr: selectedZone.nameAr,
+                          nameHe: selectedZone.nameHe,
+                          nameEn: selectedZone.nameEn,
+                          cities: [],
+                          shippingCost: Number(selectedZone.baseRate),
+                          estimatedDays: selectedZone.estimatedDays,
+                          estimatedDaysMax: selectedZone.estimatedDays + 2,
+                        });
+                        return locale === "ar"
+                          ? `${est.min.toLocaleDateString("ar")} – ${est.max.toLocaleDateString("ar")}`
+                          : `${est.min.toLocaleDateString(locale)} – ${est.max.toLocaleDateString(locale)}`;
+                      })()}
                     </p>
                   </div>
                 )}

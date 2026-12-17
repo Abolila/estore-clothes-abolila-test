@@ -1,40 +1,42 @@
 # AboLila — status
 
-Updated: 17 Dec 2026. Arabic brand: أبوليلى (one word). English: AboLila. Hebrew: אבוליילי. Locales: ar, en, he. Checkout is cash on delivery only.
+Updated: 17 Dec 2026. Arabic brand: أبوليلى (one word). English: AboLila. Hebrew: אבוליילי. Locales: ar, en, he. Checkout is **cash on delivery only**.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
-## Done
+## Done on `main`
 
-- Project foundation on `main` (Next.js, Prisma, Arabic/English/Hebrew, store and admin shells)
-- Screen guide: customer and admin screens, including what is not built yet
-- Image processing service (merged https://github.com/Abolila/estore-clothes-abolila-test/pull/1)
-- Optional local ONNX models and `/api/models` (merged https://github.com/Abolila/estore-clothes-abolila-test/pull/6)
-- Cart and guest checkout (merged https://github.com/Abolila/estore-clothes-abolila-test/pull/2)
-- Deployment and security guide (merged https://github.com/Abolila/estore-clothes-abolila-test/pull/3)
+- Project foundation (Next.js, Prisma, Arabic/English/Hebrew, store and admin shells)
+- Screen guide for customer and admin flows
+- Image processing service (Python CPU, `apps/image-ai`) and optional ONNX models
+- Cart and guest checkout (COD)
+- Deployment and security documentation
+- Product catalog, outfit builder, attributes, premium storefront discovery (merged)
+- Admin panel, RBAC, AI models UI, delivery settlements slice (partial schema stubs where noted)
+- Project status file on GitHub
+- Codespaces / Gitpod dev environment (`.devcontainer/`, `.gitpod.yml`)
+- **Address-based delivery fees**: zones, cities, and address rules in Postgres (`DeliveryZone`, `DeliveryCity`, `DeliveryAddressRule`); quote API `POST /api/store/delivery-quote`; checkout uses API rates (defaults **0** until admin sets them); orders store `shipping` as delivery fee; admin **Adjust order invoice** on order detail (`PATCH /api/orders/[id]` for fee and totals, COD locked)
 
-## Ready for review
+## Admin: delivery pricing
 
-Merge each follow-up after the pull request it stacks on.
-- Product catalog: https://github.com/Abolila/estore-clothes-abolila-test/pull/4
-- Outfit builder, attributes, and zoom, after the catalog: https://github.com/Abolila/estore-clothes-abolila-test/pull/9
-- Admin panel: https://github.com/Abolila/estore-clothes-abolila-test/pull/5
-- Staff roles, model screen, and image variations, after the admin panel: https://github.com/Abolila/estore-clothes-abolila-test/pull/7
-- This status file: https://github.com/Abolila/estore-clothes-abolila-test/pull/8
-- Delivery companies, batch printing, and cash settlements, after the staff-roles pull request: https://github.com/Abolila/estore-clothes-abolila-test/pull/10
-- Editorial homepage, filters, quick view, wishlist, size guide, return policy, WhatsApp abandoned-cart note, and SEO titles, after the outfit builder. English name on this branch is AboLila: https://github.com/Abolila/estore-clothes-abolila-test/pull/11
-- Run AboLila store free in the browser (Codespaces & Gitpod): https://github.com/Abolila/estore-clothes-abolila-test/pull/13
+- `GET /api/store/delivery-zones` — checkout
+- `GET|POST /api/admin/delivery-zones`, `PATCH /api/admin/delivery-zones/[id]` — edit `baseRate`, cities, and `addressRules` (no hardcoded city prices in repo)
+- Seed placeholders: West Bank, Jerusalem, other areas — all rates **0** until you set them
 
 ## Not in scope
 
 - Visa or any online payment
 - Paid APIs and online model calls
-- Courier API integrations
+- Full courier settlement models (API returns empty/501 until extended)
 
 ## Still needs your numbers
 
-- Delivery fees by city and zone
+- Delivery fees by zone, city, and address rules (set in admin API or DB)
 - Tax, if any
 - Delivery company names
 - Logo and real product photos
-- Change the seed admin passwords before production
+- Change seed admin passwords before production
+
+## Release
+
+- Tagged on `main` after green `pnpm build`: `stable-2026-12-17`

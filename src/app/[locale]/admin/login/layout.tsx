@@ -1,5 +1,7 @@
 /** Login page without sidebar (parent admin layout is passthrough). */
 
+export const dynamic = "force-dynamic";
+
 export default function AdminLoginLayout({
   children,
 }: {

@@ -70,8 +70,9 @@ export async function POST(request: NextRequest) {
       data: {
         userId: user.id,
         action: 'CREATE',
-        entity: 'Translation',
-        newValue: JSON.stringify({ imported, errors }),
+        entityType: 'Translation',
+        entityId: 'import',
+        changes: { imported, errors },
       },
     })
 

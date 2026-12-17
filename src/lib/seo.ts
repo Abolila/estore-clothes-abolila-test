@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { Locale } from '@/i18n';
+import type { Locale } from '@/lib/i18n';
 
 type SeoMessages = {
   seo: {
