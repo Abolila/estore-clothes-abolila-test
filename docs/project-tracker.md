@@ -11,24 +11,22 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 
 ## Ready for review
 
-Merge the image service before the optional models. The other pull requests are separate branches and will need a merge pass.
+Merge each follow-up after the pull request it stacks on.
 
 - Image processing service: https://github.com/Abolila/estore-clothes-abolila-test/pull/1
-- Optional local models (Real-ESRGAN ONNX, Pillow if the file is missing): https://github.com/Abolila/estore-clothes-abolila-test/pull/6
+- Optional local models, after the image service: https://github.com/Abolila/estore-clothes-abolila-test/pull/6
 - Cart and guest checkout: https://github.com/Abolila/estore-clothes-abolila-test/pull/2
 - Deployment and security guide: https://github.com/Abolila/estore-clothes-abolila-test/pull/3
-- Product catalog (still being extended): https://github.com/Abolila/estore-clothes-abolila-test/pull/4
+- Product catalog: https://github.com/Abolila/estore-clothes-abolila-test/pull/4
+- Outfit builder, attributes, and zoom, after the catalog: https://github.com/Abolila/estore-clothes-abolila-test/pull/9
 - Admin panel: https://github.com/Abolila/estore-clothes-abolila-test/pull/5
-- Staff roles follow-up: https://github.com/Abolila/estore-clothes-abolila-test/pull/7
+- Staff roles, model screen, and image variations, after the admin panel: https://github.com/Abolila/estore-clothes-abolila-test/pull/7
+- This status file: https://github.com/Abolila/estore-clothes-abolila-test/pull/8
 
 ## In progress
 
-- Outfit builder بنسقلك لبستك, dynamic attributes, and image zoom, on the catalog branch
-
-## Queued
-
-- Editorial homepage, filters, quick view, wishlist, size guide, return policy, WhatsApp abandoned-cart note, SEO titles
-- Multiple delivery companies assigned by hand, batch printing, daily manifest, COD settlements
+- Delivery companies, batch printing, and cash settlements, on top of the staff-roles branch
+- Editorial homepage, filters, quick view, wishlist, size guide, return policy, WhatsApp abandoned-cart note, and SEO titles, on top of the outfit-builder branch
 
 ## Not in scope
 
