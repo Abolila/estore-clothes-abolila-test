@@ -18,9 +18,10 @@ export function isRtl(locale: string): boolean {
   return rtlLocales.includes(locale as Locale)
 }
 
-export default getRequestConfig(async ({ locale }) => {
+export default getRequestConfig(async ({ requestLocale }) => {
+  const locale = await requestLocale
   const validLocale = locale as Locale
-  if (!locales.includes(validLocale)) notFound()
+  if (!locale || !locales.includes(validLocale)) notFound()
 
   return {
     locale: validLocale,

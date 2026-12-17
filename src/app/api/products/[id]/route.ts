@@ -10,7 +10,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
-import { getSession } from '@/lib/auth'
+import { requirePermission } from '@/lib/api-auth'
 
 interface RouteParams {
   params: { id: string }
@@ -22,10 +22,8 @@ interface RouteParams {
  */
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
-    const user = await getSession()
-    if (!user || !['ADMIN', 'STAFF'].includes(user.role)) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+    const auth = await requirePermission('products.view')
+    if (auth instanceof NextResponse) return auth
 
     const product = await prisma.product.findUnique({
       where: { id: params.id },
@@ -56,10 +54,9 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
  */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
-    const user = await getSession()
-    if (!user || !['ADMIN', 'STAFF'].includes(user.role)) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+    const auth = await requirePermission('products.edit')
+    if (auth instanceof NextResponse) return auth
+    const { user } = auth
 
     const data = await request.json()
 
@@ -132,10 +129,9 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
  */
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
-    const user = await getSession()
-    if (!user || user.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+    const auth = await requirePermission('products.delete')
+    if (auth instanceof NextResponse) return auth
+    const { user } = auth
 
     const product = await prisma.product.findUnique({
       where: { id: params.id },

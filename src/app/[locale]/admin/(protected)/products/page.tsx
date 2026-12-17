@@ -29,6 +29,7 @@ export default async function AdminProductsPage({ params }: AdminProductsPagePro
   };
 
   return (
+    <AdminPageGate locale={locale} route="products">
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold">{t("products")}</h1>

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "activeConfigFile": "apps/image-ai/config/models.json",
+  "serviceUrl": "http://localhost:8000",
+  "models": [
+    {
+      "id": "u2net",
+      "name": "U2Net (rembg)",
+      "purpose": "background_removal",
+      "engine": "rembg",
+      "file": "u2net.onnx",
+      "active": true,
+      "cpuOnly": true
+    },
+    {
+      "id": "lanczos-upscale",
+      "name": "LANCZOS upscale",
+      "purpose": "upscaling",
+      "engine": "pillow",
+      "file": null,
+      "active": true,
+      "cpuOnly": true
+    },
+    {
+      "id": "pillow-enhance",
+      "name": "Pillow auto-enhance",
+      "purpose": "enhancement",
+      "engine": "pillow",
+      "file": null,
+      "active": true,
+      "cpuOnly": true
+    }
+  ],
+  "variationPresets": [
+    "clean_bg",
+    "enhanced",
+    "studio",
+    "lifestyle",
+    "high_contrast"
+  ]
+}

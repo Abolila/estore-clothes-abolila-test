@@ -65,6 +65,7 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
   };
 
   return (
+    <AdminPageGate locale={locale} route="dashboard">
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">{t("dashboard")}</h1>
 

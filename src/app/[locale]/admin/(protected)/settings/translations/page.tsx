@@ -16,6 +16,7 @@
 import { Suspense } from 'react'
 import { prisma } from '@/lib/db'
 import { TranslationsManager } from './TranslationsManager'
+import { AdminPageGate } from '@/components/admin/AdminPageGate'
 
 interface TranslationsPageProps {
   params: { locale: string }
@@ -45,6 +46,7 @@ export default async function TranslationsPage({
   const { grouped } = await getTranslations()
 
   return (
+    <AdminPageGate locale={locale} route="translations">
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Translations</h1>
@@ -57,5 +59,6 @@ export default async function TranslationsPage({
         <TranslationsManager initialData={grouped} locale={locale} />
       </Suspense>
     </div>
+    </AdminPageGate>
   )
 }

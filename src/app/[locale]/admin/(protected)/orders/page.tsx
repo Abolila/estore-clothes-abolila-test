@@ -43,6 +43,7 @@ export default async function AdminOrdersPage({ params }: AdminOrdersPageProps) 
   ];
 
   return (
+    <AdminPageGate locale={locale} route="orders">
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">{t("orders")}</h1>
 

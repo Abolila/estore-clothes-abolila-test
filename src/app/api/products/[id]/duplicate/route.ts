@@ -9,7 +9,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
-import { getSession } from '@/lib/auth'
+import { requirePermission } from '@/lib/api-auth'
 import { generateSKU, slugify } from '@/lib/utils'
 
 interface RouteParams {
@@ -22,10 +22,9 @@ interface RouteParams {
  */
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
-    const user = await getSession()
-    if (!user || !['ADMIN', 'STAFF'].includes(user.role)) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+    const auth = await requirePermission('products.create')
+    if (auth instanceof NextResponse) return auth
+    const { user } = auth
 
     // Get original product with relations
     const original = await prisma.product.findUnique({

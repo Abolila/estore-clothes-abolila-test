@@ -66,6 +66,8 @@ pnpm build
 pm2 start ecosystem.config.js --env production
 ```
 
+Staff can add and edit products but cannot access reports, settings, staff management, or orders.
+
 ## Project Structure
 
 ```

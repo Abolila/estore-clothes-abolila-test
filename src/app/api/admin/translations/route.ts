@@ -10,7 +10,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
-import { getSession } from '@/lib/auth'
+import { requirePermission } from '@/lib/api-auth'
 import { z } from 'zod'
 
 const translationSchema = z.object({
@@ -25,10 +25,8 @@ const translationSchema = z.object({
  */
 export async function GET(request: NextRequest) {
   try {
-    const user = await getSession()
-    if (!user || !['ADMIN', 'STAFF'].includes(user.role)) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+    const auth = await requirePermission('translations.view')
+    if (auth instanceof NextResponse) return auth
 
     const { searchParams } = new URL(request.url)
     const locale = searchParams.get('locale')
@@ -78,10 +76,8 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    const user = await getSession()
-    if (!user || user.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+    const auth = await requirePermission('translations.edit')
+    if (auth instanceof NextResponse) return auth
 
     const data = await request.json()
     
@@ -127,10 +123,9 @@ export async function POST(request: NextRequest) {
  */
 export async function PUT(request: NextRequest) {
   try {
-    const user = await getSession()
-    if (!user || !['ADMIN', 'STAFF'].includes(user.role)) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+    const auth = await requirePermission('translations.edit')
+    if (auth instanceof NextResponse) return auth
+    const { user } = auth
 
     const data = await request.json()
     
