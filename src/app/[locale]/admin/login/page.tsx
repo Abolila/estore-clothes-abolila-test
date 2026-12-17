@@ -89,7 +89,7 @@ export default function LoginPage({ params: { locale } }: LoginPageProps) {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@abolila.com"
+              placeholder="admin@abolila-store.com"
               leftIcon={<Mail className="h-4 w-4" />}
               required
               autoFocus

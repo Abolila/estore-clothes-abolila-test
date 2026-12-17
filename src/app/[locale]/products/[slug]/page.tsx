@@ -38,7 +38,7 @@ async function getRelatedProducts(categoryId: string, currentId: string, locale:
     where: {
       categoryId,
       id: { not: currentId },
-      active: true,
+      status: 'ACTIVE',
     },
     include: {
       translations: { where: { locale } },

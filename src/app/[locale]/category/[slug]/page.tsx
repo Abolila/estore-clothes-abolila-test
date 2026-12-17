@@ -58,7 +58,7 @@ async function getProducts(
   const perPage = 12;
   const skip = (page - 1) * perPage;
 
-  const where: any = { active: true };
+  const where: any = { status: 'ACTIVE' };
   
   if (categorySlug !== 'all') {
     const category = await prisma.category.findUnique({ where: { slug: categorySlug } });
@@ -137,7 +137,7 @@ async function getFilterConfig(locale: string) {
       },
     }),
     prisma.product.findMany({
-      where: { active: true },
+      where: { status: 'ACTIVE' },
       select: {
         price: true,
         variants: { select: { size: true, color: true, colorHex: true } },

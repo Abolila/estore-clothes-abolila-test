@@ -31,7 +31,7 @@ async function searchProducts(query: string, locale: string, filters: Props['sea
   const normalizedQuery = normalizeArabic(query.toLowerCase());
 
   const products = await prisma.product.findMany({
-    where: { active: true },
+    where: { status: 'ACTIVE' },
     include: {
       translations: { where: { locale } },
       images: { orderBy: { position: 'asc' }, take: 2 },
@@ -122,7 +122,7 @@ async function getFilterConfig(locale: string) {
       },
     }),
     prisma.product.findMany({
-      where: { active: true },
+      where: { status: 'ACTIVE' },
       select: {
         price: true,
         variants: { select: { size: true, color: true, colorHex: true } },
