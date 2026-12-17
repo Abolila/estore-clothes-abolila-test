@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { ShoppingCart, User, Menu, Search } from "lucide-react";
+import { User, Menu, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/store/language-switcher";
+import { CartBadge } from "@/components/store/cart-badge";
 
 interface StoreLayoutProps {
   children: React.ReactNode;
@@ -59,10 +59,7 @@ export default async function StoreLayout({
             </Button>
             <LanguageSwitcher currentLocale={locale} />
             <Link href={`/${locale}/cart`}>
-              <Button variant="ghost" size="icon" className="relative">
-                <ShoppingCart className="h-5 w-5" />
-                <span className="sr-only">{t("cart")}</span>
-              </Button>
+              <CartBadge />
             </Link>
             <Link href={`/${locale}/account`}>
               <Button variant="ghost" size="icon">
@@ -91,7 +88,7 @@ async function Footer({ locale }: { locale: string }) {
           <div>
             <h3 className="mb-4 text-lg font-bold">ABOLILA STORE</h3>
             <p className="text-sm text-gray-600">
-              متجر أبوليلا للملابس والأحذية
+              متجر أبوليلى للملابس والأحذية
             </p>
           </div>
           <div>

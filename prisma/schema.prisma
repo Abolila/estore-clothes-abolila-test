@@ -121,11 +121,18 @@ model Order {
   customerId      String?
   status          OrderStatus @default(PENDING)
   subtotal        Decimal     @db.Decimal(10, 2)
+  discount        Decimal     @db.Decimal(10, 2) @default(0)
   shipping        Decimal     @db.Decimal(10, 2)
+  giftWrap        Decimal     @db.Decimal(10, 2) @default(0)
   total           Decimal     @db.Decimal(10, 2)
   shippingAddress Json
   phone           String
   notes           String?     @db.Text
+  couponCode      String?
+  couponDiscount  Decimal?    @db.Decimal(10, 2)
+  giftMessage     String?     @db.Text
+  giftOptionId    String?
+  isGift          Boolean     @default(false)
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
@@ -179,4 +186,140 @@ model AuditLog {
   user User? @relation(fields: [userId], references: [id])
 
   @@map("audit_logs")
+}
+
+enum ActivityAction {
+  view_product
+  add_to_cart
+  start_checkout
+  complete_order
+  cancel_order
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  FREE_SHIPPING
+}
+
+enum CouponStatus {
+  ACTIVE
+  EXPIRED
+  DISABLED
+}
+
+model ActivityLog {
+  id        String         @id @default(cuid())
+  sessionId String
+  action    ActivityAction
+  productId String?
+  orderId   String?
+  metadata  Json?
+  createdAt DateTime       @default(now())
+
+  @@index([sessionId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+model Coupon {
+  id              String       @id @default(cuid())
+  code            String       @unique
+  description     String?
+  discountType    DiscountType
+  discountValue   Decimal      @db.Decimal(10, 2)
+  minOrderAmount  Decimal?     @db.Decimal(10, 2)
+  maxDiscount     Decimal?     @db.Decimal(10, 2)
+  usageLimit      Int?
+  usageLimitPerUser Int?
+  usedCount       Int          @default(0)
+  categoryIds     String[]
+  productIds      String[]
+  firstOrderOnly  Boolean      @default(false)
+  status          CouponStatus @default(ACTIVE)
+  startsAt        DateTime     @default(now())
+  expiresAt       DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  usages CouponUsage[]
+
+  @@index([code])
+  @@index([status])
+  @@map("coupons")
+}
+
+model CouponUsage {
+  id        String   @id @default(cuid())
+  couponId  String
+  orderId   String
+  userId    String?
+  sessionId String?
+  discount  Decimal  @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+
+  coupon Coupon @relation(fields: [couponId], references: [id])
+
+  @@index([couponId])
+  @@index([userId])
+  @@index([sessionId])
+  @@map("coupon_usages")
+}
+
+model AutoDiscount {
+  id             String       @id @default(cuid())
+  name           String
+  description    String?
+  discountType   DiscountType
+  discountValue  Decimal      @db.Decimal(10, 2)
+  condition      String
+  conditionValue Decimal?     @db.Decimal(10, 2)
+  categoryIds    String[]
+  priority       Int          @default(0)
+  stackable      Boolean      @default(false)
+  isActive       Boolean      @default(true)
+  startsAt       DateTime     @default(now())
+  endsAt         DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([isActive])
+  @@map("auto_discounts")
+}
+
+model SaleEvent {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  nameAr      String
+  nameHe      String
+  nameEn      String
+  descAr      String?
+  descHe      String?
+  descEn      String?
+  bannerImage String?
+  discountPct Int
+  categoryIds String[]
+  productIds  String[]
+  isActive    Boolean  @default(false)
+  startsAt    DateTime
+  endsAt      DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive])
+  @@index([slug])
+  @@map("sale_events")
+}
+
+model GiftOption {
+  id          String  @id @default(cuid())
+  nameAr      String
+  nameHe      String
+  nameEn      String
+  price       Decimal @db.Decimal(10, 2)
+  description String?
+  isActive    Boolean @default(true)
+
+  @@map("gift_options")
 }

@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { generateOrderNumber } from "@/lib/utils";
+
+type TransactionClient = Omit<
+  typeof prisma,
+  "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends"
+>;
 
 export async function GET(request: NextRequest) {
   try {
@@ -80,7 +86,18 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { customerId, items, shippingAddress, phone, notes } = body;
+    const {
+      customerId,
+      items,
+      shippingAddress,
+      phone,
+      notes,
+      couponCode,
+      couponDiscount,
+      isGift,
+      giftMessage,
+      giftWrapCost,
+    } = body;
 
     const variantIds = items.map((item: { variantId: string }) => item.variantId);
     const variants = await prisma.productVariant.findMany({
@@ -96,7 +113,7 @@ export async function POST(request: NextRequest) {
     }> = [];
 
     for (const item of items) {
-      const variant = variants.find((v) => v.id === item.variantId);
+      const variant = variants.find((v: { id: string }) => v.id === item.variantId);
       if (!variant) {
         return NextResponse.json(
           { error: `Product variant ${item.variantId} not found` },
@@ -121,10 +138,16 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const shipping = 25;
-    const total = subtotal + shipping;
+    const zoneShipping = shippingAddress?.zoneId === "jerusalem" ? 30 
+      : shippingAddress?.zoneId === "israel" ? 35 
+      : 25;
+    
+    const discount = couponDiscount || 0;
+    const giftWrap = giftWrapCost || 0;
+    const shipping = subtotal >= 200 ? 0 : zoneShipping;
+    const total = subtotal - discount + shipping + giftWrap;
 
-    const order = await prisma.$transaction(async (tx) => {
+    const order = await prisma.$transaction(async (tx: TransactionClient) => {
       for (const item of items) {
         await tx.productVariant.update({
           where: { id: item.variantId },
@@ -136,16 +159,33 @@ export async function POST(request: NextRequest) {
         });
       }
 
+      if (couponCode) {
+        await tx.coupon.update({
+          where: { code: couponCode },
+          data: {
+            usedCount: { increment: 1 },
+          },
+        }).catch(() => {
+          // Coupon might not exist, that's ok
+        });
+      }
+
       return tx.order.create({
         data: {
           orderNumber: generateOrderNumber(),
           customerId,
           subtotal,
+          discount,
           shipping,
+          giftWrap,
           total,
           shippingAddress,
           phone,
           notes,
+          couponCode,
+          couponDiscount: couponDiscount || null,
+          isGift: isGift || false,
+          giftMessage: giftMessage || null,
           items: {
             create: orderItems,
           },

@@ -15,7 +15,10 @@
     "previous": "Previous",
     "submit": "Submit",
     "confirm": "Confirm",
-    "close": "Close"
+    "close": "Close",
+    "apply": "Apply",
+    "remove": "Remove",
+    "optional": "Optional"
   },
   "nav": {
     "home": "Home",
@@ -63,7 +66,17 @@
     "checkout": "Checkout",
     "continueShopping": "Continue Shopping",
     "remove": "Remove",
-    "updateQuantity": "Update Quantity"
+    "updateQuantity": "Update Quantity",
+    "discount": "Discount",
+    "freeShipping": "Free Shipping",
+    "itemsInCart": "items in cart",
+    "couponCode": "Coupon Code",
+    "applyCoupon": "Apply Coupon",
+    "removeCoupon": "Remove Coupon",
+    "couponApplied": "Coupon applied",
+    "giftWrap": "Gift Wrap",
+    "giftMessage": "Gift Message",
+    "addGiftMessage": "Add a gift message"
   },
   "checkout": {
     "title": "Checkout",
@@ -77,7 +90,17 @@
     "cashOnDelivery": "Cash on Delivery",
     "placeOrder": "Place Order",
     "orderSuccess": "Your order has been placed successfully",
-    "orderNumber": "Order Number"
+    "orderNumber": "Order Number",
+    "deliveryZone": "Delivery Zone",
+    "estimatedDelivery": "Estimated Delivery",
+    "orderSummary": "Order Summary",
+    "payOnDelivery": "Pay when you receive your order",
+    "secureCheckout": "Secure Checkout",
+    "noAccountNeeded": "No account needed",
+    "weWillCall": "We'll call to confirm",
+    "termsAgree": "I agree to the terms of service",
+    "contactWhatsApp": "Contact via WhatsApp",
+    "printOrder": "Print Order"
   },
   "orderTracking": {
     "title": "Track Order",

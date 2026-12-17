@@ -15,7 +15,10 @@
     "previous": "הקודם",
     "submit": "שלח",
     "confirm": "אישור",
-    "close": "סגור"
+    "close": "סגור",
+    "apply": "החל",
+    "remove": "הסר",
+    "optional": "אופציונלי"
   },
   "nav": {
     "home": "דף הבית",
@@ -63,7 +66,17 @@
     "checkout": "לתשלום",
     "continueShopping": "המשך בקניות",
     "remove": "הסר",
-    "updateQuantity": "עדכן כמות"
+    "updateQuantity": "עדכן כמות",
+    "discount": "הנחה",
+    "freeShipping": "משלוח חינם",
+    "itemsInCart": "פריטים בעגלה",
+    "couponCode": "קוד קופון",
+    "applyCoupon": "החל קופון",
+    "removeCoupon": "הסר קופון",
+    "couponApplied": "הקופון הוחל",
+    "giftWrap": "עטיפת מתנה",
+    "giftMessage": "הודעת מתנה",
+    "addGiftMessage": "הוסף הודעת מתנה"
   },
   "checkout": {
     "title": "תשלום",
@@ -77,7 +90,17 @@
     "cashOnDelivery": "תשלום במזומן בעת המשלוח",
     "placeOrder": "בצע הזמנה",
     "orderSuccess": "ההזמנה שלך התקבלה בהצלחה",
-    "orderNumber": "מספר הזמנה"
+    "orderNumber": "מספר הזמנה",
+    "deliveryZone": "אזור משלוח",
+    "estimatedDelivery": "זמן משלוח משוער",
+    "orderSummary": "סיכום הזמנה",
+    "payOnDelivery": "שלם עם קבלת ההזמנה",
+    "secureCheckout": "תשלום מאובטח",
+    "noAccountNeeded": "לא צריך חשבון",
+    "weWillCall": "ניצור קשר לאישור",
+    "termsAgree": "אני מסכים לתנאי השירות",
+    "contactWhatsApp": "צור קשר בוואטסאפ",
+    "printOrder": "הדפס הזמנה"
   },
   "orderTracking": {
     "title": "מעקב הזמנה",

@@ -18,9 +18,13 @@ export function formatPrice(
 }
 
 export function generateOrderNumber(): string {
-  const timestamp = Date.now().toString(36).toUpperCase();
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  const datePart = `${year}${month}${day}`;
   const random = Math.random().toString(36).substring(2, 6).toUpperCase();
-  return `AB-${timestamp}-${random}`;
+  return `ABL-${datePart}-${random}`;
 }
 
 export function slugify(text: string): string {
