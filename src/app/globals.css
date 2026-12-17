@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 3.9%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white text-primary-900 antialiased;
+  }
+
+  [dir="rtl"] {
+    text-align: right;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center px-6 py-3 font-medium transition-all duration-300 ease-out;
+  }
+
+  .btn-primary {
+    @apply bg-black text-white hover:bg-primary-800 active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply border border-black text-black hover:bg-black hover:text-white;
+  }
+
+  .btn-ghost {
+    @apply text-primary-600 hover:text-black hover:bg-primary-100;
+  }
+
+  .link-underline {
+    @apply relative after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-0 after:bg-current after:transition-all after:duration-300 hover:after:w-full;
+  }
+
+  .card-hover {
+    @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+  }
+
+  .image-zoom {
+    @apply transition-transform duration-500 ease-out group-hover:scale-110;
+  }
+
+  .skeleton {
+    @apply animate-pulse bg-primary-200 rounded;
+  }
+
+  .gradient-fade-b {
+    @apply bg-gradient-to-t from-black/60 to-transparent;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.swiper-pagination-bullet {
+  @apply bg-primary-400 opacity-100 !important;
+}
+
+.swiper-pagination-bullet-active {
+  @apply bg-black !important;
+}
