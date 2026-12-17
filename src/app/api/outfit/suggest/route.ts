@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
 
     const products = await prisma.product.findMany({
       where: {
-        active: true,
+        status: 'ACTIVE',
         outfitSlot: { not: null },
         gender: { in: [gender, 'unisex'] },
         variants: { some: { stock: { gt: 0 } } },

@@ -15,7 +15,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -36,7 +36,6 @@ async function main() {
       password: adminPassword,
       name: 'Admin',
       role: 'ADMIN',
-      emailVerified: new Date(),
     },
   });
   console.log(`  ✓ Admin user created: ${admin.email}`);

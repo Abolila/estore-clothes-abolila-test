@@ -85,20 +85,20 @@ export async function requireAdmin(): Promise<Omit<User, "password">> {
   return user;
 }
 
-export function setAuthCookie(token: string): void {
-  cookies().then((c) =>
-    c.set("auth-token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 7,
-      path: "/",
-    })
-  );
+export async function setAuthCookie(token: string): Promise<void> {
+  const c = await cookies();
+  c.set("auth-token", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 60 * 60 * 24 * 7,
+    path: "/",
+  });
 }
 
-export function clearAuthCookie(): void {
-  cookies().then((c) => c.delete("auth-token"));
+export async function clearAuthCookie(): Promise<void> {
+  const c = await cookies();
+  c.delete("auth-token");
 }
 
 /** Admin panel session (JWT-backed; same cookie as storefront staff login). */
@@ -126,7 +126,7 @@ export async function createSession(userId: string): Promise<string> {
 }
 
 export async function deleteSession(_token: string): Promise<void> {
-  clearAuthCookie();
+  await clearAuthCookie();
 }
 
 export async function isAdmin(): Promise<boolean> {

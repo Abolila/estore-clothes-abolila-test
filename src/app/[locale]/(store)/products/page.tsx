@@ -1,14 +1,15 @@
 import { getTranslations } from "next-intl/server";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Search } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import { publishedProductWhere } from "@/lib/product-queries";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { Search, Filter } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import ProductCard from "@/components/product/ProductCard";
 
 interface ProductsPageProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ category?: string; search?: string }>;
+  searchParams: Promise<{ category?: string; search?: string; sort?: string }>;
 }
 
 export default async function ProductsPage({
@@ -16,7 +17,7 @@ export default async function ProductsPage({
   searchParams,
 }: ProductsPageProps) {
   const { locale } = await params;
-  const { category, search } = await searchParams;
+  const { category, search, sort } = await searchParams;
   const t = await getTranslations();
 
   const categoryOptions = [
@@ -28,20 +29,80 @@ export default async function ProductsPage({
   ];
 
   const sortOptions = [
-    { value: "newest", label: locale === "ar" ? "الأحدث" : locale === "he" ? "החדשים" : "Newest" },
-    { value: "price-asc", label: locale === "ar" ? "السعر: من الأقل" : locale === "he" ? "מחיר: נמוך לגבוה" : "Price: Low to High" },
-    { value: "price-desc", label: locale === "ar" ? "السعر: من الأعلى" : locale === "he" ? "מחיר: גבוה לנמוך" : "Price: High to Low" },
+    {
+      value: "newest",
+      label:
+        locale === "ar" ? "الأحدث" : locale === "he" ? "החדשים" : "Newest",
+    },
+    {
+      value: "price-asc",
+      label:
+        locale === "ar"
+          ? "السعر: من الأقل"
+          : locale === "he"
+            ? "מחיר: נמוך לגבוה"
+            : "Price: Low to High",
+    },
+    {
+      value: "price-desc",
+      label:
+        locale === "ar"
+          ? "السعر: من الأعلى"
+          : locale === "he"
+            ? "מחיר: גבוה לנמוך"
+            : "Price: High to Low",
+    },
   ];
+
+  const where = { ...publishedProductWhere };
+
+  if (category) {
+    const cat = await prisma.category.findUnique({ where: { slug: category } });
+    if (cat) where.categoryId = cat.id;
+  }
+
+  if (search?.trim()) {
+    where.translations = {
+      some: {
+        locale,
+        name: { contains: search.trim(), mode: "insensitive" },
+      },
+    };
+  }
+
+  let orderBy: { createdAt?: "desc"; price?: "asc" | "desc" } = {
+    createdAt: "desc",
+  };
+  if (sort === "price-asc") orderBy = { price: "asc" };
+  if (sort === "price-desc") orderBy = { price: "desc" };
+
+  const products = await prisma.product.findMany({
+    where,
+    include: {
+      translations: { where: { locale } },
+      images: { orderBy: { position: "asc" }, take: 2 },
+      variants: true,
+    },
+    orderBy,
+    take: 48,
+  });
+
+  const serialized = products.map((p) => ({
+    ...p,
+    price: Number(p.price),
+    comparePrice: p.comparePrice != null ? Number(p.comparePrice) : null,
+  }));
 
   return (
     <div className="container-store py-8">
       <div className="mb-8">
         <h1 className="mb-4 text-fib-xl font-bold">{t("nav.products")}</h1>
 
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="relative flex-1 max-w-md">
+        <form className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="relative max-w-md flex-1">
             <Search className="absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
             <Input
+              name="search"
               placeholder={t("common.search")}
               className="ps-10"
               defaultValue={search}
@@ -49,64 +110,43 @@ export default async function ProductsPage({
           </div>
 
           <div className="flex gap-4">
-            <Select options={categoryOptions} defaultValue={category || ""} />
-            <Select options={sortOptions} />
+            <Select name="category" options={categoryOptions} defaultValue={category || ""} />
+            <Select name="sort" options={sortOptions} defaultValue={sort || "newest"} />
+            <Button type="submit" variant="outline">
+              {t("common.filter")}
+            </Button>
           </div>
-        </div>
+        </form>
       </div>
 
-      <div className="product-grid">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <ProductCard key={i} locale={locale} index={i} />
-        ))}
-      </div>
-
-      <div className="mt-12 flex justify-center">
-        <p className="text-gray-500">
+      {serialized.length === 0 ? (
+        <p className="text-center text-gray-500">
           {locale === "ar"
-            ? "سيتم إضافة المنتجات قريباً"
+            ? "لا توجد منتجات مطابقة حالياً"
             : locale === "he"
-            ? "מוצרים יתווספו בקרוב"
-            : "Products will be added soon"}
+              ? "אין מוצרים תואמים כרגע"
+              : "No matching products yet"}
         </p>
-      </div>
+      ) : (
+        <div className="product-grid">
+          {serialized.map((product, index) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              locale={locale}
+              animationDelay={index * 40}
+            />
+          ))}
+        </div>
+      )}
+
+      <p className="mt-8 text-center text-sm text-gray-500">
+        {locale === "ar"
+          ? "الدفع عند الاستلام فقط — أبوليلى"
+          : locale === "he"
+            ? "תשלום במזומן בעת המסירה בלבד — אבוליילי"
+            : "Cash on delivery only — AboLila"}
+      </p>
     </div>
-  );
-}
-
-async function ProductCard({ locale, index }: { locale: string; index: number }) {
-  const t = await getTranslations();
-  const isOnSale = index % 3 === 0;
-
-  return (
-    <Card className="group overflow-hidden">
-      <CardContent className="p-0">
-        <div className="relative aspect-[3/4] bg-gray-100">
-          {isOnSale && (
-            <Badge variant="error" className="absolute start-3 top-3">
-              {locale === "ar" ? "تخفيض" : locale === "he" ? "הנחה" : "Sale"}
-            </Badge>
-          )}
-        </div>
-        <div className="p-4">
-          <h3 className="mb-1 font-medium line-clamp-2">
-            {locale === "ar"
-              ? "اسم المنتج"
-              : locale === "he"
-              ? "שם המוצר"
-              : "Product Name"}
-          </h3>
-          <div className="mb-3 flex items-center gap-2">
-            <span className="font-bold">₪149</span>
-            {isOnSale && (
-              <span className="text-sm text-gray-400 line-through">₪199</span>
-            )}
-          </div>
-          <Button variant="outline" className="w-full">
-            {t("product.addToCart")}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
   );
 }

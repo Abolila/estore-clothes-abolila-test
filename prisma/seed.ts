@@ -26,7 +26,6 @@ async function main() {
   await prisma.attributeTemplate.deleteMany();
   await prisma.categoryTranslation.deleteMany();
   await prisma.category.deleteMany();
-  await prisma.sizeChart.deleteMany();
 
   console.log('✓ Cleared existing data');
 
@@ -35,12 +34,11 @@ async function main() {
     prisma.category.create({
       data: {
         slug: 'men',
-        image: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?w=600',
         translations: {
           create: [
-            { locale: 'en', name: 'Men', description: 'Men\'s fashion collection' },
-            { locale: 'ar', name: 'رجالي', description: 'مجموعة الأزياء الرجالية' },
-            { locale: 'he', name: 'גברים', description: 'אוסף אופנה לגברים' },
+            { locale: 'en', name: 'Men'},
+            { locale: 'ar', name: 'رجالي'},
+            { locale: 'he', name: 'גברים'},
           ],
         },
       },
@@ -48,12 +46,11 @@ async function main() {
     prisma.category.create({
       data: {
         slug: 'women',
-        image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600',
         translations: {
           create: [
-            { locale: 'en', name: 'Women', description: 'Women\'s fashion collection' },
-            { locale: 'ar', name: 'نسائي', description: 'مجموعة الأزياء النسائية' },
-            { locale: 'he', name: 'נשים', description: 'אוסף אופנה לנשים' },
+            { locale: 'en', name: 'Women'},
+            { locale: 'ar', name: 'نسائي'},
+            { locale: 'he', name: 'נשים'},
           ],
         },
       },
@@ -61,12 +58,11 @@ async function main() {
     prisma.category.create({
       data: {
         slug: 'kids',
-        image: 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=600',
         translations: {
           create: [
-            { locale: 'en', name: 'Kids', description: 'Kids\' fashion collection' },
-            { locale: 'ar', name: 'أطفال', description: 'مجموعة أزياء الأطفال' },
-            { locale: 'he', name: 'ילדים', description: 'אוסף אופנה לילדים' },
+            { locale: 'en', name: 'Kids'},
+            { locale: 'ar', name: 'أطفال'},
+            { locale: 'he', name: 'ילדים'},
           ],
         },
       },
@@ -74,12 +70,11 @@ async function main() {
     prisma.category.create({
       data: {
         slug: 'shoes',
-        image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600',
         translations: {
           create: [
-            { locale: 'en', name: 'Shoes', description: 'Footwear collection' },
-            { locale: 'ar', name: 'أحذية', description: 'مجموعة الأحذية' },
-            { locale: 'he', name: 'נעליים', description: 'אוסף נעליים' },
+            { locale: 'en', name: 'Shoes'},
+            { locale: 'ar', name: 'أحذية'},
+            { locale: 'he', name: 'נעליים'},
           ],
         },
       },
@@ -87,12 +82,11 @@ async function main() {
     prisma.category.create({
       data: {
         slug: 'accessories',
-        image: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=600',
         translations: {
           create: [
-            { locale: 'en', name: 'Accessories', description: 'Fashion accessories' },
-            { locale: 'ar', name: 'إكسسوارات', description: 'إكسسوارات الموضة' },
-            { locale: 'he', name: 'אקססוריז', description: 'אביזרי אופנה' },
+            { locale: 'en', name: 'Accessories'},
+            { locale: 'ar', name: 'إكسسوارات'},
+            { locale: 'he', name: 'אקססוריז'},
           ],
         },
       },
@@ -214,9 +208,9 @@ async function main() {
       comparePrice: 39.99,
       featured: true,
       translations: [
-        { locale: 'en', name: 'Classic White T-Shirt', description: 'Premium cotton t-shirt with a comfortable regular fit. Perfect for everyday wear.' },
-        { locale: 'ar', name: 'تيشيرت أبيض كلاسيكي', description: 'تيشيرت قطني فاخر بقصة مريحة. مثالي للاستخدام اليومي.' },
-        { locale: 'he', name: 'חולצת טי לבנה קלאסית', description: 'חולצת כותנה איכותית עם גזרה נוחה. מושלמת ללבוש יומיומי.' },
+        { locale: 'en', name: 'Classic White T-Shirt'},
+        { locale: 'ar', name: 'تيشيرت أبيض كلاسيكي'},
+        { locale: 'he', name: 'חולצת טי לבנה קלאסית'},
       ],
       images: [
         'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800',
@@ -247,9 +241,9 @@ async function main() {
       comparePrice: null,
       featured: true,
       translations: [
-        { locale: 'en', name: 'Slim Fit Jeans', description: 'Modern slim fit jeans with stretch comfort. Dark wash for a versatile look.' },
-        { locale: 'ar', name: 'جينز سليم فيت', description: 'جينز عصري بقصة ضيقة مع راحة المطاط. غسيل داكن لمظهر متعدد الاستخدامات.' },
-        { locale: 'he', name: 'ג\'ינס סלים פיט', description: 'ג\'ינס סלים מודרני עם נוחות אלסטית. שטיפה כהה למראה רב-תכליתי.' },
+        { locale: 'en', name: 'Slim Fit Jeans'},
+        { locale: 'ar', name: 'جينز سليم فيت'},
+        { locale: 'he', name: 'ג\'ינס סלים פיט'},
       ],
       images: [
         'https://images.unsplash.com/photo-1542272604-787c3835535d?w=800',
@@ -274,9 +268,9 @@ async function main() {
       comparePrice: null,
       featured: true,
       translations: [
-        { locale: 'en', name: 'Casual Jacket', description: 'Lightweight jacket for layering. Structured shoulders and clean lines.' },
-        { locale: 'ar', name: 'جاكيت رجالي كاجوال', description: 'جاكيت خفيف للطبقات. أكتاف منظمة وخطوط نظيفة.' },
-        { locale: 'he', name: 'ז\'קט קז\'ואל לגברים', description: 'ז\'קט קל לשכבות. כתפיים מובנות וקווים נקיים.' },
+        { locale: 'en', name: 'Casual Jacket'},
+        { locale: 'ar', name: 'جاكيت رجالي كاجوال'},
+        { locale: 'he', name: 'ז\'קט קז\'ואל לגברים'},
       ],
       images: [
         'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=800',
@@ -305,9 +299,9 @@ async function main() {
       comparePrice: 119.99,
       featured: true,
       translations: [
-        { locale: 'en', name: 'Floral Summer Dress', description: 'Light and breezy summer dress with beautiful floral print. Perfect for warm days.' },
-        { locale: 'ar', name: 'فستان صيفي زهري', description: 'فستان صيفي خفيف ومنعش بطبعة زهور جميلة. مثالي للأيام الدافئة.' },
-        { locale: 'he', name: 'שמלת קיץ פרחונית', description: 'שמלת קיץ קלה ונעימה עם הדפס פרחוני יפה. מושלמת לימים חמים.' },
+        { locale: 'en', name: 'Floral Summer Dress'},
+        { locale: 'ar', name: 'فستان صيفي زهري'},
+        { locale: 'he', name: 'שמלת קיץ פרחונית'},
       ],
       images: [
         'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=800',
@@ -338,9 +332,9 @@ async function main() {
       comparePrice: null,
       featured: false,
       translations: [
-        { locale: 'en', name: 'Elegant Blazer', description: 'Sophisticated blazer for professional and casual occasions. Tailored fit.' },
-        { locale: 'ar', name: 'بليزر أنيق', description: 'بليزر راقي للمناسبات المهنية والعادية. قصة مفصلة.' },
-        { locale: 'he', name: 'בלייזר אלגנטי', description: 'בלייזר מתוחכם לאירועים מקצועיים ויומיומיים. גזרה מותאמת.' },
+        { locale: 'en', name: 'Elegant Blazer'},
+        { locale: 'ar', name: 'بليزر أنيق'},
+        { locale: 'he', name: 'בלייזר אלגנטי'},
       ],
       images: [
         'https://images.unsplash.com/photo-1591085686350-798c0f9faa7f?w=800',
@@ -370,9 +364,9 @@ async function main() {
       comparePrice: 24.99,
       featured: true,
       translations: [
-        { locale: 'en', name: 'Kids Graphic Tee', description: 'Fun and colorful graphic t-shirt for kids. 100% cotton, soft and comfortable.' },
-        { locale: 'ar', name: 'تيشيرت أطفال مطبوع', description: 'تيشيرت ممتع وملون للأطفال. قطن 100%، ناعم ومريح.' },
-        { locale: 'he', name: 'חולצת טי מודפסת לילדים', description: 'חולצת טי מהנה וצבעונית לילדים. 100% כותנה, רכה ונוחה.' },
+        { locale: 'en', name: 'Kids Graphic Tee'},
+        { locale: 'ar', name: 'تيشيرت أطفال مطبوع'},
+        { locale: 'he', name: 'חולצת טי מודפסת לילדים'},
       ],
       images: [
         'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=800',
@@ -403,9 +397,9 @@ async function main() {
       comparePrice: 129.99,
       featured: true,
       translations: [
-        { locale: 'en', name: 'Classic Sneakers', description: 'Timeless sneakers with premium leather upper. Cushioned sole for all-day comfort.' },
-        { locale: 'ar', name: 'حذاء رياضي كلاسيكي', description: 'حذاء رياضي خالد بجلد فاخر. نعل مبطن لراحة طوال اليوم.' },
-        { locale: 'he', name: 'נעלי ספורט קלאסיות', description: 'נעלי ספורט נצחיות עם עור איכותי. סוליה מרופדת לנוחות כל היום.' },
+        { locale: 'en', name: 'Classic Sneakers'},
+        { locale: 'ar', name: 'حذاء رياضي كلاسيكي'},
+        { locale: 'he', name: 'נעלי ספורט קלאסיות'},
       ],
       images: [
         'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800',
@@ -435,9 +429,9 @@ async function main() {
       comparePrice: null,
       featured: false,
       translations: [
-        { locale: 'en', name: 'Leather Boots', description: 'Premium leather boots with durable construction. Perfect for any season.' },
-        { locale: 'ar', name: 'حذاء جلد طويل', description: 'حذاء جلد فاخر بتصميم متين. مثالي لأي موسم.' },
-        { locale: 'he', name: 'מגפי עור', description: 'מגפי עור איכותיים עם מבנה עמיד. מושלמים לכל עונה.' },
+        { locale: 'en', name: 'Leather Boots'},
+        { locale: 'ar', name: 'حذاء جلد طويل'},
+        { locale: 'he', name: 'מגפי עור'},
       ],
       images: [
         'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?w=800',
@@ -466,9 +460,9 @@ async function main() {
       comparePrice: 59.99,
       featured: true,
       translations: [
-        { locale: 'en', name: 'Leather Belt', description: 'Classic leather belt with brushed metal buckle. Timeless accessory.' },
-        { locale: 'ar', name: 'حزام جلد', description: 'حزام جلد كلاسيكي بإبزيم معدني مصقول. إكسسوار خالد.' },
-        { locale: 'he', name: 'חגורת עור', description: 'חגורת עור קלאסית עם אבזם מתכת מוברש. אביזר נצחי.' },
+        { locale: 'en', name: 'Leather Belt'},
+        { locale: 'ar', name: 'حزام جلد'},
+        { locale: 'he', name: 'חגורת עור'},
       ],
       images: [
         'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800',
@@ -498,9 +492,9 @@ async function main() {
       comparePrice: null,
       featured: false,
       translations: [
-        { locale: 'en', name: 'Canvas Backpack', description: 'Durable canvas backpack with laptop compartment. Perfect for work or travel.' },
-        { locale: 'ar', name: 'حقيبة ظهر قماشية', description: 'حقيبة ظهر قماشية متينة مع جيب للحاسوب المحمول. مثالية للعمل أو السفر.' },
-        { locale: 'he', name: 'תיק גב קנבס', description: 'תיק גב קנבס עמיד עם תא למחשב נייד. מושלם לעבודה או לטיולים.' },
+        { locale: 'en', name: 'Canvas Backpack'},
+        { locale: 'ar', name: 'حقيبة ظهر قماشية'},
+        { locale: 'he', name: 'תיק גב קנבס'},
       ],
       images: [
         'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800',
@@ -519,9 +513,9 @@ async function main() {
       comparePrice: 79.99,
       featured: true,
       translations: [
-        { locale: 'en', name: 'Silk Scarf', description: 'Luxurious silk scarf with elegant pattern. Adds sophistication to any outfit.' },
-        { locale: 'ar', name: 'وشاح حرير', description: 'وشاح حرير فاخر بنقش أنيق. يضيف رقياً لأي إطلالة.' },
-        { locale: 'he', name: 'צעיף משי', description: 'צעיף משי יוקרתי עם דוגמה אלגנטית. מוסיף תחכום לכל תלבושת.' },
+        { locale: 'en', name: 'Silk Scarf'},
+        { locale: 'ar', name: 'وشاح حرير'},
+        { locale: 'he', name: 'צעיף משי'},
       ],
       images: [
         'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=800',
@@ -575,41 +569,6 @@ async function main() {
   }
 
   console.log('✓ Created products with variants and outfit metadata');
-
-  // Create size charts
-  await prisma.sizeChart.createMany({
-    data: [
-      {
-        categorySlug: 'men',
-        measurements: JSON.stringify({
-          sizes: ['S', 'M', 'L', 'XL', 'XXL'],
-          chest: { S: 96, M: 102, L: 108, XL: 114, XXL: 120 },
-          waist: { S: 80, M: 86, L: 92, XL: 98, XXL: 104 },
-          hips: { S: 100, M: 106, L: 112, XL: 118, XXL: 124 },
-        }),
-      },
-      {
-        categorySlug: 'women',
-        measurements: JSON.stringify({
-          sizes: ['XS', 'S', 'M', 'L', 'XL'],
-          chest: { XS: 82, S: 86, M: 90, L: 96, XL: 102 },
-          waist: { XS: 64, S: 68, M: 72, L: 78, XL: 84 },
-          hips: { XS: 88, S: 92, M: 96, L: 102, XL: 108 },
-        }),
-      },
-      {
-        categorySlug: 'kids',
-        measurements: JSON.stringify({
-          sizes: ['3-4Y', '5-6Y', '7-8Y', '9-10Y', '11-12Y'],
-          chest: { '3-4Y': 56, '5-6Y': 60, '7-8Y': 66, '9-10Y': 72, '11-12Y': 78 },
-          waist: { '3-4Y': 52, '5-6Y': 54, '7-8Y': 56, '9-10Y': 60, '11-12Y': 64 },
-          length: { '3-4Y': 38, '5-6Y': 44, '7-8Y': 50, '9-10Y': 56, '11-12Y': 62 },
-        }),
-      },
-    ],
-  });
-
-  console.log('✓ Created size charts');
 
   // Seed UI translations from JSON files
   console.log('Seeding UI translations...');

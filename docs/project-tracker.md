@@ -40,3 +40,10 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 ## Release
 
 - Tagged on `main` after green `pnpm build`: `stable-2026-12-17`
+
+## Dev / Codespaces (branch fixes)
+
+- `.devcontainer/setup.sh`: copy `.env` for Prisma, optional `seed-demo` after `db push`
+- Admin login: auth cookie set with `await` (session persists in browser)
+- Store `/products`: lists live `ACTIVE` catalog (not placeholders)
+- `prisma/seed-demo.ts`: one demo product for cart/checkout flows locally

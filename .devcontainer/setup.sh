@@ -7,6 +7,17 @@ if [[ ! -f .env.local ]]; then
   cp .env.example .env.local
 fi
 
+# Prisma CLI reads .env (not .env.local). Codespaces also sets DATABASE_URL in remoteEnv.
+if [[ ! -f .env ]]; then
+  cp .env.example .env
+fi
+if [[ -z "${DATABASE_URL:-}" ]]; then
+  set -a
+  # shellcheck source=/dev/null
+  source .env
+  set +a
+fi
+
 corepack enable
 pnpm install
 
@@ -15,5 +26,6 @@ docker compose up -d --wait db
 
 pnpm exec prisma generate
 pnpm exec prisma db push
+pnpm exec tsx prisma/seed-demo.ts
 
 echo "Setup complete. Run: pnpm dev"
