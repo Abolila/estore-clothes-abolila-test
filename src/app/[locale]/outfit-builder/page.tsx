@@ -1,0 +1,41 @@
+import { Metadata } from 'next';
+import OutfitBuilderClient from './OutfitBuilderClient';
+
+export const dynamic = 'force-dynamic';
+
+interface Props {
+  params: { locale: string };
+}
+
+const metaByLocale: Record<string, { title: string; description: string }> = {
+  en: {
+    title: "We'll Style Your Look",
+    description:
+      'Mix blouse, jacket, shirt, shoes, belt, and boots by occasion, style, and color.',
+  },
+  ar: {
+    title: 'بنسقلك لبستك',
+    description:
+      'ننسّق لك البلوزة والجاكيت والقميص والحذاء والحزام والبوت حسب المناسبة والستايل واللون.',
+  },
+  he: {
+    title: 'נסגור לך את הלוק',
+    description: 'שילוב בלוז, ז׳קט, חולצה, נעליים, חגורה ומגפיים לפי אירוע, סגנון וצבע.',
+  },
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const meta = metaByLocale[params.locale] || metaByLocale.en;
+  return {
+    title: `${meta.title} | ABOLILA`,
+    description: meta.description,
+  };
+}
+
+export default function OutfitBuilderPage({ params: { locale } }: Props) {
+  return (
+    <div className="container mx-auto px-[13px] md:px-[21px] py-[34px]">
+      <OutfitBuilderClient locale={locale} />
+    </div>
+  );
+}

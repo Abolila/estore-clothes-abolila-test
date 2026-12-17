@@ -1,6 +1,6 @@
 {
   "common": {
-    "storeName": "אבולילא",
+    "storeName": "אבוליילי",
     "storeTagline": "חנות אופנה יוקרתית",
     "search": "חיפוש",
     "searchPlaceholder": "חפש מוצרים...",
@@ -33,7 +33,8 @@
     "shoes": "נעליים",
     "accessories": "אקססוריז",
     "newArrivals": "חדש בחנות",
-    "sale": "מבצעים"
+    "sale": "מבצעים",
+    "outfitBuilder": "נסגור לך לוק"
   },
   "product": {
     "description": "תיאור",
@@ -46,7 +47,53 @@
     "sizeChart": "טבלת מידות",
     "relatedProducts": "מוצרים שעשויים לעניין אותך",
     "share": "שתף",
-    "wishlist": "הוסף לרשימת משאלות"
+    "wishlist": "הוסף לרשימת משאלות",
+    "specifications": "מפרט",
+    "zoomIn": "הגדל",
+    "zoomOut": "הקטן",
+    "clickToZoom": "גלול או השתמש ב־+ / − להגדלה"
+  },
+  "outfit": {
+    "title": "נסגור לך את הלוק",
+    "subtitle": "שילוב בלוז, ז'קט, חולצה, נעליים, חגורה ומגפיים לפי אירוע, סגנון וצבע — ציון הרמוניה מקומי במכשיר שלך, ללא API בתשלום.",
+    "gender": "למי הלוק?",
+    "occasion": "אירוע",
+    "style": "סגנון",
+    "colors": "צבעים מועדפים",
+    "build": "בנה לי לוק",
+    "hint": "בחרו העדפות ולחצו על בנה לי לוק.",
+    "noOutfits": "לא נמצא לוק שלם. נסו מסננים אחרים.",
+    "error": "לא הצלחנו לבנות לוק. נסו שוב.",
+    "look": "לוק",
+    "harmony": "הרמוניית צבעים",
+    "match": "התאמת סגנון",
+    "genders": {
+      "men": "גברים",
+      "women": "נשים",
+      "kids": "ילדים"
+    },
+    "occasions": {
+      "casual": "יומיומי",
+      "work": "עבודה",
+      "formal": "רשמי",
+      "evening": "ערב",
+      "outdoor": "חוץ"
+    },
+    "styles": {
+      "classic": "קלאסי",
+      "modern": "מודרני",
+      "minimal": "מינימלי",
+      "elegant": "אלגנטי",
+      "street": "רחוב"
+    },
+    "slots": {
+      "blouse": "בלוז",
+      "jacket": "ז'קט",
+      "shirt": "חולצה",
+      "shoes": "נעליים",
+      "belt": "חגורה",
+      "boots": "מגפיים"
+    }
   },
   "filters": {
     "category": "קטגוריה",
@@ -100,6 +147,6 @@
     "subscribeText": "הירשמו לקבלת הצעות בלעדיות",
     "emailPlaceholder": "הזינו את האימייל שלכם",
     "subscribe": "הרשמה",
-    "copyright": "© 2024 אבולילא. כל הזכויות שמורות."
+    "copyright": "© 2024 אבוליילי. כל הזכויות שמורות."
   }
 }

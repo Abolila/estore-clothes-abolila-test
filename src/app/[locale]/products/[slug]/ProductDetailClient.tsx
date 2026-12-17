@@ -15,6 +15,7 @@ import ShareProduct from '@/components/product/ShareProduct';
 import ProductRecommendations, { saveToRecentlyViewed } from '@/components/ai/ProductRecommendations';
 import SizeAdvisor from '@/components/ai/SizeAdvisor';
 import ProductCard from '@/components/product/ProductCard';
+import ProductAttributes from '@/components/product/ProductAttributes';
 import { formatPrice, cn } from '@/lib/utils';
 
 interface ProductVariant {
@@ -50,15 +51,23 @@ interface RelatedProduct {
   variants: { stock: number; color?: string | null; colorHex?: string | null }[];
 }
 
+interface SpecRow {
+  key: string;
+  label: string;
+  value: string;
+}
+
 interface ProductDetailClientProps {
   product: ProductData;
   relatedProducts: RelatedProduct[];
+  specifications: SpecRow[];
   locale: string;
 }
 
 export default function ProductDetailClient({
   product,
   relatedProducts,
+  specifications,
   locale,
 }: ProductDetailClientProps) {
   const t = useTranslations('product');
@@ -113,7 +122,13 @@ export default function ProductDetailClient({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
         {/* Image Gallery */}
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <ImageGallery images={product.images} productName={product.name} />
+          <ImageGallery
+            images={product.images}
+            productName={product.name}
+            zoomInLabel={t('zoomIn')}
+            zoomOutLabel={t('zoomOut')}
+            clickToZoomLabel={t('clickToZoom')}
+          />
         </div>
 
         {/* Product Info */}
@@ -274,6 +289,8 @@ export default function ProductDetailClient({
               <span className="text-green-500">● In Stock</span>
             )}
           </div>
+
+          <ProductAttributes attributes={specifications} title={t('specifications')} />
 
           {/* Features */}
           <div className="grid grid-cols-2 gap-4 py-4 border-t border-primary-100">

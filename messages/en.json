@@ -33,7 +33,8 @@
     "shoes": "Shoes",
     "accessories": "Accessories",
     "newArrivals": "New Arrivals",
-    "sale": "Sale"
+    "sale": "Sale",
+    "outfitBuilder": "Outfit Builder"
   },
   "product": {
     "description": "Description",
@@ -46,7 +47,53 @@
     "sizeChart": "Size Chart",
     "relatedProducts": "You May Also Like",
     "share": "Share",
-    "wishlist": "Add to Wishlist"
+    "wishlist": "Add to Wishlist",
+    "specifications": "Specifications",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "clickToZoom": "Scroll or use + / − to zoom"
+  },
+  "outfit": {
+    "title": "We'll Style Your Look",
+    "subtitle": "Mix blouse, jacket, shirt, shoes, belt, and boots by occasion, style, and color — harmony scored locally on your device.",
+    "gender": "Who is it for?",
+    "occasion": "Occasion",
+    "style": "Style",
+    "colors": "Preferred colors",
+    "build": "Build my outfit",
+    "hint": "Choose your preferences and tap Build my outfit.",
+    "noOutfits": "No complete looks found. Try different filters.",
+    "error": "Could not build outfits. Try again.",
+    "look": "Look",
+    "harmony": "Color harmony",
+    "match": "Style match",
+    "genders": {
+      "men": "Men",
+      "women": "Women",
+      "kids": "Kids"
+    },
+    "occasions": {
+      "casual": "Casual",
+      "work": "Work",
+      "formal": "Formal",
+      "evening": "Evening",
+      "outdoor": "Outdoor"
+    },
+    "styles": {
+      "classic": "Classic",
+      "modern": "Modern",
+      "minimal": "Minimal",
+      "elegant": "Elegant",
+      "street": "Street"
+    },
+    "slots": {
+      "blouse": "Blouse",
+      "jacket": "Jacket",
+      "shirt": "Shirt",
+      "shoes": "Shoes",
+      "belt": "Belt",
+      "boots": "Boots"
+    }
   },
   "filters": {
     "category": "Category",
