@@ -13,10 +13,12 @@
 import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/db'
 import { DeliverySlip } from './DeliverySlip'
+import { CustomerReceipt } from './CustomerReceipt'
+import { CourierLabel } from './CourierLabel'
 
 interface PrintPageProps {
   params: { locale: string; id: string }
-  searchParams: { format?: 'a5' | 'thermal' }
+  searchParams: { format?: 'a5' | 'thermal'; doc?: 'slip' | 'receipt' | 'label' }
 }
 
 async function getOrder(id: string) {
@@ -56,6 +58,29 @@ export default async function PrintPage({
   }
 
   const format = searchParams.format || 'a5'
+  const doc = searchParams.doc || 'slip'
+
+  if (doc === 'receipt') {
+    return (
+      <CustomerReceipt
+        order={order}
+        storeSettings={storeSettings}
+        format={format}
+        locale={locale}
+      />
+    )
+  }
+
+  if (doc === 'label') {
+    return (
+      <CourierLabel
+        order={order}
+        storeSettings={storeSettings}
+        format={format}
+        locale={locale}
+      />
+    )
+  }
 
   return (
     <DeliverySlip
