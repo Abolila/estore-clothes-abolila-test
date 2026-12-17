@@ -1,4 +1,4 @@
-# ABOLILA Store
+# AboLila Store
 
 A modern, multilingual e-commerce store built with Next.js 14, featuring a premium black/white/gray design aesthetic.
 
@@ -147,4 +147,4 @@ npm run db:studio
 
 ## License
 
-Private - ABOLILA Store
+Private - AboLila Store

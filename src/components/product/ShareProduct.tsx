@@ -42,7 +42,7 @@ interface ShareProductProps {
 export default function ShareProduct({ url, title, image, className }: ShareProductProps) {
   const [copied, setCopied] = useState(false);
 
-  const shareText = `Check out ${title} at ABOLILA Store!`;
+  const shareText = `Check out ${title} at AboLila!`;
   const fullUrl = typeof window !== 'undefined' 
     ? `${window.location.origin}${url}` 
     : url;

@@ -158,8 +158,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const query = searchParams.q || '';
   
   return {
-    title: query ? `Search: ${query} | ABOLILA` : 'Search | ABOLILA',
-    description: query ? `Search results for "${query}"` : 'Search products at ABOLILA',
+    title: query ? `Search: ${query} | AboLila` : 'Search | AboLila',
+    description: query ? `Search results for "${query}"` : 'Search products at AboLila',
   };
 }
 

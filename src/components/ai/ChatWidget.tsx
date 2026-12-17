@@ -151,7 +151,7 @@ export default function ChatWidget({ position = 'bottom-right' }: ChatWidgetProp
       setMessages([{
         id: '1',
         role: 'bot',
-        content: 'Hi! 👋 I\'m ABOLILA\'s AI assistant. How can I help you today?',
+        content: 'Hi! 👋 I\'m AboLila\'s AI assistant. How can I help you today?',
         timestamp: new Date(),
         quickReplies: INITIAL_SUGGESTIONS,
       }]);
@@ -230,7 +230,7 @@ export default function ChatWidget({ position = 'bottom-right' }: ChatWidgetProp
                   <SparklesIcon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-semibold">ABOLILA Assistant</h3>
+                  <h3 className="font-semibold">AboLila Assistant</h3>
                   <p className="text-xs text-white/70">AI-powered support</p>
                 </div>
               </div>

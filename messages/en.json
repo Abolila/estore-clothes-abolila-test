@@ -1,10 +1,11 @@
 {
   "common": {
-    "storeName": "ABOLILA",
+    "storeName": "AboLila",
     "storeTagline": "Premium Fashion Store",
     "search": "Search",
     "searchPlaceholder": "Search products...",
     "cart": "Cart",
+    "wishlistNav": "Wishlist",
     "menu": "Menu",
     "close": "Close",
     "filters": "Filters",
@@ -135,6 +136,83 @@
     "women": "Women's Sizes",
     "kids": "Kids' Sizes"
   },
+  "home": {
+    "heroEyebrow": "Editorial collection",
+    "heroSubtitle": "Monochrome essentials and premium pieces — cash on delivery across Palestine.",
+    "shopCollection": "Shop the collection",
+    "newArrivals": "New Arrivals",
+    "newArrivalsDesc": "Fresh drops from our latest edit.",
+    "categories": "Shop by Category",
+    "categoriesDesc": "Men, women, kids, shoes, and accessories.",
+    "bestsellers": "Bestsellers",
+    "bestsellersDesc": "Customer favorites from the AboLila edit.",
+    "viewAll": "View all",
+    "welcome": "Welcome to AboLila",
+    "welcomeDesc": "Our store is being set up. Check back soon.",
+    "codBannerTitle": "Cash on delivery",
+    "codBannerText": "Pay when your order arrives. No cards, no hidden fees.",
+    "returnsLink": "Returns & exchanges"
+  },
+  "discovery": {
+    "recentlyViewed": "Recently Viewed"
+  },
+  "seo": {
+    "homeTitle": "AboLila | Premium fashion — cash on delivery",
+    "homeDescription": "Shop men's, women's, and kids' fashion at AboLila. Editorial styles, local wishlist, and cash on delivery in Palestine.",
+    "returnsTitle": "Returns & exchanges | AboLila",
+    "returnsDescription": "Return and exchange policy for cash-on-delivery orders at AboLila.",
+    "wishlistTitle": "Wishlist | AboLila",
+    "wishlistDescription": "Your saved items on this device at AboLila.",
+    "cartTitle": "Cart | AboLila",
+    "cartDescription": "Review your bag before cash-on-delivery checkout at AboLila.",
+    "categoryTitle": "{name} | AboLila",
+    "productTitleSuffix": "AboLila"
+  },
+  "wishlist": {
+    "title": "Wishlist",
+    "subtitle": "Saved on this device only — not synced to an account.",
+    "empty": "Your wishlist is empty.",
+    "shopNow": "Start shopping",
+    "outOfStockNote": "Some saved items are out of stock. We'll restock when we can — check back or message us on WhatsApp."
+  },
+  "cart": {
+    "title": "Your cart",
+    "subtitle": "Cash on delivery only. No card payment.",
+    "empty": "Your cart is empty.",
+    "continueShopping": "Continue shopping",
+    "summary": "Order summary",
+    "subtotal": "Subtotal",
+    "codNote": "You pay the courier in cash when your order is delivered.",
+    "checkout": "Proceed to checkout",
+    "remove": "Remove",
+    "whatsappRecover": "Send cart on WhatsApp",
+    "whatsappHint": "Recover your bag or ask us to hold items — no email or SMS.",
+    "whatsappIntro": "Hi AboLila, I'd like to continue this order (cash on delivery):"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "metaTitle": "Checkout | AboLila",
+    "metaDescription": "Confirm your cash-on-delivery order with AboLila.",
+    "codOnly": "Payment is cash on delivery only. We do not accept cards or online payment.",
+    "confirmCod": "By sending your order on WhatsApp, you confirm the items and subtotal. Our team will call to confirm delivery details and the cash amount to prepare.",
+    "sendWhatsApp": "Confirm via WhatsApp",
+    "backToCart": "Back to cart",
+    "whatsappOrderIntro": "Hi AboLila, please confirm my cash-on-delivery order:"
+  },
+  "returns": {
+    "title": "Returns & exchanges",
+    "intro": "This policy applies to orders paid cash on delivery (COD). Because payment happens at your door, returns and refunds follow the rules below.",
+    "overviewTitle": "Overview",
+    "overviewBody": "You may return unworn items with tags within 14 days of delivery. Exchanges are subject to stock.",
+    "eligibilityTitle": "Eligibility",
+    "eligibilityBody": "Items must be unused, with original packaging and tags. Shoes must be tried indoors only. Final-sale items cannot be returned.",
+    "codProcessTitle": "Cash on delivery refunds",
+    "codProcessBody": "If you already paid the courier in cash and return an eligible item, we arrange a refund by bank transfer or cash at our store within 7 business days. We deduct any return shipping if the return is not due to our error.\n\nIf you refuse delivery before paying, no payment is taken and the order is cancelled.",
+    "exchangesTitle": "Exchanges",
+    "exchangesBody": "Prefer another size or color? Contact us on WhatsApp within 14 days. We send a replacement when stock allows; courier fees may apply for the second trip.",
+    "contactTitle": "How to start a return",
+    "contactBody": "Message us on WhatsApp with your order phone number and photos of the item. We reply with pickup or drop-off instructions."
+  },
   "footer": {
     "about": "About Us",
     "contact": "Contact",
@@ -147,6 +225,6 @@
     "subscribeText": "Subscribe for exclusive offers",
     "emailPlaceholder": "Enter your email",
     "subscribe": "Subscribe",
-    "copyright": "© 2024 ABOLILA. All rights reserved."
+    "copyright": "© 2024 AboLila. All rights reserved."
   }
 }

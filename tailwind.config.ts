@@ -60,6 +60,15 @@ const config: Config = {
           '50%': { opacity: '0.7' },
         },
       },
+      spacing: {
+        'phi-1': '8px',
+        'phi-2': '13px',
+        'phi-3': '21px',
+        'phi-4': '34px',
+        'phi-5': '55px',
+        'phi-6': '89px',
+        'phi-7': '144px',
+      },
       transitionTimingFunction: {
         'bounce-soft': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
       },

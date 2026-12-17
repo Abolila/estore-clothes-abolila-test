@@ -27,7 +27,7 @@ const metaByLocale: Record<string, { title: string; description: string }> = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = metaByLocale[params.locale] || metaByLocale.en;
   return {
-    title: `${meta.title} | ABOLILA`,
+    title: `${meta.title} | AboLila`,
     description: meta.description,
   };
 }

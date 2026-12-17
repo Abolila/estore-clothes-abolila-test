@@ -14,7 +14,7 @@ export default function AdminLayout({ children, params: { locale } }: AdminLayou
       <nav className="bg-black text-white">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <Link href={`/${locale}/admin`} className="font-display text-xl">
-            ABOLILA Admin
+            AboLila Admin
           </Link>
           <div className="flex items-center gap-6 text-sm">
             <Link href={`/${locale}/admin/translations`} className="hover:text-primary-300 transition-colors">
