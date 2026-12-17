@@ -45,7 +45,11 @@
     "marketing": "שיווק",
     "ai": "מודלי AI",
     "translations": "תרגומים",
-    "permissions": "הרשאות"
+    "permissions": "הרשאות",
+    "preparation": "הכנה",
+    "delivery": "משלוחים",
+    "settlements": "הסדרים",
+    "deliveryCompanies": "חברות משלוחים"
   },
   "dashboard": {
     "title": "לוח בקרה",
@@ -132,7 +136,10 @@
     "timeline": "ציר זמן הזמנה",
     "updateStatus": "עדכן סטטוס",
     "printSlip": "הדפס תעודת משלוח",
+    "printReceipt": "קבלת לקוח",
+    "printCourierLabel": "תווית שליח",
     "printInvoice": "הדפס חשבונית",
+    "failedDeliveryReason": "סיבת כשל במשלוח",
     "deliveryCompany": "חברת משלוחים",
     "trackingNumber": "מספר מעקב",
     "expectedDelivery": "משלוח צפוי",

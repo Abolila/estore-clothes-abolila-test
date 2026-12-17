@@ -45,7 +45,11 @@
     "marketing": "التسويق",
     "ai": "نماذج الذكاء",
     "translations": "الترجمات",
-    "permissions": "الصلاحيات"
+    "permissions": "الصلاحيات",
+    "preparation": "التجهيز",
+    "delivery": "التوصيل",
+    "settlements": "التسويات",
+    "deliveryCompanies": "شركات التوصيل"
   },
   "dashboard": {
     "title": "لوحة التحكم",
@@ -132,7 +136,10 @@
     "timeline": "الجدول الزمني للطلب",
     "updateStatus": "تحديث الحالة",
     "printSlip": "طباعة إيصال التوصيل",
+    "printReceipt": "إيصال العميل",
+    "printCourierLabel": "ملصق المندوب",
     "printInvoice": "طباعة الفاتورة",
+    "failedDeliveryReason": "سبب فشل التوصيل",
     "deliveryCompany": "شركة التوصيل",
     "trackingNumber": "رقم التتبع",
     "expectedDelivery": "التوصيل المتوقع",

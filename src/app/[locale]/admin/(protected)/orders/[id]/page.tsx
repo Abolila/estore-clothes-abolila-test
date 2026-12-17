@@ -55,6 +55,8 @@ async function getOrder(id: string) {
       user: {
         select: { id: true, name: true, email: true, phone: true },
       },
+      cashCollection: true,
+      deliveryCompanyRef: true,
     },
   })
 }
@@ -96,15 +98,20 @@ export default async function OrderDetailPage({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/${locale}/admin/orders/${id}/print?doc=receipt`}>
+            <Button variant="outline" leftIcon={<FileText className="h-4 w-4" />}>
+              {t('printReceipt')}
+            </Button>
+          </Link>
+          <Link href={`/${locale}/admin/orders/${id}/print?doc=label`}>
+            <Button variant="outline" leftIcon={<Truck className="h-4 w-4" />}>
+              {t('printCourierLabel')}
+            </Button>
+          </Link>
           <Link href={`/${locale}/admin/orders/${id}/print`}>
             <Button variant="outline" leftIcon={<Printer className="h-4 w-4" />}>
               {t('printSlip')}
-            </Button>
-          </Link>
-          <Link href={`/${locale}/admin/orders/${id}/invoice`}>
-            <Button variant="outline" leftIcon={<FileText className="h-4 w-4" />}>
-              {t('printInvoice')}
             </Button>
           </Link>
         </div>
@@ -244,6 +251,12 @@ export default async function OrderDetailPage({
                   {order.customerPhone}
                 </a>
               </div>
+              {order.customerPhoneSecondary && (
+                <div className="flex items-center gap-2 text-sm">
+                  <Phone className="h-4 w-4 text-muted-foreground" />
+                  <span>{order.customerPhoneSecondary}</span>
+                </div>
+              )}
               {order.customerEmail && (
                 <div className="flex items-center gap-2 text-sm">
                   <Mail className="h-4 w-4 text-muted-foreground" />
@@ -256,10 +269,16 @@ export default async function OrderDetailPage({
                 <MapPin className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
                 <div>
                   <p>{order.shippingAddress}</p>
+                  {order.shippingArea && (
+                    <p className="text-muted-foreground">{order.shippingArea}</p>
+                  )}
                   <p className="text-muted-foreground">
                     {order.shippingCity}
                     {order.shippingZone && `, ${order.shippingZone}`}
                   </p>
+                  {order.deliveryInstructions && (
+                    <p className="mt-2 text-sm">{order.deliveryInstructions}</p>
+                  )}
                 </div>
               </div>
             </CardContent>
@@ -316,6 +335,24 @@ export default async function OrderDetailPage({
                   {order.paymentStatus}
                 </Badge>
               </div>
+              {order.cashCollection && (
+                <p className="text-sm text-green-700">
+                  Cash recorded: {formatPrice(order.cashCollection.amount, locale)} (
+                  {formatDate(order.cashCollection.collectedAt, locale)})
+                </p>
+              )}
+              {order.returnReason && (
+                <p className="text-sm">
+                  <span className="text-muted-foreground">{t('returnReason')}: </span>
+                  {order.returnReason}
+                </p>
+              )}
+              {order.failedDeliveryReason && (
+                <p className="text-sm">
+                  <span className="text-muted-foreground">{t('failedDeliveryReason')}: </span>
+                  {order.failedDeliveryReason}
+                </p>
+              )}
             </CardContent>
           </Card>
 

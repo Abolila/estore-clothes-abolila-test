@@ -1,0 +1,88 @@
+'use client'
+
+import { useRef } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
+import { formatPrice } from '@/lib/utils'
+import { Button } from '@/components/admin/ui'
+import { Printer, ArrowLeft } from 'lucide-react'
+import Link from 'next/link'
+
+type Order = {
+  id: string
+  orderNumber: string
+  customerName: string
+  customerPhone: string
+  customerPhoneSecondary: string | null
+  shippingAddress: string
+  shippingCity: string
+  shippingArea: string | null
+  deliveryInstructions: string | null
+  deliveryCompany: string | null
+  trackingNumber: string | null
+  total: number
+  paymentMethod: string
+  items: Array<{ quantity: number }>
+}
+
+export function CourierLabel({
+  order,
+  storeSettings,
+  format,
+  locale,
+}: {
+  order: Order
+  storeSettings: Record<string, string>
+  format: 'a5' | 'thermal'
+  locale: string
+}) {
+  const printRef = useRef<HTMLDivElement>(null)
+  const storeName = storeSettings.store_name_ar || 'أبوليلى'
+  const pieces = order.items.reduce((s, i) => s + i.quantity, 0)
+  const boxClass =
+    format === 'thermal'
+      ? 'print-thermal w-[80mm] bg-white p-3 text-xs font-bold'
+      : 'print-a5 w-[148mm] bg-white p-4 shadow-lg'
+
+  return (
+    <>
+      <div className="no-print fixed inset-x-0 top-0 z-50 flex items-center justify-between bg-background p-4 shadow">
+        <Link href={`/${locale}/admin/orders/${order.id}`}>
+          <Button variant="ghost" leftIcon={<ArrowLeft className="h-4 w-4" />}>
+            Back
+          </Button>
+        </Link>
+        <Button onClick={() => window.print()} leftIcon={<Printer className="h-4 w-4" />}>
+          Print label
+        </Button>
+      </div>
+      <div className="flex justify-center pt-20">
+        <div ref={printRef} className={boxClass}>
+          <div className="flex justify-between border-2 border-black p-2">
+            <div>
+              <p className="text-lg">{storeName}</p>
+              <p className="text-sm font-mono">{order.orderNumber}</p>
+              {order.deliveryCompany && <p className="text-sm">Courier: {order.deliveryCompany}</p>}
+              {order.trackingNumber && <p className="text-xs">Ref: {order.trackingNumber}</p>}
+            </div>
+            <QRCodeSVG value={order.orderNumber} size={64} />
+          </div>
+          <div className="mt-3 border-2 border-black p-3">
+            <p className="text-xl">{order.customerName}</p>
+            <p className="text-lg">{order.customerPhone}</p>
+            {order.customerPhoneSecondary && <p>{order.customerPhoneSecondary}</p>}
+            <p className="mt-2 text-base font-normal">{order.shippingAddress}</p>
+            {order.shippingArea && <p className="font-normal">{order.shippingArea}</p>}
+            <p>{order.shippingCity}</p>
+            {order.deliveryInstructions && (
+              <p className="mt-2 border-t pt-2 font-normal">{order.deliveryInstructions}</p>
+            )}
+          </div>
+          <div className="mt-3 flex justify-between border-2 border-black p-2 text-lg">
+            <span>COD {formatPrice(order.total, locale)}</span>
+            <span>{pieces} pcs</span>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}

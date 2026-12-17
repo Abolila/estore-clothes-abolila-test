@@ -23,6 +23,10 @@ import {
   Sparkles,
   Globe,
   Shield,
+  PackageCheck,
+  Truck,
+  Wallet,
+  Building2,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
@@ -52,6 +56,10 @@ export function Sidebar({
     { route: 'dashboard' as const, href: `/${locale}/admin`, icon: LayoutDashboard, labelKey: 'dashboard' },
     { route: 'products' as const, href: `/${locale}/admin/products`, icon: Package, labelKey: 'products' },
     { route: 'orders' as const, href: `/${locale}/admin/orders`, icon: ShoppingCart, labelKey: 'orders' },
+    { route: 'preparation' as const, href: `/${locale}/admin/preparation`, icon: PackageCheck, labelKey: 'preparation' },
+    { route: 'delivery' as const, href: `/${locale}/admin/delivery`, icon: Truck, labelKey: 'delivery' },
+    { route: 'settlements' as const, href: `/${locale}/admin/settlements`, icon: Wallet, labelKey: 'settlements' },
+    { route: 'deliveryCompanies' as const, href: `/${locale}/admin/settings/delivery-companies`, icon: Building2, labelKey: 'deliveryCompanies' },
     { route: 'inventory' as const, href: `/${locale}/admin/inventory`, icon: Warehouse, labelKey: 'inventory' },
     { route: 'customers' as const, href: `/${locale}/admin/customers`, icon: Users, labelKey: 'customers' },
     { route: 'marketing' as const, href: `/${locale}/admin/marketing`, icon: Megaphone, labelKey: 'marketing' },

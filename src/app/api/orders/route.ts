@@ -19,6 +19,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { requirePermission } from '@/lib/api-auth'
 import { generateOrderNumber } from '@/lib/utils'
+import { orderSchema, safeValidate } from '@/lib/validations'
 
 /**
  * GET /api/orders
@@ -77,6 +78,8 @@ export async function GET(request: NextRequest) {
             },
           },
           statusHistory: { orderBy: { createdAt: 'desc' } },
+          cashCollection: true,
+          deliveryCompanyRef: true,
         },
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
@@ -106,7 +109,15 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    const data = await request.json()
+    const raw = await request.json()
+    const parsed = safeValidate(orderSchema, raw)
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Validation failed', issues: parsed.errors },
+        { status: 400 }
+      )
+    }
+    const data = parsed.data!
 
     // Generate order number
     const orderNumber = generateOrderNumber()
@@ -117,56 +128,51 @@ export async function POST(request: NextRequest) {
         sum + item.price * item.quantity,
       0
     )
-    const total = subtotal + (data.shippingCost || 0) + (data.tax || 0) - (data.discount || 0)
+    const shippingCost = data.shippingCost ?? 0
+    const tax = data.tax ?? 0
+    const discount = data.discount ?? 0
+    const total = subtotal + shippingCost + tax - discount
 
     // Create order with items
     const order = await prisma.order.create({
       data: {
         orderNumber,
-        userId: data.userId,
+        userId: raw.userId,
         status: 'NEW',
         customerName: data.customerName,
         customerEmail: data.customerEmail,
         customerPhone: data.customerPhone,
+        customerPhoneSecondary: data.customerPhoneSecondary,
         shippingAddress: data.shippingAddress,
         shippingCity: data.shippingCity,
+        shippingArea: data.shippingArea,
         shippingZone: data.shippingZone,
+        deliveryInstructions: data.deliveryInstructions,
         deliveryCompany: data.deliveryCompany,
+        deliveryCompanyId: data.deliveryCompanyId,
         subtotal,
-        shippingCost: data.shippingCost || 0,
-        tax: data.tax || 0,
-        discount: data.discount || 0,
+        shippingCost,
+        tax,
+        discount,
         total,
-        paymentMethod: data.paymentMethod || 'COD',
+        paymentMethod: 'COD',
         notes: data.notes,
         expectedDeliveryDate: data.expectedDeliveryDate
           ? new Date(data.expectedDeliveryDate)
           : null,
         items: {
-          create: data.items.map(
-            (item: {
-              productId: string
-              variantId?: string
-              nameAr: string
-              nameEn: string
-              nameHe: string
-              size?: string
-              color?: string
-              price: number
-              quantity: number
-            }) => ({
+          create: data.items.map((item) => ({
               productId: item.productId,
-              variantId: item.variantId,
+              variantId: item.variantId ?? undefined,
               nameAr: item.nameAr,
               nameEn: item.nameEn,
-              nameHe: item.nameHe,
-              size: item.size,
-              color: item.color,
+              nameHe: item.nameHe || item.nameEn,
+              size: item.size ?? undefined,
+              color: item.color ?? undefined,
               price: item.price,
               quantity: item.quantity,
               total: item.price * item.quantity,
-            })
-          ),
+            })),
         },
         statusHistory: {
           create: {
@@ -206,7 +212,7 @@ export async function POST(request: NextRequest) {
     // Log activity
     await prisma.activityLog.create({
       data: {
-        sessionId: data.sessionId || 'admin',
+        sessionId: raw.sessionId || 'checkout',
         action: 'complete_order',
         orderId: order.id,
         metadata: JSON.stringify({ orderNumber, total }),

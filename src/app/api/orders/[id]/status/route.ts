@@ -42,7 +42,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     if (auth instanceof NextResponse) return auth
     const { user } = auth
 
-    const { status, note } = await request.json()
+    const { status, note, failedDeliveryReason, returnReason } = await request.json()
 
     if (!status) {
       return NextResponse.json(
@@ -79,9 +79,12 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       updateData.sentToDeliveryAt = new Date()
     } else if (status === 'DELIVERED') {
       updateData.deliveredAt = new Date()
-      updateData.paymentStatus = 'PAID' // COD payment collected
+      // Cash collection is recorded separately — do not auto-mark PAID
     } else if (status === 'CANCELLED') {
       updateData.cancelReason = note || 'No reason provided'
+    } else if (status === 'RETURNED') {
+      if (returnReason) updateData.returnReason = returnReason
+      if (failedDeliveryReason) updateData.failedDeliveryReason = failedDeliveryReason
     }
 
     // Update order

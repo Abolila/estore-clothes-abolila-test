@@ -85,11 +85,25 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       data: {
         ...(data.customerName !== undefined && { customerName: data.customerName }),
         ...(data.customerPhone !== undefined && { customerPhone: data.customerPhone }),
+        ...(data.customerPhoneSecondary !== undefined && {
+          customerPhoneSecondary: data.customerPhoneSecondary,
+        }),
         ...(data.customerEmail !== undefined && { customerEmail: data.customerEmail }),
         ...(data.shippingAddress !== undefined && { shippingAddress: data.shippingAddress }),
         ...(data.shippingCity !== undefined && { shippingCity: data.shippingCity }),
+        ...(data.shippingArea !== undefined && { shippingArea: data.shippingArea }),
         ...(data.shippingZone !== undefined && { shippingZone: data.shippingZone }),
+        ...(data.deliveryInstructions !== undefined && {
+          deliveryInstructions: data.deliveryInstructions,
+        }),
         ...(data.deliveryCompany !== undefined && { deliveryCompany: data.deliveryCompany }),
+        ...(data.deliveryCompanyId !== undefined && {
+          deliveryCompanyId: data.deliveryCompanyId,
+        }),
+        ...(data.failedDeliveryReason !== undefined && {
+          failedDeliveryReason: data.failedDeliveryReason,
+        }),
+        ...(data.returnReason !== undefined && { returnReason: data.returnReason }),
         ...(data.trackingNumber !== undefined && { trackingNumber: data.trackingNumber }),
         ...(data.notes !== undefined && { notes: data.notes }),
         ...(data.internalNotes !== undefined && { internalNotes: data.internalNotes }),
