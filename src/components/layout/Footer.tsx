@@ -6,6 +6,7 @@ interface FooterProps {
 
 export default async function Footer({ locale }: FooterProps) {
   const messages = (await import(`../../../messages/${locale}.json`)).default as {
+    common: { storeName: string; storeTagline: string };
     footer: Record<string, string>;
   };
   const t = (key: string) => messages.footer[key] ?? key;
@@ -17,10 +18,10 @@ export default async function Footer({ locale }: FooterProps) {
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <Link href={`/${locale}`} className="font-display text-2xl mb-4 inline-block">
-              ABOLILA
+              {messages.common.storeName}
             </Link>
             <p className="text-primary-400 text-sm">
-              Premium Fashion Store
+              {messages.common.storeTagline}
             </p>
           </div>
 

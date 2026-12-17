@@ -1,6 +1,6 @@
 # Components
 
-Reusable React components for the ABOLILA Store.
+Reusable React components for the AboLila store.
 
 ## Directory Structure
 

@@ -22,6 +22,7 @@ export default async function LocaleLayout({
   if (!locales.includes(locale as Locale)) {
     notFound();
   }
+  unstable_setRequestLocale(locale);
 
   const messages = await getMessages();
   const direction = getDirection(locale as Locale);

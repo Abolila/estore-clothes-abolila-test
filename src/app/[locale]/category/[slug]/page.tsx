@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -5,6 +6,8 @@ import { prisma } from '@/lib/prisma';
 import ProductCard from '@/components/product/ProductCard';
 import FilterSidebar from '@/components/filters/FilterSidebar';
 import CategoryHeader from './CategoryHeader';
+import SortSelect from '@/components/catalog/SortSelect';
+import { getSeoMessages, categoryMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -168,18 +171,16 @@ async function getFilterConfig(locale: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const category = await getCategory(params.slug, params.locale);
-  
+
   if (!category) {
     return { title: 'Category Not Found' };
   }
 
   const translation = category.translations[0];
   const name = translation?.name || category.slug;
+  const messages = await getSeoMessages(params.locale);
 
-  return {
-    title: `${name} | ABOLILA`,
-    description: translation?.description || `Shop ${name} at ABOLILA`,
-  };
+  return categoryMetadata(params.locale, name, messages);
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
@@ -238,19 +239,9 @@ export default async function CategoryPage({ params, searchParams }: Props) {
               <p className="text-primary-500">
                 Showing {products.length} of {total} products
               </p>
-              <select
-                defaultValue={searchParams.sort || 'newest'}
-                onChange={(e) => {
-                  const params = new URLSearchParams(window.location.search);
-                  params.set('sort', e.target.value);
-                  window.location.search = params.toString();
-                }}
-                className="px-4 py-2 border border-primary-200 rounded-lg focus:outline-none focus:border-black"
-              >
-                <option value="newest">Newest</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-              </select>
+              <Suspense fallback={null}>
+                <SortSelect defaultValue={searchParams.sort || 'newest'} />
+              </Suspense>
             </div>
 
             {products.length > 0 ? (

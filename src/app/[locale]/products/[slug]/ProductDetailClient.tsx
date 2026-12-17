@@ -17,6 +17,10 @@ import SizeAdvisor from '@/components/ai/SizeAdvisor';
 import ProductCard from '@/components/product/ProductCard';
 import ProductAttributes from '@/components/product/ProductAttributes';
 import { formatPrice, cn } from '@/lib/utils';
+import { addToCart } from '@/lib/cart';
+import { isInWishlist, toggleWishlist } from '@/lib/wishlist';
+import { RecentlyViewed } from '@/components/ai/ProductRecommendations';
+import Link from 'next/link';
 
 interface ProductVariant {
   id: string;
@@ -82,6 +86,13 @@ export default function ProductDetailClient({
 
   useEffect(() => {
     saveToRecentlyViewed(product.id);
+    setIsWishlisted(isInWishlist(product.id));
+  }, [product.id]);
+
+  useEffect(() => {
+    const sync = () => setIsWishlisted(isInWishlist(product.id));
+    window.addEventListener('abolila-wishlist-updated', sync);
+    return () => window.removeEventListener('abolila-wishlist-updated', sync);
   }, [product.id]);
 
   const sizes = Array.from(new Set(product.variants.map(v => v.size).filter(Boolean))) as string[];
@@ -112,7 +123,17 @@ export default function ProductDetailClient({
   const handleAddToCart = () => {
     if (sizes.length && !selectedSize) return;
     if (colors.length && !selectedColor) return;
-    
+
+    addToCart({
+      productId: product.id,
+      slug: product.slug,
+      name: product.name,
+      price: product.price,
+      image: product.images[0]?.url,
+      size: selectedSize ?? undefined,
+      color: selectedColor ?? undefined,
+      quantity,
+    });
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2000);
   };
@@ -251,7 +272,7 @@ export default function ProductDetailClient({
             </motion.button>
 
             <button
-              onClick={() => setIsWishlisted(!isWishlisted)}
+              onClick={() => setIsWishlisted(toggleWishlist(product.id))}
               className={cn(
                 'p-4 rounded-lg border transition-all',
                 isWishlisted
@@ -309,7 +330,9 @@ export default function ProductDetailClient({
               </div>
               <div>
                 <p className="font-medium">Easy Returns</p>
-                <p className="text-primary-500">30-day return policy</p>
+                <Link href={`/${locale}/returns`} className="text-primary-500 hover:text-black underline underline-offset-2">
+                  COD returns policy
+                </Link>
               </div>
             </div>
           </div>
@@ -341,6 +364,8 @@ export default function ProductDetailClient({
         availableSizes={sizes}
         onSizeSelect={setSelectedSize}
       />
+
+      <RecentlyViewed locale={locale} excludeProductId={product.id} />
     </div>
   );
 }

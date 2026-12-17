@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { getDiscountPercent } from '@/lib/utils';
+import { getSeoMessages, productMetadata } from '@/lib/seo';
 import { fieldLabel, getTemplateForCategory } from '@/lib/attributeTemplates';
 import ProductDetailClient from './ProductDetailClient';
 
@@ -56,17 +57,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const translation = product.translations[0];
   const name = translation?.name || product.slug;
-  const description = translation?.description || `Shop ${name} at ABOLILA`;
+  const description = translation?.description || '';
+  const messages = await getSeoMessages(params.locale);
 
-  return {
-    title: `${name} | ABOLILA`,
-    description,
-    openGraph: {
-      title: name,
-      description,
-      images: product.images[0]?.url ? [product.images[0].url] : [],
-    },
-  };
+  return productMetadata(name, description, messages, product.images[0]?.url);
 }
 
 export default async function ProductDetailPage({ params }: Props) {
