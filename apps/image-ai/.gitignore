@@ -46,6 +46,7 @@ htmlcov/
 # Local env files
 .env
 .env.local
+models.local.yaml
 
 # Logs
 *.log

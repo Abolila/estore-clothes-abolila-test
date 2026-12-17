@@ -59,7 +59,17 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 GET /health
 ```
 
-Returns service health status.
+Returns service health status and active model ids.
+
+### Model catalog (optional ONNX drop-ins)
+
+```
+GET /api/models
+POST /api/models/activate
+POST /api/models/reload
+```
+
+See [docs/AI_MODELS.md](../../docs/AI_MODELS.md) for أبوليلى / Real-ESRGAN local weights (CPU, no torch).
 
 ### Enhance Image
 
