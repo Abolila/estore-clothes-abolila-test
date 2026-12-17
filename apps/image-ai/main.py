@@ -1,11 +1,13 @@
 """
-ABOLILA STORE - AI Image Processing Service
+ABOLILA STORE - AI Image Processing Service (CPU-Only)
 
 FastAPI service providing image enhancement capabilities including:
-- Background removal
-- Image upscaling (AI and traditional methods)
-- Auto enhancement and color correction
+- Background removal (rembg, CPU mode)
+- Image upscaling (Pillow LANCZOS)
+- Auto enhancement and color correction (Pillow)
 - Batch processing
+
+All features work on CPU without GPU requirements.
 """
 
 import asyncio
@@ -283,11 +285,11 @@ async def upscale_endpoint(
     quality: int = Form(95),
 ):
     """
-    Upscale an image.
+    Upscale an image using Pillow (CPU-friendly).
     
     - **file**: Image file (JPEG, PNG, or WebP)
     - **scale**: Upscaling factor (2 or 4)
-    - **method**: real_esrgan, lanczos, or bicubic (auto if not specified)
+    - **method**: lanczos, bicubic, or bilinear (defaults to lanczos)
     - **output_format**: jpeg, png, or webp
     - **quality**: Output quality (1-100)
     """

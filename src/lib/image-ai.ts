@@ -20,7 +20,7 @@ export interface EnhanceOptions {
 
 export interface UpscaleOptions {
   scale: 2 | 4;
-  method?: 'real_esrgan' | 'lanczos' | 'bicubic';
+  method?: 'lanczos' | 'bicubic' | 'bilinear';
   outputFormat?: 'jpeg' | 'png' | 'webp';
   quality?: number;
 }

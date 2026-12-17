@@ -1,87 +1,35 @@
-"""Image upscaling service with Real-ESRGAN and fallback options."""
+"""Image upscaling service using Pillow (CPU-friendly, no GPU required)."""
 
-import io
 from enum import Enum
 from typing import Optional
 
-from PIL import Image
+from PIL import Image, ImageFilter, ImageEnhance
 
 
 class UpscaleMethod(str, Enum):
-    REAL_ESRGAN = "real_esrgan"
     LANCZOS = "lanczos"
     BICUBIC = "bicubic"
+    BILINEAR = "bilinear"
 
 
 class UpscalingService:
-    """Service for upscaling images using AI or traditional methods."""
-    
-    def __init__(self):
-        self._model = None
-        self._model_loaded = False
-        self._device = None
-    
-    def _ensure_model_loaded(self) -> bool:
-        """Lazy load the Real-ESRGAN model."""
-        if self._model_loaded:
-            return self._model is not None
-        
-        self._model_loaded = True
-        
-        try:
-            import torch
-            from torchvision import transforms
-            
-            self._device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-            
-            try:
-                from basicsr.archs.rrdbnet_arch import RRDBNet
-                from realesrgan import RealESRGANer
-                
-                model = RRDBNet(
-                    num_in_ch=3,
-                    num_out_ch=3,
-                    num_feat=64,
-                    num_block=23,
-                    num_grow_ch=32,
-                    scale=4,
-                )
-                
-                self._model = RealESRGANer(
-                    scale=4,
-                    model_path=None,
-                    model=model,
-                    tile=0,
-                    tile_pad=10,
-                    pre_pad=0,
-                    half=False,
-                    device=self._device,
-                )
-                return True
-            except ImportError:
-                self._model = None
-                return False
-                
-        except Exception as e:
-            print(f"Failed to load upscaling model: {e}")
-            self._model = None
-            return False
+    """Service for upscaling images using Pillow resampling methods (CPU only)."""
     
     def upscale(
         self,
         image: Image.Image,
         scale: int = 2,
         method: Optional[UpscaleMethod] = None,
-        denoise_strength: float = 0.5,
+        sharpen: bool = True,
     ) -> Image.Image:
         """
-        Upscale an image by the specified factor.
+        Upscale an image by the specified factor using Pillow.
         
         Args:
             image: Input PIL Image
             scale: Upscaling factor (2 or 4)
-            method: Specific method to use (auto-selects if None)
-            denoise_strength: Denoising strength for AI upscaling (0-1)
+            method: Resampling method (defaults to LANCZOS for best quality)
+            sharpen: Apply sharpening after upscaling for better detail
         
         Returns:
             Upscaled image
@@ -90,44 +38,14 @@ class UpscalingService:
             raise ValueError("Scale must be 2 or 4")
         
         if method is None:
-            has_model = self._ensure_model_loaded()
-            method = UpscaleMethod.REAL_ESRGAN if has_model else UpscaleMethod.LANCZOS
+            method = UpscaleMethod.LANCZOS
         
-        if method == UpscaleMethod.REAL_ESRGAN:
-            result = self._upscale_real_esrgan(image, scale, denoise_strength)
-            if result is None:
-                result = self._upscale_pillow(image, scale, UpscaleMethod.LANCZOS)
-        else:
-            result = self._upscale_pillow(image, scale, method)
+        result = self._upscale_pillow(image, scale, method)
+        
+        if sharpen:
+            result = self._post_process(result)
         
         return result
-    
-    def _upscale_real_esrgan(
-        self,
-        image: Image.Image,
-        scale: int,
-        denoise_strength: float,
-    ) -> Optional[Image.Image]:
-        """Upscale using Real-ESRGAN model."""
-        if not self._ensure_model_loaded() or self._model is None:
-            return None
-        
-        try:
-            import numpy as np
-            import torch
-            
-            if image.mode != "RGB":
-                image = image.convert("RGB")
-            
-            img_array = np.array(image)
-            
-            output, _ = self._model.enhance(img_array, outscale=scale)
-            
-            return Image.fromarray(output)
-            
-        except Exception as e:
-            print(f"Real-ESRGAN upscaling failed: {e}")
-            return None
     
     def _upscale_pillow(
         self,
@@ -141,11 +59,23 @@ class UpscalingService:
         resampling_map = {
             UpscaleMethod.LANCZOS: Image.Resampling.LANCZOS,
             UpscaleMethod.BICUBIC: Image.Resampling.BICUBIC,
+            UpscaleMethod.BILINEAR: Image.Resampling.BILINEAR,
         }
         
         resampling = resampling_map.get(method, Image.Resampling.LANCZOS)
         
         return image.resize(new_size, resampling)
+    
+    def _post_process(self, image: Image.Image) -> Image.Image:
+        """Apply post-processing to improve upscaled image quality."""
+        result = image.filter(
+            ImageFilter.UnsharpMask(radius=1.0, percent=50, threshold=3)
+        )
+        
+        enhancer = ImageEnhance.Contrast(result)
+        result = enhancer.enhance(1.02)
+        
+        return result
     
     def upscale_for_fashion(
         self,
@@ -154,20 +84,16 @@ class UpscalingService:
     ) -> Image.Image:
         """
         Optimized upscaling for fashion/product photos.
-        Applies additional sharpening for fabric details.
+        Uses LANCZOS with enhanced sharpening for fabric details.
         """
-        result = self.upscale(image, scale)
+        result = self.upscale(image, scale, UpscaleMethod.LANCZOS, sharpen=False)
         
-        try:
-            from PIL import ImageFilter, ImageEnhance
-            
-            result = result.filter(ImageFilter.UnsharpMask(radius=1, percent=50, threshold=3))
-            
-            enhancer = ImageEnhance.Contrast(result)
-            result = enhancer.enhance(1.05)
-            
-        except Exception:
-            pass
+        result = result.filter(
+            ImageFilter.UnsharpMask(radius=1.5, percent=80, threshold=2)
+        )
+        
+        enhancer = ImageEnhance.Contrast(result)
+        result = enhancer.enhance(1.05)
         
         return result
     

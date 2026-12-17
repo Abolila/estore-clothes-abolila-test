@@ -1,10 +1,9 @@
-"""Background removal service using rembg library."""
+"""Background removal service using rembg library (CPU mode)."""
 
-import io
 from enum import Enum
 from typing import Optional, Tuple
 
-from PIL import Image
+from PIL import Image, ImageFilter
 
 
 class BackgroundType(str, Enum):
@@ -15,24 +14,21 @@ class BackgroundType(str, Enum):
 
 
 class BackgroundRemovalService:
-    """Service for removing and replacing image backgrounds."""
+    """Service for removing and replacing image backgrounds using CPU."""
     
     def __init__(self):
         self._session = None
         self._model_loaded = False
     
     def _ensure_model_loaded(self):
-        """Lazy load the rembg model."""
+        """Lazy load the rembg model (CPU mode)."""
         if not self._model_loaded:
             try:
                 from rembg import new_session
-                self._session = new_session("u2net_cloth_seg")
-            except Exception:
-                try:
-                    from rembg import new_session
-                    self._session = new_session("u2net")
-                except Exception:
-                    self._session = None
+                self._session = new_session("u2net")
+            except Exception as e:
+                print(f"Failed to load rembg session: {e}")
+                self._session = None
             self._model_loaded = True
     
     def remove_background(
@@ -44,7 +40,7 @@ class BackgroundRemovalService:
         alpha_matting: bool = False,
     ) -> Image.Image:
         """
-        Remove background from an image.
+        Remove background from an image using rembg (CPU).
         
         Args:
             image: Input PIL Image
@@ -61,7 +57,7 @@ class BackgroundRemovalService:
         try:
             from rembg import remove
             
-            remove_kwargs = {}
+            remove_kwargs = {"post_process_mask": edge_refinement}
             if self._session:
                 remove_kwargs["session"] = self._session
             if alpha_matting:
@@ -73,6 +69,9 @@ class BackgroundRemovalService:
             
         except ImportError:
             result = self._fallback_remove_background(image)
+        except Exception as e:
+            print(f"rembg failed: {e}, using fallback")
+            result = self._fallback_remove_background(image)
         
         if edge_refinement:
             result = self._refine_edges(result)
@@ -83,22 +82,20 @@ class BackgroundRemovalService:
     
     def _fallback_remove_background(self, image: Image.Image) -> Image.Image:
         """Simple fallback using edge detection when rembg is unavailable."""
-        import numpy as np
-        
         if image.mode != "RGBA":
             image = image.convert("RGBA")
         
-        data = np.array(image)
+        gray = image.convert("L")
         
-        gray = np.mean(data[:, :, :3], axis=2)
+        threshold = 240
+        mask = gray.point(lambda x: 255 if x < threshold else 0)
         
-        threshold = np.percentile(gray, 90)
-        mask = gray < threshold
+        mask = mask.filter(ImageFilter.MedianFilter(size=3))
         
-        alpha = np.where(mask, 255, 0).astype(np.uint8)
-        data[:, :, 3] = alpha
+        result = image.copy()
+        result.putalpha(mask)
         
-        return Image.fromarray(data)
+        return result
     
     def _refine_edges(self, image: Image.Image) -> Image.Image:
         """Apply edge refinement to smooth jagged edges."""
@@ -106,8 +103,6 @@ class BackgroundRemovalService:
             return image
         
         try:
-            from PIL import ImageFilter
-            
             r, g, b, a = image.split()
             
             a = a.filter(ImageFilter.GaussianBlur(radius=0.5))
@@ -151,13 +146,12 @@ class BackgroundRemovalService:
     ) -> Image.Image:
         """
         Optimized processing for clothing items.
-        Uses clothing-specific model when available.
         """
         return self.remove_background(
             image,
             background_type=output_background,
             edge_refinement=True,
-            alpha_matting=True,
+            alpha_matting=False,
         )
 
 

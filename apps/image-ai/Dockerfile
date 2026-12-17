@@ -1,4 +1,4 @@
-# ABOLILA Image AI Service - Multi-stage Dockerfile
+# ABOLILA Image AI Service - CPU-Only Dockerfile
 
 # Stage 1: Build dependencies
 FROM python:3.11-slim as builder
@@ -14,12 +14,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir --user -r requirements.txt
 
-# Stage 2: Production image (CPU)
+# Stage 2: Production image (CPU only)
 FROM python:3.11-slim as production
 
 WORKDIR /app
 
-# Install runtime dependencies
+# Install runtime dependencies for image processing
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1-mesa-glx \
     libglib2.0-0 \
@@ -45,56 +45,6 @@ USER appuser
 ENV HOST=0.0.0.0
 ENV PORT=8000
 ENV PYTHONUNBUFFERED=1
-
-# Expose port
-EXPOSE 8000
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD python -c "import httpx; httpx.get('http://localhost:8000/health')" || exit 1
-
-# Run the application
-CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
-
-# Stage 3: GPU-enabled image (optional)
-FROM nvidia/cuda:11.8-runtime-ubuntu22.04 as gpu
-
-WORKDIR /app
-
-# Install Python and runtime dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3.11 \
-    python3-pip \
-    python3.11-venv \
-    libgl1-mesa-glx \
-    libglib2.0-0 \
-    libsm6 \
-    libxext6 \
-    libxrender1 \
-    && rm -rf /var/lib/apt/lists/*
-
-# Create symlinks for python
-RUN ln -s /usr/bin/python3.11 /usr/bin/python
-
-# Copy and install Python dependencies
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Install PyTorch with CUDA support
-RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cu118
-
-# Copy application code
-COPY . .
-
-# Create non-root user for security
-RUN useradd --create-home appuser && chown -R appuser:appuser /app
-USER appuser
-
-# Environment variables
-ENV HOST=0.0.0.0
-ENV PORT=8000
-ENV PYTHONUNBUFFERED=1
-ENV CUDA_VISIBLE_DEVICES=0
 
 # Expose port
 EXPOSE 8000

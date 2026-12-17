@@ -1,10 +1,9 @@
-"""Image enhancement service for color correction and optimization."""
+"""Image enhancement service using Pillow (CPU-friendly, no GPU required)."""
 
 from dataclasses import dataclass
-from typing import Optional, Tuple
+from typing import Optional
 
-from PIL import Image, ImageEnhance, ImageFilter
-import numpy as np
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
 
 @dataclass
@@ -14,12 +13,12 @@ class EnhancementSettings:
     contrast: float = 1.0    # 0.5-1.5
     saturation: float = 1.0  # 0.5-1.5
     sharpness: float = 1.0   # 0.5-2.0
-    auto_white_balance: bool = True
-    auto_levels: bool = True
+    auto_contrast: bool = True
+    auto_color: bool = True
 
 
 class EnhancementService:
-    """Service for automatic and manual image enhancement."""
+    """Service for automatic and manual image enhancement using Pillow."""
     
     def enhance(
         self,
@@ -44,11 +43,11 @@ class EnhancementService:
         if result.mode not in ("RGB", "RGBA"):
             result = result.convert("RGB")
         
-        if settings.auto_white_balance:
-            result = self._apply_white_balance(result)
+        if settings.auto_contrast:
+            result = self._apply_auto_contrast(result)
         
-        if settings.auto_levels:
-            result = self._auto_levels(result)
+        if settings.auto_color:
+            result = self._apply_auto_color(result)
         
         if settings.brightness != 1.0:
             enhancer = ImageEnhance.Brightness(result)
@@ -71,7 +70,7 @@ class EnhancementService:
     def auto_enhance(self, image: Image.Image) -> Image.Image:
         """
         Automatically enhance an image with optimal settings.
-        Analyzes the image and applies appropriate corrections.
+        Uses Pillow's built-in auto functions.
         """
         settings = self._auto_detect_settings(image)
         return self.enhance(image, settings)
@@ -83,116 +82,109 @@ class EnhancementService:
         else:
             img_rgb = image
         
-        arr = np.array(img_rgb)
+        stat = img_rgb.convert("L").getextrema()
+        brightness_range = stat[1] - stat[0]
         
-        brightness = np.mean(arr) / 255.0
         brightness_factor = 1.0
-        if brightness < 0.4:
-            brightness_factor = 1.0 + (0.5 - brightness) * 0.5
-        elif brightness > 0.7:
-            brightness_factor = 1.0 - (brightness - 0.5) * 0.3
-        
-        std_dev = np.std(arr) / 255.0
         contrast_factor = 1.0
-        if std_dev < 0.2:
+        
+        if brightness_range < 200:
             contrast_factor = 1.1
-        elif std_dev > 0.35:
-            contrast_factor = 0.95
         
-        if len(arr.shape) == 3 and arr.shape[2] >= 3:
-            r_mean = np.mean(arr[:, :, 0])
-            g_mean = np.mean(arr[:, :, 1])
-            b_mean = np.mean(arr[:, :, 2])
-            color_variation = np.std([r_mean, g_mean, b_mean]) / 255.0
-            saturation_factor = 1.0 if color_variation > 0.05 else 1.1
-        else:
-            saturation_factor = 1.0
+        histogram = img_rgb.convert("L").histogram()
+        total_pixels = sum(histogram)
+        dark_pixels = sum(histogram[:85])
+        bright_pixels = sum(histogram[170:])
         
-        sharpness_factor = 1.2  # Slight sharpening is usually beneficial for product photos
+        if dark_pixels / total_pixels > 0.5:
+            brightness_factor = 1.15
+        elif bright_pixels / total_pixels > 0.5:
+            brightness_factor = 0.95
+        
+        sharpness_factor = 1.2
+        saturation_factor = 1.05
         
         return EnhancementSettings(
             brightness=max(0.5, min(1.5, brightness_factor)),
             contrast=max(0.5, min(1.5, contrast_factor)),
             saturation=max(0.5, min(1.5, saturation_factor)),
             sharpness=max(0.5, min(2.0, sharpness_factor)),
-            auto_white_balance=True,
-            auto_levels=True,
+            auto_contrast=True,
+            auto_color=True,
         )
     
-    def _apply_white_balance(self, image: Image.Image) -> Image.Image:
-        """Apply automatic white balance correction."""
-        arr = np.array(image, dtype=np.float32)
-        
-        if len(arr.shape) != 3 or arr.shape[2] < 3:
-            return image
-        
-        r_avg = np.mean(arr[:, :, 0])
-        g_avg = np.mean(arr[:, :, 1])
-        b_avg = np.mean(arr[:, :, 2])
-        
-        gray_avg = (r_avg + g_avg + b_avg) / 3
-        
-        if r_avg > 0:
-            arr[:, :, 0] = arr[:, :, 0] * (gray_avg / r_avg)
-        if g_avg > 0:
-            arr[:, :, 1] = arr[:, :, 1] * (gray_avg / g_avg)
-        if b_avg > 0:
-            arr[:, :, 2] = arr[:, :, 2] * (gray_avg / b_avg)
-        
-        arr = np.clip(arr, 0, 255).astype(np.uint8)
-        
-        return Image.fromarray(arr)
-    
-    def _auto_levels(self, image: Image.Image) -> Image.Image:
-        """Apply automatic levels adjustment (histogram stretching)."""
-        arr = np.array(image, dtype=np.float32)
-        
-        for i in range(min(3, arr.shape[2]) if len(arr.shape) == 3 else 1):
-            if len(arr.shape) == 3:
-                channel = arr[:, :, i]
+    def _apply_auto_contrast(self, image: Image.Image) -> Image.Image:
+        """Apply Pillow's auto contrast (histogram stretching)."""
+        try:
+            if image.mode == "RGBA":
+                r, g, b, a = image.split()
+                rgb = Image.merge("RGB", (r, g, b))
+                rgb = ImageOps.autocontrast(rgb, cutoff=1)
+                r, g, b = rgb.split()
+                return Image.merge("RGBA", (r, g, b, a))
             else:
-                channel = arr
-            
-            p_low = np.percentile(channel, 1)
-            p_high = np.percentile(channel, 99)
-            
-            if p_high > p_low:
-                channel = (channel - p_low) * (255 / (p_high - p_low))
-                channel = np.clip(channel, 0, 255)
+                return ImageOps.autocontrast(image, cutoff=1)
+        except Exception:
+            return image
+    
+    def _apply_auto_color(self, image: Image.Image) -> Image.Image:
+        """Apply automatic color balancing using Pillow."""
+        try:
+            if image.mode == "RGBA":
+                r, g, b, a = image.split()
+                rgb = Image.merge("RGB", (r, g, b))
+                rgb = ImageOps.equalize(rgb)
                 
-                if len(arr.shape) == 3:
-                    arr[:, :, i] = channel
-                else:
-                    arr = channel
-        
-        return Image.fromarray(arr.astype(np.uint8))
+                original_rgb = Image.merge("RGB", image.split()[:3])
+                rgb = Image.blend(original_rgb, rgb, 0.15)
+                
+                r, g, b = rgb.split()
+                return Image.merge("RGBA", (r, g, b, a))
+            else:
+                equalized = ImageOps.equalize(image)
+                return Image.blend(image, equalized, 0.15)
+        except Exception:
+            return image
+    
+    def sharpen(self, image: Image.Image, amount: float = 1.0) -> Image.Image:
+        """Apply sharpening using Pillow's UnsharpMask."""
+        return image.filter(
+            ImageFilter.UnsharpMask(
+                radius=1.5,
+                percent=int(50 * amount),
+                threshold=3
+            )
+        )
     
     def color_correct(
         self,
         image: Image.Image,
         temperature: float = 0.0,  # -1.0 (cool) to 1.0 (warm)
-        tint: float = 0.0,         # -1.0 (green) to 1.0 (magenta)
     ) -> Image.Image:
-        """Apply color temperature and tint adjustments."""
-        arr = np.array(image, dtype=np.float32)
+        """Apply color temperature adjustment using Pillow."""
+        if image.mode not in ("RGB", "RGBA"):
+            image = image.convert("RGB")
         
-        if len(arr.shape) != 3 or arr.shape[2] < 3:
+        if temperature == 0:
             return image
         
-        if temperature != 0:
-            temp_adjust = temperature * 30
-            arr[:, :, 0] = arr[:, :, 0] + temp_adjust  # Red
-            arr[:, :, 2] = arr[:, :, 2] - temp_adjust  # Blue
+        if image.mode == "RGBA":
+            r, g, b, a = image.split()
+        else:
+            r, g, b = image.split()
+            a = None
         
-        if tint != 0:
-            tint_adjust = tint * 20
-            arr[:, :, 1] = arr[:, :, 1] - tint_adjust  # Green
-            arr[:, :, 0] = arr[:, :, 0] + tint_adjust * 0.5
-            arr[:, :, 2] = arr[:, :, 2] + tint_adjust * 0.5
+        if temperature > 0:
+            r = r.point(lambda x: min(255, int(x * (1 + temperature * 0.1))))
+            b = b.point(lambda x: max(0, int(x * (1 - temperature * 0.1))))
+        else:
+            r = r.point(lambda x: max(0, int(x * (1 + temperature * 0.1))))
+            b = b.point(lambda x: min(255, int(x * (1 - temperature * 0.1))))
         
-        arr = np.clip(arr, 0, 255).astype(np.uint8)
-        
-        return Image.fromarray(arr)
+        if a:
+            return Image.merge("RGBA", (r, g, b, a))
+        else:
+            return Image.merge("RGB", (r, g, b))
     
     def enhance_for_fashion(self, image: Image.Image) -> Image.Image:
         """
@@ -204,9 +196,7 @@ class EnhancementService:
         if result.mode not in ("RGB", "RGBA"):
             result = result.convert("RGB")
         
-        result = self._apply_white_balance(result)
-        
-        result = self._auto_levels(result)
+        result = self._apply_auto_contrast(result)
         
         enhancer = ImageEnhance.Contrast(result)
         result = enhancer.enhance(1.05)

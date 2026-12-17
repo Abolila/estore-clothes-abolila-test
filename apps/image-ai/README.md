@@ -1,22 +1,22 @@
-# ABOLILA Image AI Service
+# ABOLILA Image AI Service (CPU-Only)
 
-AI-powered image processing service for e-commerce product photos. Built with FastAPI, providing background removal, image upscaling, and automatic enhancement capabilities.
+Image processing service for e-commerce product photos. Built with FastAPI and Pillow, designed to run on any VPS without GPU requirements.
 
 ## Features
 
-- **Background Removal**: Remove backgrounds from product photos using AI (rembg)
-- **Image Upscaling**: Enhance image resolution with AI (Real-ESRGAN) or traditional methods
-- **Auto Enhancement**: Automatic color correction, brightness, contrast, and sharpening
+- **Background Removal**: Remove backgrounds using rembg (CPU mode)
+- **Image Upscaling**: High-quality upscaling with Pillow LANCZOS
+- **Auto Enhancement**: Color correction, brightness, contrast, and sharpening
 - **Batch Processing**: Process multiple images asynchronously
 - **Multiple Formats**: Support for JPEG, PNG, and WebP
-- **Fashion Optimized**: Special processing modes for clothing and product photography
+- **Fashion Optimized**: Special processing modes for clothing and product photos
 
-## Quick Start
-
-### Prerequisites
+## Requirements
 
 - Python 3.11+
-- pip or conda
+- No GPU required - works on any basic VPS
+
+## Quick Start
 
 ### Installation
 
@@ -89,13 +89,12 @@ Apply multiple enhancements to an image:
 POST /api/remove-background
 ```
 
-Remove background from an image.
+Remove background from an image using rembg (CPU mode).
 
 **Parameters:**
 - `file`: Image file
 - `background_type`: transparent | white | black | custom
 - `edge_refinement`: boolean (default: true)
-- `alpha_matting`: boolean (slower but better edges)
 
 ### Upscale Image
 
@@ -103,12 +102,12 @@ Remove background from an image.
 POST /api/upscale
 ```
 
-Upscale an image by 2x or 4x.
+Upscale an image using Pillow LANCZOS resampling.
 
 **Parameters:**
 - `file`: Image file
 - `scale`: 2 | 4
-- `method`: real_esrgan | lanczos | bicubic (auto if not specified)
+- `method`: lanczos | bicubic | bilinear (default: lanczos)
 
 ### Auto Enhance
 
@@ -116,7 +115,7 @@ Upscale an image by 2x or 4x.
 POST /api/auto-enhance
 ```
 
-Automatically enhance image quality.
+Automatically enhance image quality using Pillow.
 
 **Parameters:**
 - `file`: Image file
@@ -158,7 +157,7 @@ Compress image to target file size.
 
 ## Docker Deployment
 
-### Build and Run (CPU)
+### Build and Run
 
 ```bash
 # Build
@@ -166,16 +165,6 @@ docker build -t abolila-image-ai .
 
 # Run
 docker run -p 8000:8000 abolila-image-ai
-```
-
-### Build and Run (GPU)
-
-```bash
-# Build GPU image
-docker build --target gpu -t abolila-image-ai:gpu .
-
-# Run with GPU
-docker run --gpus all -p 8000:8000 abolila-image-ai:gpu
 ```
 
 ### Docker Compose
@@ -205,41 +194,21 @@ services:
 | `RELOAD` | Enable auto-reload | `false` |
 | `CORS_ORIGINS` | Allowed CORS origins (comma-separated) | `*` |
 
-## GPU Setup
+## Libraries Used
 
-### NVIDIA GPU (Recommended)
+All free and CPU-compatible:
 
-1. Install NVIDIA drivers and CUDA toolkit
-
-2. Install PyTorch with CUDA:
-
-```bash
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
-```
-
-3. Verify GPU detection:
-
-```python
-import torch
-print(torch.cuda.is_available())  # Should print True
-print(torch.cuda.get_device_name(0))  # Shows GPU name
-```
-
-### Apple Silicon (M1/M2/M3)
-
-```bash
-pip install torch torchvision
-```
-
-PyTorch automatically uses Metal Performance Shaders (MPS) for acceleration.
+| Library | Purpose |
+|---------|---------|
+| `FastAPI` | Web framework |
+| `Pillow` | Image processing, upscaling, enhancement |
+| `rembg` | Background removal (uses ONNX Runtime for CPU) |
+| `onnxruntime` | ML inference on CPU |
+| `numpy` | Array operations |
 
 ## Platform-Specific Instructions
 
 ### Windows
-
-1. Install Python 3.11 from python.org
-2. Install Visual Studio Build Tools if needed
-3. Run in PowerShell:
 
 ```powershell
 python -m venv venv
@@ -251,24 +220,17 @@ python main.py
 ### macOS
 
 ```bash
-# Install Python via Homebrew
-brew install python@3.11
-
-# Create environment and install
 python3.11 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 python main.py
 ```
 
-### Linux
+### Linux (Ubuntu/Debian)
 
 ```bash
-# Ubuntu/Debian
 sudo apt update
 sudo apt install python3.11 python3.11-venv python3.11-dev
-
-# Create environment and install
 python3.11 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
@@ -319,40 +281,39 @@ curl -X POST "http://localhost:8000/api/enhance" \
   -o enhanced.png
 ```
 
-### JavaScript/TypeScript
+### TypeScript/Next.js
 
-See `src/lib/image-ai.ts` for the Next.js API client.
+See `src/lib/image-ai.ts` for the API client.
 
-## Performance Tips
+## Performance Notes
 
-1. **GPU Acceleration**: Use NVIDIA GPU for 10-50x faster processing
-2. **Batch Processing**: Use `/api/batch` for multiple images
-3. **Format Selection**: Use WebP for smaller file sizes
-4. **Resolution**: Upscale small images before enhancement for better results
+- **Background removal**: ~2-5 seconds per image on CPU (depending on image size)
+- **Upscaling**: ~1-2 seconds for 2x, ~2-4 seconds for 4x
+- **Enhancement**: < 1 second per image
+- **Memory**: ~500MB-1GB RAM recommended
+
+For faster processing, consider running multiple instances behind a load balancer.
 
 ## Troubleshooting
 
 ### "No module named rembg"
 
 ```bash
-pip install rembg[gpu]  # With GPU support
-# or
-pip install rembg       # CPU only
+pip install rembg
 ```
 
-### Slow processing without GPU
+### Slow background removal
 
-The AI models fall back to CPU when no GPU is available. Consider:
-- Using the `lanczos` method for upscaling
-- Reducing image size before processing
-- Using batch processing for multiple images
+This is expected on CPU. For production with high volume:
+- Use batch processing to queue images
+- Run multiple instances
+- Consider caching results
 
-### Memory errors
+### Memory errors with large images
 
-For large images or batch processing:
-- Reduce `upscale_factor` to 2 instead of 4
+- Reduce image size before processing
 - Process fewer images per batch
-- Increase Docker container memory limits
+- Increase container memory limits
 
 ## License
 
