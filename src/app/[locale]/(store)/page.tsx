@@ -5,6 +5,8 @@ import { hero, homeCategories } from "@/config/store.config";
 import { prisma } from "@/lib/prisma";
 import { publishedProductWhere } from "@/lib/product-queries";
 import ProductCard from "@/components/product/ProductCard";
+import HomePromos from "@/components/home/HomePromos";
+import { loadHomePromos, type HomePromosPayload } from "@/lib/load-home-promos";
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
@@ -38,28 +40,31 @@ export default async function HomePage({ params }: HomePageProps) {
   const isRTL = locale === "ar" || locale === "he";
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
 
-  const marqueeItems = [
-    t("home.newArrivals"),
-    t("categories.men"),
-    t("categories.women"),
-    t("categories.kids"),
-    t("categories.shoes"),
-    t("footer.deliveryRegions"),
-    t("footer.codOnly"),
-  ];
-
   const why = [
     { icon: Shirt, title: t("home.whyQuality"), desc: t("home.whyQualityDesc") },
     { icon: Truck, title: t("home.whyDelivery"), desc: t("home.whyDeliveryDesc") },
     { icon: Banknote, title: t("home.whyCod"), desc: t("home.whyCodDesc") },
   ];
 
-  // Featured products from the DB; the page still renders if the DB is unreachable.
+  // Featured products + live marketing promos; page still renders if DB is unreachable.
   let featured: Awaited<ReturnType<typeof loadFeatured>> = [];
+  let promos: HomePromosPayload = {
+    sales: [],
+    featuredSale: null,
+    campaigns: [],
+    coupons: [],
+    deals: [],
+    marquee: [],
+    freeShippingThreshold: 350,
+  };
   try {
-    featured = await loadFeatured(locale);
+    [featured, promos] = await Promise.all([loadFeatured(locale), loadHomePromos(locale)]);
   } catch {
-    featured = [];
+    try {
+      promos = await loadHomePromos(locale);
+    } catch {
+      /* keep empty defaults */
+    }
   }
 
   return (
@@ -106,24 +111,16 @@ export default async function HomePage({ params }: HomePageProps) {
         </div>
       </section>
 
-      {/* Scrolling strip (decorative) */}
-      <div
-        className="overflow-hidden border-b border-gray-200 bg-white py-3 text-sm font-semibold"
-        aria-hidden="true"
-      >
-        <div className="marquee-track">
-          {[0, 1].map((copy) => (
-            <div key={copy} className="flex gap-[34px]">
-              {marqueeItems.map((item, i) => (
-                <span key={`${copy}-${i}`} className="flex items-center gap-[34px]">
-                  <span>{item}</span>
-                  <span className="text-gray-600">·</span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Ads / offers / campaigns — after hero only */}
+      <HomePromos
+        locale={locale}
+        marquee={promos.marquee}
+        featuredSale={promos.featuredSale}
+        campaigns={promos.campaigns}
+        coupons={promos.coupons}
+        deals={promos.deals}
+        freeShippingThreshold={promos.freeShippingThreshold}
+      />
 
       {/* Categories: golden-ratio tiles */}
       <section className="container-store py-[55px]">

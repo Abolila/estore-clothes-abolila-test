@@ -78,14 +78,149 @@ export const categories = [
   { slug: "accessories", name: { ar: "إكسسوارات", en: "Accessories", he: "אביזרים" } as L3 },
 ];
 
-// ───────── Coupons / campaigns ─────────
+// ───────── Coupons / campaigns / sales (home showcase + checkout) ─────────
 export const coupons = [
-  { code: "WELCOME10", description: "10% off first order", discountType: "PERCENTAGE" as const, discountValue: 10, minOrderAmount: 100, firstOrderOnly: true },
-  { code: "FREESHIP", description: "Free shipping over 250", discountType: "FREE_SHIPPING" as const, discountValue: 0, minOrderAmount: 250, firstOrderOnly: false },
+  {
+    code: "WELCOME10",
+    description: "10% off first order",
+    descriptionL3: { ar: "خصم 10% على أول طلب", en: "10% off your first order", he: "10% הנחה על ההזמנה הראשונה" } as L3,
+    discountType: "PERCENTAGE" as const,
+    discountValue: 10,
+    minOrderAmount: 100,
+    firstOrderOnly: true,
+  },
+  {
+    code: "FREESHIP",
+    description: "Free shipping over 250",
+    descriptionL3: { ar: "شحن مجاني فوق 250₪", en: "Free shipping over ₪250", he: "משלוח חינם מעל ₪250" } as L3,
+    discountType: "FREE_SHIPPING" as const,
+    discountValue: 0,
+    minOrderAmount: 250,
+    firstOrderOnly: false,
+  },
+  {
+    code: "ABOLILA15",
+    description: "15% off orders over 300",
+    descriptionL3: { ar: "خصم 15% فوق 300₪", en: "15% off orders over ₪300", he: "15% הנחה מעל ₪300" } as L3,
+    discountType: "PERCENTAGE" as const,
+    discountValue: 15,
+    minOrderAmount: 300,
+    firstOrderOnly: false,
+  },
+  {
+    code: "SAVE40",
+    description: "₪40 off orders over 400",
+    descriptionL3: { ar: "وفّر 40₪ فوق 400₪", en: "₪40 off orders over ₪400", he: "חסכו ₪40 מעל ₪400" } as L3,
+    discountType: "FIXED_AMOUNT" as const,
+    discountValue: 40,
+    minOrderAmount: 400,
+    firstOrderOnly: false,
+  },
 ];
+
 export const campaigns = [
-  { slug: "buy-3-save-10", name: { ar: "اشترِ 3 ووفّر 10%", en: "Buy 3 save 10%", he: "קנו 3 וחסכו 10%" } as L3, kind: "BULK_QUANTITY" as const, discountType: "PERCENTAGE" as const, discountValue: 10, minItemCount: 3 },
-  { slug: "spend-500-save-50", name: { ar: "وفّر 50₪ عند 500₪", en: "Spend 500 save 50", he: "הוציאו 500 וחסכו 50" } as L3, kind: "BULK_VALUE" as const, discountType: "FIXED_AMOUNT" as const, discountValue: 50, minOrderAmount: 500 },
+  {
+    slug: "buy-3-save-10",
+    name: { ar: "اشترِ 3 ووفّر 10%", en: "Buy 3, save 10%", he: "קנו 3 וחסכו 10%" } as L3,
+    blurb: {
+      ar: "أضف ثلاثة قطع للسلة واحصل على خصم تلقائي.",
+      en: "Add three pieces to your bag for an automatic discount.",
+      he: "הוסיפו שלושה פריטים לסל וקבלו הנחה אוטומטית.",
+    } as L3,
+    kind: "BULK_QUANTITY" as const,
+    discountType: "PERCENTAGE" as const,
+    discountValue: 10,
+    minItemCount: 3,
+    priority: 3,
+  },
+  {
+    slug: "spend-500-save-50",
+    name: { ar: "وفّر 50₪ عند 500₪", en: "Spend ₪500, save ₪50", he: "הוציאו ₪500 וחסכו ₪50" } as L3,
+    blurb: {
+      ar: "حملة قيمة على الطلبات الكبيرة — الدفع عند الاستلام.",
+      en: "A value campaign on larger orders — cash on delivery.",
+      he: "קמפיין ערך להזמנות גדולות — תשלום במזומן במסירה.",
+    } as L3,
+    kind: "BULK_VALUE" as const,
+    discountType: "FIXED_AMOUNT" as const,
+    discountValue: 50,
+    minOrderAmount: 500,
+    priority: 2,
+  },
+  {
+    slug: "cart-boost",
+    name: { ar: "دفعة السلة 8%", en: "Cart boost 8%", he: "בונוס עגלה 8%" } as L3,
+    blurb: {
+      ar: "خصم 8% عندما تصل السلة إلى 150₪.",
+      en: "8% off when your bag reaches ₪150.",
+      he: "8% הנחה כשהסל מגיע ל־₪150.",
+    } as L3,
+    kind: "GENERAL" as const,
+    discountType: "PERCENTAGE" as const,
+    discountValue: 8,
+    minOrderAmount: 150,
+    priority: 1,
+  },
+  {
+    slug: "weekend-pair",
+    name: { ar: "قطعة ثانية بنصف السعر", en: "Second piece half price", he: "פריט שני בחצי מחיר" } as L3,
+    blurb: {
+      ar: "اشترِ قطعتين من نفس الفئة ووفّر نصف سعر الثانية.",
+      en: "Buy two from the same edit and save half on the second.",
+      he: "קנו שניים מאותה עריכה וחסכו חצי על השני.",
+    } as L3,
+    kind: "BULK_QUANTITY" as const,
+    discountType: "PERCENTAGE" as const,
+    discountValue: 25,
+    minItemCount: 2,
+    priority: 4,
+  },
+];
+
+export const saleEvents = [
+  {
+    slug: "season-edit",
+    name: { ar: "تخفيضات الموسم", en: "Season edit sale", he: "מבצע עונה" } as L3,
+    desc: {
+      ar: "خصم موسمي على مختارات رجالي ونسائي — لفترة محدودة.",
+      en: "Seasonal markdown on selected men and women pieces — limited time.",
+      he: "הנחה עונתית על פריטי גברים ונשים נבחרים — לזמן מוגבל.",
+    } as L3,
+    discountPct: 20,
+    days: 21,
+  },
+  {
+    slug: "shoes-flash",
+    name: { ar: "عرض الأحذية السريع", en: "Shoes flash offer", he: "מבצע נעליים מהיר" } as L3,
+    desc: {
+      ar: "خصم إضافي على الأحذية المختارة هذا الأسبوع.",
+      en: "Extra off on selected shoes this week.",
+      he: "הנחה נוספת על נעליים נבחרות השבוע.",
+    } as L3,
+    discountPct: 15,
+    days: 7,
+  },
+];
+
+export const autoDiscounts = [
+  {
+    name: "Cart over ₪200",
+    description: "5% auto discount on qualifying carts",
+    discountType: "PERCENTAGE" as const,
+    discountValue: 5,
+    condition: "min_subtotal",
+    conditionValue: 200,
+    priority: 1,
+  },
+  {
+    name: "Free shipping threshold",
+    description: "Free shipping when cart meets store threshold",
+    discountType: "FREE_SHIPPING" as const,
+    discountValue: 0,
+    condition: "min_subtotal",
+    conditionValue: brand.freeShippingThreshold,
+    priority: 2,
+  },
 ];
 
 // ───────── Demo catalog (generated; images from `pnpm images:demo`) ─────────

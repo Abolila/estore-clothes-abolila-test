@@ -8,6 +8,7 @@ import {
 } from '../src/lib/seed-admin-password';
 import { brand, demoProducts } from '../src/config/store.config';
 import { demoProductImageUrls } from '../src/config/product-photos';
+import { ensurePromos } from './ensure-promos';
 
 const prisma = new PrismaClient();
 const SALT_ROUNDS = 12;
@@ -415,69 +416,7 @@ async function main() {
   console.log('✓ Delivery zones, cities, and sample address rule');
 
   console.log('Seeding coupons & campaigns...');
-  await prisma.coupon.create({
-    data: {
-      code: 'WELCOME10',
-      description: '10% off first demo order',
-      discountType: 'PERCENTAGE',
-      discountValue: 10,
-      minOrderAmount: 50,
-      maxDiscount: 40,
-      usageLimit: 500,
-      status: 'ACTIVE',
-      firstOrderOnly: false,
-    },
-  });
-  await prisma.autoDiscount.create({
-    data: {
-      name: 'Cart over ₪200',
-      description: '5% auto discount on qualifying carts',
-      discountType: 'PERCENTAGE',
-      discountValue: 5,
-      condition: 'min_subtotal',
-      conditionValue: 200,
-      isActive: true,
-      stackable: false,
-      priority: 1,
-    },
-  });
-  const now = new Date();
-  const in30 = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-  await prisma.saleEvent.create({
-    data: {
-      slug: 'winter-demo',
-      nameAr: 'تخفيضات الشتاء',
-      nameEn: 'Winter demo sale',
-      nameHe: 'מבצע חורף להדגמה',
-      descAr: 'خصم موسمي على منتجات مختارة',
-      descEn: 'Seasonal markdown on selected items',
-      descHe: 'הנחה עונתית על פריטים נבחרים',
-      discountPct: 15,
-      isActive: true,
-      startsAt: now,
-      endsAt: in30,
-      categoryIds: [menCat.id],
-      productIds: [],
-    },
-  });
-  await prisma.promotionCampaign.create({
-    data: {
-      slug: 'cart-boost-demo',
-      nameAr: 'حملة السلة',
-      nameEn: 'Cart boost (demo)',
-      nameHe: 'בונוס עגלה (דמו)',
-      kind: 'GENERAL',
-      discountType: 'PERCENTAGE',
-      discountValue: 8,
-      minOrderAmount: 150,
-      isActive: true,
-      startsAt: now,
-      endsAt: in30,
-      stackGroup: 'campaign',
-      stackable: true,
-      priority: 2,
-    },
-  });
+  const promoCounts = await ensurePromos(prisma);
   const matrixRules = [
     { sourceGroup: 'coupon', targetGroup: 'campaign', allowStack: true },
     { sourceGroup: 'coupon', targetGroup: 'auto', allowStack: false },
@@ -500,7 +439,9 @@ async function main() {
       isActive: true,
     },
   });
-  console.log('✓ Coupons, auto discount, sale event, campaign, matrix, gift wrap');
+  console.log(
+    `✓ Coupons (${promoCounts.coupons}), campaigns (${promoCounts.campaigns}), sales (${promoCounts.saleEvents}), auto (${promoCounts.autoDiscounts}), matrix, gift wrap`,
+  );
 
   const storeSettings: Array<{ key: string; value: string }> = [
     { key: 'store_name', value: 'أبوليلى' },

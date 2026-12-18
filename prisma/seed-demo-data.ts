@@ -7,10 +7,11 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { getSeedStaffPassword } from "../src/lib/seed-admin-password";
 import {
-  brand, contact, social, regions, deliveryCompanies, categories, coupons, campaigns,
+  brand, contact, social, regions, deliveryCompanies, categories,
   demoProducts, demoCustomers, demoOrders, demoReturn, mediaStyles, demoSocialPosts,
 } from "../src/config/store.config";
 import { demoProductImageUrls, localLookbookPath } from "../src/config/product-photos";
+import { ensurePromos } from "./ensure-promos";
 
 const prisma = new PrismaClient();
 const money = (n: number) => Math.round(n * 100) / 100;
@@ -98,23 +99,10 @@ async function delivery() {
 }
 
 async function promos() {
-  for (const c of coupons)
-    await prisma.coupon.upsert({
-      where: { code: c.code },
-      update: { description: c.description, discountValue: c.discountValue, minOrderAmount: c.minOrderAmount, firstOrderOnly: c.firstOrderOnly },
-      create: { ...c, status: "ACTIVE" },
-    });
-  for (const k of campaigns)
-    await prisma.promotionCampaign.upsert({
-      where: { slug: k.slug },
-      update: {},
-      create: {
-        slug: k.slug, nameAr: k.name.ar, nameEn: k.name.en, nameHe: k.name.he, kind: k.kind, discountType: k.discountType,
-        discountValue: k.discountValue, minItemCount: "minItemCount" in k ? k.minItemCount : null,
-        minOrderAmount: "minOrderAmount" in k ? k.minOrderAmount : null, isActive: true,
-      },
-    });
-  console.log(`✓ coupons (${coupons.length}) + campaigns (${campaigns.length})`);
+  const counts = await ensurePromos(prisma);
+  console.log(
+    `✓ coupons (${counts.coupons}) + campaigns (${counts.campaigns}) + sales (${counts.saleEvents}) + auto (${counts.autoDiscounts})`,
+  );
 }
 
 async function ordersAndOps() {
