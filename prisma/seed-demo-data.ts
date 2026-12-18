@@ -215,7 +215,9 @@ async function main() {
     return;
   }
   await settings(); await catalog(); await delivery(); await promos(); await ordersAndOps(); await mediaAndSocial();
-  console.log("Done. Demo customers use the staff seed password (SEED_STAFF_PASSWORD).");
+  console.log(
+    "Done. Demo customers use SEED_STAFF_PASSWORD / SEED_ADMIN_PASSWORD when set (else ephemeral).",
+  );
 }
 
 main().catch((e) => { console.error("❌ demo seed failed:", e); process.exit(1); }).finally(() => prisma.$disconnect());
