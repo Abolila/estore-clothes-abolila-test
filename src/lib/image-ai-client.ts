@@ -28,6 +28,13 @@ export interface ImageAiHealth {
   status?: string
   version?: string
   error?: string
+  offline?: boolean
+  local_weights?: {
+    offline?: boolean
+    models_dir?: string
+    u2net_present?: boolean
+    u2net_path?: string
+  }
 }
 
 export async function checkImageAiHealth(): Promise<ImageAiHealth> {
@@ -47,11 +54,18 @@ export async function checkImageAiHealth(): Promise<ImageAiHealth> {
     if (!res.ok) {
       return { available: false, error: `HTTP ${res.status}` }
     }
-    const data = (await res.json()) as { status?: string; version?: string }
+    const data = (await res.json()) as {
+      status?: string
+      version?: string
+      offline?: boolean
+      local_weights?: ImageAiHealth['local_weights']
+    }
     return {
       available: true,
       status: data.status,
       version: data.version,
+      offline: data.offline,
+      local_weights: data.local_weights,
     }
   } catch (e) {
     clearTimeout(timer)

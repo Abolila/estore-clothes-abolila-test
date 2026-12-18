@@ -1,8 +1,15 @@
 # AboLila — status
 
-Updated: 18 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**.
+Updated: 18 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבולייلي**. Locales: ar, en, he. Checkout is **cash on delivery only**.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
+
+## AS-36 (18 Dec 2026) — Local free AI models (offline)
+
+- Branch `cursor/local-ai-models-aa32`: vendored weights under `apps/image-ai/models/` + `manifest.json` checksums; rembg uses **`u2net_custom`** local path (no runtime download when `IMAGE_AI_OFFLINE=1`).
+- Update path: `pnpm image-ai:models [-- <id>]`, `image-ai:models:list|verify`, `image-ai:smoke`; docs in `docs/AI_MODELS.md`; admin `/admin/ai` shows update commands + offline/u2net status.
+- Docker: image-ai service in `docker-compose.yml`; Dockerfile bakes u2net at build; Codespaces `setup.sh` runs model download.
+- No paid cloud providers.
 
 ## AS-34 (18 Dec 2026) — 100-product catalog + filters ✅ merged
 

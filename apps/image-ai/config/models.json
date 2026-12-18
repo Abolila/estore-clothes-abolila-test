@@ -1,16 +1,28 @@
 {
   "background_removal": {
     "model": "u2net",
-    "session": "u2net"
+    "session": "u2net_custom",
+    "local_file": "models/u2net.onnx",
+    "offline": true
   },
   "upscaling": {
     "method": "lanczos",
-    "default_factor": 2
+    "default_factor": 2,
+    "optional_onnx": [
+      "models/realesrgan-x4plus-anime.onnx",
+      "models/realesrgan-x4plus.onnx",
+      "models/realesr-animevideov3.onnx"
+    ]
   },
   "enhancement": {
     "auto_enhance": true
   },
   "variations": {
     "types": ["clean_bg", "enhanced", "studio", "lifestyle", "high_contrast"]
+  },
+  "update": {
+    "command": "pnpm image-ai:models",
+    "manifest": "models/manifest.json",
+    "docs": "docs/AI_MODELS.md"
   }
 }

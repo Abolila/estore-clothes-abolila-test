@@ -19,7 +19,7 @@
 - **[Security Checklist](docs/SECURITY.md)** — Security best practices
 - **[Bulk Operations](docs/BULK_OPERATIONS.md)** — CSV import/export
 - **[Checkout flow](docs/CHECKOUT_FLOW.md)** — Cart and COD checkout
-- **[AI models](docs/AI_MODELS.md)** — Optional ONNX upscalers
+- **[AI models](docs/AI_MODELS.md)** — Local free models (offline rembg + optional ONNX)
 - **[Project tracker](docs/project-tracker.md)** — Merge status on `main`
 
 ## Tech Stack
@@ -47,15 +47,17 @@ git clone https://github.com/Abolila/estore-clothes-abolila-test.git
 cd estore-clothes-abolila-test
 pnpm install
 cp .env.example .env.local   # or cp .env.production.example .env for deploy templates
-docker compose up -d            # optional: local PostgreSQL + Adminer
+docker compose up -d            # optional: local PostgreSQL + Adminer (+ image-ai)
 pnpm prisma generate
 pnpm prisma db push
+pnpm image-ai:models            # download local u2net (~168MB, setup only)
 pnpm dev
 ```
 
 - Store: [http://localhost:3000/ar](http://localhost:3000/ar)
 - Admin: [http://localhost:3000/ar/admin](http://localhost:3000/ar/admin)
 - Adminer: [http://localhost:8080](http://localhost:8080) (when using Docker Compose)
+- Image AI: [http://localhost:8000/health](http://localhost:8000/health) (`docker compose up -d --build image-ai`)
 
 ### Production
 
@@ -84,11 +86,14 @@ scripts/                 # update, SSL, healthcheck
 ## Available Scripts
 
 ```bash
-pnpm dev              # Development server
-pnpm build            # Production build
-pnpm start            # Production server
-pnpm lint             # ESLint
-pnpm prisma studio    # Database GUI
+pnpm dev                 # Development server
+pnpm build               # Production build
+pnpm start               # Production server
+pnpm lint                # ESLint
+pnpm prisma studio       # Database GUI
+pnpm image-ai:models     # Download/refresh local free ONNX weights
+pnpm image-ai:models:list
+pnpm image-ai:smoke      # Offline rembg smoke test
 ```
 
 ## License

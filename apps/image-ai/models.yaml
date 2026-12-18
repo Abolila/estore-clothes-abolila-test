@@ -1,8 +1,9 @@
 # أبوليلى (ABOLILA) Image AI — model catalog
-# Optional ONNX files are drop-ins under models/ (see docs/AI_MODELS.md).
+# Weights live under models/ (see models/manifest.json + docs/AI_MODELS.md).
+# Setup: pnpm image-ai:models   |   Inference: local files only (IMAGE_AI_OFFLINE=1).
 # POST /api/models/reload re-reads this file and models.local.yaml without restart.
 
-version: 1
+version: 2
 
 active:
   upscale: pillow-lanczos
@@ -21,8 +22,14 @@ models:
     name: rembg U²-Net
     capability: background
     backend: rembg
-    builtin: true
-    description_en: Default background removal via rembg (ONNX CPU, downloaded on first use).
+    builtin: false
+    optional: false
+    path: models/u2net.onnx
+    checksum_sha256: 8d10d2f3bb75ae3b6d527c77944fc5e7dcd94b29809d47a739a7a728a912b491
+    origin: xuebinqin/U-2-Net via danielgatis/rembg
+    license: Apache-2.0 (model) / rembg packaging
+    description_en: Local U²-Net ONNX for background removal. Loaded via rembg u2net_custom — never auto-downloaded at inference.
+    description_ar: إزالة خلفية محلية عبر U²-Net (ملف ONNX محلي فقط).
 
   - id: realesrgan-x4plus-anime
     name: Real-ESRGAN x4plus anime
@@ -32,6 +39,7 @@ models:
     license: BSD-3-Clause
     scale: 4
     path: models/realesrgan-x4plus-anime.onnx
+    checksum_sha256: 7c09cfae2efab614232a99efa09b5e3baf6e7d2ac0522e864ada136ab5417cfc
     optional: true
     description_en: Anime-optimized 4x super-resolution for stylized product art on CPU.
 
@@ -43,6 +51,7 @@ models:
     license: BSD-3-Clause
     scale: 4
     path: models/realesrgan-x4plus.onnx
+    checksum_sha256: 97eda28e523aeeb1fdc966c18f4fee1c4f36cfb2756f7922c2592a64ac483860
     optional: true
     description_en: General-purpose photo 4x super-resolution for fashion and texture detail.
 

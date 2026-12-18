@@ -1,7 +1,11 @@
 {
-  "version": 1,
+  "version": 2,
   "activeConfigFile": "apps/image-ai/config/models.json",
   "serviceUrl": "http://localhost:8000",
+  "offlineDefault": true,
+  "updateCommand": "pnpm image-ai:models",
+  "modelsDir": "apps/image-ai/models",
+  "docs": "docs/AI_MODELS.md",
   "models": [
     {
       "id": "u2net",
@@ -9,8 +13,12 @@
       "purpose": "background_removal",
       "engine": "rembg",
       "file": "u2net.onnx",
+      "path": "apps/image-ai/models/u2net.onnx",
       "active": true,
-      "cpuOnly": true
+      "cpuOnly": true,
+      "required": true,
+      "updateId": "rembg-u2net",
+      "checksumSha256": "8d10d2f3bb75ae3b6d527c77944fc5e7dcd94b29809d47a739a7a728a912b491"
     },
     {
       "id": "lanczos-upscale",
@@ -19,7 +27,8 @@
       "engine": "pillow",
       "file": null,
       "active": true,
-      "cpuOnly": true
+      "cpuOnly": true,
+      "required": false
     },
     {
       "id": "pillow-enhance",
@@ -28,7 +37,34 @@
       "engine": "pillow",
       "file": null,
       "active": true,
-      "cpuOnly": true
+      "cpuOnly": true,
+      "required": false
+    },
+    {
+      "id": "realesrgan-x4plus-anime",
+      "name": "Real-ESRGAN x4plus anime",
+      "purpose": "upscaling",
+      "engine": "onnx",
+      "file": "realesrgan-x4plus-anime.onnx",
+      "path": "apps/image-ai/models/realesrgan-x4plus-anime.onnx",
+      "active": false,
+      "cpuOnly": true,
+      "required": false,
+      "updateId": "realesrgan-x4plus-anime",
+      "checksumSha256": "7c09cfae2efab614232a99efa09b5e3baf6e7d2ac0522e864ada136ab5417cfc"
+    },
+    {
+      "id": "realesrgan-x4plus",
+      "name": "Real-ESRGAN x4plus",
+      "purpose": "upscaling",
+      "engine": "onnx",
+      "file": "realesrgan-x4plus.onnx",
+      "path": "apps/image-ai/models/realesrgan-x4plus.onnx",
+      "active": false,
+      "cpuOnly": true,
+      "required": false,
+      "updateId": "realesrgan-x4plus",
+      "checksumSha256": "97eda28e523aeeb1fdc966c18f4fee1c4f36cfb2756f7922c2592a64ac483860"
     }
   ],
   "variationPresets": [

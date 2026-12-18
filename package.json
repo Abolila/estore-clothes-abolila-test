@@ -12,7 +12,11 @@
     "test:store": "pnpm exec tsx scripts/permissions-unit.ts && node scripts/security-api-smoke.mjs && node scripts/ui-ux-smoke.mjs && node scripts/full-flow-walkthrough.mjs && node scripts/extended-screen-pass.mjs && node scripts/deep-store-test.mjs && node scripts/exhaustive-ui-api-pass.mjs && node scripts/money-flow-e2e.mjs && node scripts/contrast-audit.mjs && node scripts/click-everything.mjs",
     "images:demo": "tsx scripts/generate-demo-images.ts",
     "images:photos": "tsx scripts/fetch-product-photos.ts",
-    "db:seed:demo": "tsx prisma/seed-demo-data.ts"
+    "db:seed:demo": "tsx prisma/seed-demo-data.ts",
+    "image-ai:models": "python3 apps/image-ai/scripts/update_models.py",
+    "image-ai:models:list": "python3 apps/image-ai/scripts/update_models.py --list",
+    "image-ai:models:verify": "python3 apps/image-ai/scripts/update_models.py --verify",
+    "image-ai:smoke": "python3 apps/image-ai/scripts/offline_smoke.py"
   },
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.10.4",
