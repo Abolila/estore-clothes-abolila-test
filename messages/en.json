@@ -442,5 +442,15 @@
     "subtitle": "Looks of the season",
     "empty": "No published visuals yet",
     "video": "Video"
+  },
+  "catalog": {
+    "home": "Home",
+    "showing": "Showing {count} of {total} products",
+    "noProducts": "No products found",
+    "viewAll": "View All Products",
+    "searchTitle": "Search Products",
+    "searchHint": "Enter a search term to find products",
+    "found": "Found {total} result(s) for \"{query}\"",
+    "noneFor": "No results found for \"{query}\""
   }
 }

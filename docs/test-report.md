@@ -1,70 +1,56 @@
 # AboLila store — test report
 
 **Date:** 2026-12-18  
-**Branch:** `claude/live-store-fixes` (Claude bundle + Cursor PATH A verify)  
-**Baseline merge:** `origin/main` @ `38e3a8e` (AS-26 docs) onto Claude tip `477cf50`  
+**Branch:** `cursor/prompts-2-10-followup-58ba` (Prompts 2–7 follow-up after AS-27 PATH A)  
+**Prior merge:** PR #26 → `main` @ `fa9587f` / tag `stable-2026-12-18.7`  
 **Environment:** local PostgreSQL 16 + `pnpm build` / `pnpm start` on `127.0.0.1:3000`  
 
 Brand: **أبوليلى** / **AboLila** / **אבוליילי**. Checkout: **cash on delivery only**.
-
-## PATH A run (AS-27)
-
-1. Applied `uploads/claude-live-store-fixes.bundle` → tip `477cf50`
-2. Merged `origin/main` (AS-26 docs only)
-3. `pnpm install` → `prisma generate` → `prisma db push` → `pnpm db:seed` → `pnpm images:demo` → `ALLOW_DEMO_SEED=true pnpm db:seed:demo`
-4. `pnpm build` — **pass**
-5. `pnpm test:store` — **pass** after one script update (settlements no longer 501)
 
 ## Summary
 
 | Area | Result |
 |------|--------|
 | `permissions-unit.ts` | **Pass** |
-| `security-api-smoke.mjs` | **Pass** |
+| `security-api-smoke.mjs` | **Pass** (added settlements/delivery/admin/returns negatives) |
 | `ui-ux-smoke.mjs` | **Pass** |
-| `full-flow-walkthrough.mjs` | **Pass** (51 paths, 0 issues) |
-| `extended-screen-pass.mjs` | **Pass** (132 paths, 0 issues) |
-| `deep-store-test.mjs` | **Pass** (22/22; guest COD checkout + track) |
-| `exhaustive-ui-api-pass.mjs` | **Pass** (0 issues) |
-| Tailwind `@tailwindcss/turbopack` | **Present** (not regresssed) |
-| Demo seed entities | companies/media/returns/stock logs present |
+| `full-flow-walkthrough.mjs` | **Pass** |
+| `extended-screen-pass.mjs` | **Pass** |
+| `deep-store-test.mjs` | **Pass** |
+| `exhaustive-ui-api-pass.mjs` | **Pass** |
+| `money-flow-e2e.mjs` (**new**, Prompt 2) | **Pass** (36/36) |
+| `contrast-audit.mjs` (**new**, Prompt 3) | **Pass** (hard gate; soft notes remain) |
+| `click-everything.mjs` (**new**, Prompt 4) | **Pass** (34 screens) |
+| Tailwind `@tailwindcss/turbopack` | **Present** |
 
-## Fix applied during PATH A
+## Money-flow coverage (Prompt 2)
 
-| Issue | Fix |
-|-------|-----|
-| `deep-store-test` / `exhaustive-ui-api-pass` expected settlements POST **501** | Claude implemented real settlements (zod 400 on empty body). Updated scripts to expect **400**. |
+- Zone fees + tax (West Bank 0%, Jerusalem/Israel 17%)
+- Gift wrap server-side (client 9999 → config ₪10)
+- Client `total` tampering ignored
+- Guest COD +970/+972 → track; wrong phone 404
+- WELCOME10 + FREESHIP validate
+- Admin: PENDING→CONFIRMED→PREPARING→courier→OUT_FOR_DELIVERY→DELIVERED→cash→settlement→SETTLED
+- Cancel restock verified via stock restore
+- Checkout COD copy @1280 + 390 (ar/en/he)
 
-## Not verified in this pass (Prompts 2–9 remaining)
+## Also in this pass
 
-- Full browser money walk (zone tax line, WELCOME10, gift wrap, courier→cash→settlement receive) as Playwright steps beyond existing suite
-- Contrast audit script + every-screen visual QA
-- `click-everything.mjs`
-- Remove remaining `@ts-nocheck` (11 files) + lint purity
-- Full i18n move of ~128 hardcoded strings
-- Security hardening extras (CSP, SVG allowlist removal)
-- Real photos / Meta publish (needs owner tokens)
-- Live republish smoke after merge
+- Catalog i18n keys for category/search breadcrumbs/counts (`messages/{ar,en,he}.json` parity **392**)
+- Removed `@ts-nocheck` from `api/categories` + `api/product-attributes`; null-safe template lookup
+- `LOGIN_RATE_LIMIT_MAX` env for long local suites (default still 20)
+
+## Remaining debt (Prompts 5–9 not fully closed)
+
+- ~9 files still `@ts-nocheck` (admin order/product print, image variations, outfit suggest, …)
+- Contrast soft notes: small touch targets; admin tables scroll at 390px
+- Real photos / Meta publish / WhatsApp notifications still need owner secrets + assets
+- Full ICU/locale string sweep incomplete
 
 ## How to run
 
 ```bash
-cp .env.example .env
-pnpm install
-pnpm exec prisma db push
-pnpm db:seed
-pnpm images:demo
-ALLOW_DEMO_SEED=true pnpm db:seed:demo
 pnpm build && pnpm start
-pnpm exec playwright install chromium
-BASE_URL=http://127.0.0.1:3000 pnpm test:store
+ALLOW_DEMO_SEED=true pnpm db:seed:demo   # after build seed wipe
+LOGIN_RATE_LIMIT_MAX=200 BASE_URL=http://127.0.0.1:3000 pnpm test:store
 ```
-
-### Demo credentials
-
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | `admin@abolila-store.com` | `SEED_ADMIN_PASSWORD` |
-| Staff | `staff@abolila.com` | `SEED_STAFF_PASSWORD` |
-
-Never commit real passwords.

@@ -442,5 +442,15 @@
     "subtitle": "إطلالات الموسم",
     "empty": "لا توجد صور منشورة بعد",
     "video": "فيديو"
+  },
+  "catalog": {
+    "home": "الرئيسية",
+    "showing": "عرض {count} من {total} منتج",
+    "noProducts": "لا توجد منتجات",
+    "viewAll": "عرض كل المنتجات",
+    "searchTitle": "بحث عن المنتجات",
+    "searchHint": "أدخل كلمة بحث للعثور على منتجات",
+    "found": "وُجد {total} نتيجة لـ \"{query}\"",
+    "noneFor": "لا نتائج لـ \"{query}\""
   }
 }

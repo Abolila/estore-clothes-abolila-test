@@ -121,10 +121,37 @@ await expectBlocked('POST /api/admin/ai/reload', '/api/admin/ai/reload', {
 await expectBlocked('POST image-ai proxy', '/api/admin/products/x/images/variations', {
   method: 'POST',
 })
+await expectBlocked('GET /api/settlements', '/api/settlements')
+await expectBlocked('POST /api/settlements', '/api/settlements', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: '{}',
+})
+await expectBlocked('GET /api/delivery-companies', '/api/delivery-companies')
+await expectBlocked('GET /api/admin/reports', '/api/admin/reports')
+await expectBlocked('GET /api/admin/customers', '/api/admin/customers')
+await expectBlocked('GET /api/admin/inventory', '/api/admin/inventory')
+await expectBlocked('GET /api/admin/returns', '/api/admin/returns')
+await expectBlocked('GET /api/admin/media', '/api/admin/media')
+await expectBlocked('POST /api/admin/social', '/api/admin/social', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: '{}',
+})
 
 const trackNoPhone = await fetch(`${base}/api/orders/track?orderNumber=ABL-20261218-0001`)
 if (trackNoPhone.status !== 400) {
   failures.push(`GET /api/orders/track without phone: expected 400 got ${trackNoPhone.status}`)
+}
+
+// Public returns must validate; empty body should not create a row
+const returnsEmpty = await fetch(`${base}/api/returns`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: '{}',
+})
+if (returnsEmpty.status !== 400) {
+  failures.push(`POST /api/returns empty: expected 400 got ${returnsEmpty.status}`)
 }
 
 const loginRes = await fetch(`${base}/api/auth/login`, {

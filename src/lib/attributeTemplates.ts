@@ -1,6 +1,17 @@
 import { prisma } from '@/lib/prisma';
 
-export async function getTemplateForCategory(categorySlug: string) {
+export async function getTemplateForCategory(categorySlug?: string | null) {
+  if (!categorySlug) {
+    return prisma.attributeTemplate.findFirst({
+      where: { categorySlug: null },
+      include: {
+        fields: {
+          orderBy: { sortOrder: 'asc' },
+          include: { translations: true },
+        },
+      },
+    });
+  }
   const specific = await prisma.attributeTemplate.findFirst({
     where: { categorySlug },
     include: {
