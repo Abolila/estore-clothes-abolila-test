@@ -4,9 +4,10 @@ Updated: 18 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
-## AS-33 (18 Dec 2026) — Claude package v2 (dead clicks)
+## AS-33 (18 Dec 2026) — Claude package v2 (dead clicks) ✅ merged
 
-- Branch `claude/live-store-fixes-v2` from `origin/main` @ `44c373f` (PR #26/#27 already on main).
+- **PR #28** merged → `main` @ `a36b7c7` / tag `stable-2026-12-18.9`.
+- Branch was `claude/live-store-fixes-v2` from `origin/main` @ `44c373f` (PR #26/#27 already on main).
 - New Claude bundle tip `478f37a` vs main: **1 commit** — cart provider render-loop fix (header/nav dead clicks), fonts moved into `[locale]/layout` `<head>`, mobile drawer clip (`backdrop-blur` removed on store header).
 - Drawer contrast (black-on-gray → white text) left to **AS-32** navbar worker; Claude package did not include that.
 - Verified: `pnpm build` + `pnpm test:store` green (contrast soft notes only; `click-everything` 0 issues).
