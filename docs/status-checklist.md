@@ -59,3 +59,10 @@ Legend: ✅ done + checked here · 🟡 done in code, NOT tested (needs DB: run 
 
 ## F. Do next (priority)
 1. Run `pnpm build && pnpm test:store` in Codespace/Cursor; fix what fails. 2. Visual/contrast pass on DB pages + monochrome cart/checkout/PDP. 3. Per-region tax + DeliveryCompany/Settlement models + remove 501. 4. Admin reports/customers/inventory. 5. Real photos; Lookbook; MediaAsset + approval queue. 6. Social/WhatsApp notifications. 7. Remove hardcoded locale strings, dead code, lint errors.
+
+
+---
+## UPDATE (later on 2026-12-18) — implemented by Claude, all **untested against a database**
+✅ code written + `tsc` clean + i18n parity (384 keys): schema sync (DeliveryCompany, OrderStatusHistory, OrderCashCollection, Settlement, StockLog, CustomerAddress, ReturnRequest, MediaAsset, SocialPost, regional `taxRate`), per-region tax in checkout + order, delivery-companies CRUD, settlements, reports, customers, inventory (+stock logs), returns (public form + admin), media approval queue, social posts (approve -> publish via Meta Graph, env tokens), Lookbook page, footer social/WhatsApp from config, config-driven home/demo data (`src/config/store.config.ts`), 55 generated local images, idempotent demo seed, order-status/cancel/audit bug fixes, PDP/category/search crash fixes, duplicate-product rewrite.
+❌ still open: run build/seed/test:store (Prompt 1-2), visual QA on DB pages (3), click-everything (4), remove 15 remaining `@ts-nocheck` + lint debt (5), ~128 hardcoded locale strings (6), security review (7), real photos + AI image service (8), WhatsApp notifications/pixels/TikTok (9), customer account pages (address book/order history UI), invoice PDF.
+Prompts for Cursor: `docs/CURSOR_PROMPTS.md`.

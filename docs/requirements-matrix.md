@@ -9,7 +9,7 @@ Status: ✅ done · 🟡 partial · ⬜ not started · 🔎 needs DB-backed veri
 | 3 | COD only, no online payment | ✅ | checkout, FAQ/widget corrected |
 | 4 | Delivery order created | ✅🔎 | checkout → order → delivery board |
 | 5 | Admin: products, images, orders | ✅🔎 | admin pages |
-| 6 | Reports | ⬜ | "coming soon" |
+| 6 | Reports | 🟡🔎 | admin Reports page + /api/admin/reports (built, untested) |
 | 7 | AI image enhancement | 🟡 | needs `IMAGE_AI_API_KEY` |
 | 8 | ar / en / he + RTL | ✅ | 361 keys, parity checked |
 | 9 | Cart + invoice | ✅🔎 | |
@@ -17,5 +17,5 @@ Status: ✅ done · 🟡 partial · ⬜ not started · 🔎 needs DB-backed veri
 | 11 | Monochrome + golden ratio design | 🟡 | home done; checkout/cart/PDP still have decorative colors |
 | 12 | Delivery West Bank / Jerusalem / Israel | 🟡 | zones + fees; per-region tax & couriers pending |
 | 13 | Brand-first hero, animation, imagery | ✅ | SVG placeholders → real photos next |
-| 14 | Social links / auto-posting / ads | ⬜ | `docs/enhancement-ideas.md` Phase 3 |
+| 14 | Social links / posting / ads | 🟡 | footer links from config/env; Media & Social approval + Meta publish (untested); ads/pixels ⬜ |
 | 15 | No fake social proof | ✅ | removed random counters/popups |
