@@ -1,9 +1,9 @@
 # AboLila store — test report
 
 **Date:** 2026-12-18  
-**Baseline:** `main` @ `738f8ca` (`stable-2026-12-18.2`)  
-**Branch:** `cursor/exhaustive-deep-tests-2006`  
-**Release tag:** `stable-2026-12-18.3` (+ publish security follow-up on `main`)  
+**Baseline:** `main` @ `44d3fa0` (`stable-2026-12-18.5`)  
+**Branch:** `main`  
+**Release tag:** `stable-2026-12-18.5`  
 **Environment:** local PostgreSQL + `pnpm build` / `pnpm start` on port 3000  
 
 Brand: **أبوليلى** / **AboLila** / **אבוליילי**. Checkout: **cash on delivery only**.
