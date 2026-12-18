@@ -19,7 +19,7 @@ import { TranslationsManager } from './TranslationsManager'
 import { AdminPageGate } from '@/components/admin/AdminPageGate'
 
 interface TranslationsPageProps {
-  params: { locale: string }
+  params: Promise<{ locale: string }>
 }
 
 async function getTranslations() {
@@ -41,8 +41,9 @@ async function getTranslations() {
 }
 
 export default async function TranslationsPage({
-  params: { locale },
+  params,
 }: TranslationsPageProps) {
+  const { locale } = await params
   const { grouped } = await getTranslations()
 
   return (

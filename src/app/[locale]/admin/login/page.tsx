@@ -13,21 +13,18 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams, useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Tag, Mail, Lock } from 'lucide-react'
 import { Button } from '@/components/admin/ui/Button'
 import { Input } from '@/components/admin/ui/Input'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/admin/ui/Card'
 
-interface LoginPageProps {
-  params: { locale: string }
-}
-
 /**
  * Admin login page component
  */
-export default function LoginPage({ params: { locale } }: LoginPageProps) {
+export default function LoginPage() {
+  const { locale } = useParams<{ locale: string }>()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')

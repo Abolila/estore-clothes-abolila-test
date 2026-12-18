@@ -1,15 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useParams } from 'next/navigation'
 import { Button, Input, Card, CardContent, CardHeader, CardTitle } from '@/components/admin/ui'
 import Link from 'next/link'
 
-export default function NewProductPage({
-  params: { locale },
-}: {
-  params: { locale: string }
-}) {
+export default function NewProductPage() {
+  const { locale } = useParams<{ locale: string }>()
   const router = useRouter()
   const [nameEn, setNameEn] = useState('')
   const [nameAr, setNameAr] = useState('')

@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function WishlistPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const messages = (await import(`../../../../messages/${locale}.json`)).default as {
+  const messages = (await import(`../../../../../messages/${locale}.json`)).default as {
     wishlist: Record<string, string>;
   };
 

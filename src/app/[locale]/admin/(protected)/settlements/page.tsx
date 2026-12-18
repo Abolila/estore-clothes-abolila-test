@@ -1,7 +1,12 @@
 import { AdminPageGate } from '@/components/admin/AdminPageGate'
 import { SettlementsPanel } from './SettlementsPanel'
 
-export default function SettlementsPage({ params: { locale } }: { params: { locale: string } }) {
+export default async function SettlementsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}) {
+  const { locale } = await params;
   return (
     <AdminPageGate locale={locale} route="settlements">
       <div className="space-y-4">

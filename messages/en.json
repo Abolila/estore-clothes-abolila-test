@@ -39,7 +39,9 @@
     "confirm": "Confirm",
     "apply": "Apply",
     "remove": "Remove",
-    "optional": "Optional"
+    "optional": "Optional",
+    "bestSeller": "Best seller",
+    "changeLanguage": "Change language"
   },
   "nav": {
     "home": "Home",
@@ -168,8 +170,8 @@
     "kids": "Kids' Sizes"
   },
   "home": {
-    "heroEyebrow": "Editorial collection",
-    "heroSubtitle": "Monochrome essentials and premium pieces — cash on delivery across Palestine.",
+    "heroEyebrow": "Season collection",
+    "heroSubtitle": "Monochrome essentials and selected pieces — delivery to the West Bank, Jerusalem and inside Israel, cash on delivery.",
     "shopCollection": "Shop the collection",
     "newArrivals": "New Arrivals",
     "newArrivalsDesc": "Fresh drops from our latest edit.",
@@ -182,7 +184,14 @@
     "welcomeDesc": "Our store is being set up. Check back soon.",
     "codBannerTitle": "Cash on delivery",
     "codBannerText": "Pay when your order arrives. No cards, no hidden fees.",
-    "returnsLink": "Returns & exchanges"
+    "returnsLink": "Returns & exchanges",
+    "whyTitle": "Why AboLila?",
+    "whyQuality": "Carefully selected pieces",
+    "whyQualityDesc": "Clothing and shoes for men, women and kids, chosen for quality and comfort.",
+    "whyDelivery": "Delivery by your region",
+    "whyDeliveryDesc": "West Bank, Jerusalem and inside Israel. The fee and delivery time are shown before you confirm.",
+    "whyCod": "Cash on delivery",
+    "whyCodDesc": "Pay the courier in cash when your order arrives. No cards, no hidden fees."
   },
   "discovery": {
     "recentlyViewed": "Recently Viewed"
@@ -349,7 +358,10 @@
     "contactUs": "Contact Us",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
-    "allRightsReserved": "All Rights Reserved"
+    "allRightsReserved": "All Rights Reserved",
+    "tagline": "AboLila clothing and footwear",
+    "codOnly": "Cash on delivery only",
+    "deliveryRegions": "West Bank · Jerusalem · Inside Israel"
   },
   "categories": {
     "men": "Men",
@@ -384,7 +396,10 @@
     "name": "Name",
     "forgotPassword": "Forgot password?",
     "noAccount": "Don't have an account?",
-    "hasAccount": "Already have an account?"
+    "hasAccount": "Already have an account?",
+    "loginTitle": "Admin sign in",
+    "loginSubtitle": "Enter your email and password to open the dashboard",
+    "invalidCredentials": "Incorrect email or password"
   },
   "admin": {
     "dashboard": "Dashboard",

@@ -1,11 +1,12 @@
 import { AdminPageGate } from '@/components/admin/AdminPageGate'
 import { AiModelsPanel } from './AiModelsPanel'
 
-export default function AdminAiPage({
-  params: { locale },
+export default async function AdminAiPage({
+  params,
 }: {
-  params: { locale: string }
+  params: Promise<{ locale: string }>
 }) {
+  const { locale } = await params;
   return (
     <AdminPageGate locale={locale} route="ai">
       <AiModelsPanel />

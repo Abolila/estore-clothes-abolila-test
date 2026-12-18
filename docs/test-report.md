@@ -180,3 +180,10 @@ Dashboard, products (+ new, `[id]`, prints), orders, delivery (+ manifest print)
 ## COD-only confirmation
 
 Automated walks assert no card/Stripe/PayPal on checkout when cart is seeded; COD wording in ar/en/he.
+
+---
+
+## 2026-12-18 — Claude pass (sandbox without Prisma query engine)
+**Run and passed:** `tsc --noEmit` (whole project); eslint on changed files (no new errors); i18n parity 361/361/361; Playwright audit of 15 routes × ar/en/he × desktop/mobile for header/footer presence, horizontal overflow and text contrast; visual check of home hero and category tiles (ar desktop, he mobile).
+**Not run (needs DB / Prisma engines):** `pnpm build`, `prisma db push`/seed, **`pnpm test:store`**, DB-backed pages (`/products`, `/category/*`, checkout submit, admin flows). **Cursor/Codespace must run `pnpm build && pnpm test:store` before merge.**
+**Known pre-existing:** lint errors in `ProductDetailClient.tsx` and `ChatWidget.tsx`; admin settlements/delivery-companies return 501.

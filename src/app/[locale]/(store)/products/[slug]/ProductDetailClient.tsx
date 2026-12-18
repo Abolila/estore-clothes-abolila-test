@@ -83,11 +83,6 @@ export default function ProductDetailClient({
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [showSizeAdvisor, setShowSizeAdvisor] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
-  // Deterministic "sold this week" — Math.random() in render caused hydration #418.
-  const soldCount =
-    10 +
-    (Array.from(product.id).reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 41);
-
   useEffect(() => {
     saveToRecentlyViewed(product.id);
     setIsWishlisted(isInWishlist(product.id));
@@ -194,13 +189,7 @@ export default function ProductDetailClient({
           </div>
 
           {/* Social Proof */}
-          <SocialProof
-            productId={product.id}
-            stock={availableStock}
-            soldCount={soldCount}
-            showViewers
-            showSoldCount
-          />
+          <SocialProof stock={availableStock} />
 
           {/* Description */}
           {product.description && (

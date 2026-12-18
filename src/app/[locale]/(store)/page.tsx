@@ -1,12 +1,18 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { ArrowRight, ArrowLeft, Truck, Banknote, Shirt } from "lucide-react";
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
 }
+
+const heroScenes = [
+  "/images/hero/scene-studio.svg",
+  "/images/hero/scene-arches.svg",
+  "/images/hero/scene-shoe.svg",
+];
+
+const categories = ["men", "women", "kids", "shoes"] as const;
 
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params;
@@ -15,146 +21,143 @@ export default async function HomePage({ params }: HomePageProps) {
   const isRTL = locale === "ar" || locale === "he";
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
 
-  const categories = [
-    { key: "men", image: "/images/categories/men.jpg" },
-    { key: "women", image: "/images/categories/women.jpg" },
-    { key: "kids", image: "/images/categories/kids.jpg" },
-    { key: "shoes", image: "/images/categories/shoes.jpg" },
+  const marqueeItems = [
+    t("home.newArrivals"),
+    t("categories.men"),
+    t("categories.women"),
+    t("categories.kids"),
+    t("categories.shoes"),
+    t("footer.deliveryRegions"),
+    t("footer.codOnly"),
   ];
 
-  const heroCopy =
-    locale === "ar"
-      ? "اكتشف أحدث صيحات الموضة في الملابس والأحذية"
-      : locale === "he"
-        ? "גלה את טרנדי האופנה האחרונים בבגדים ונעליים"
-        : "Discover the latest fashion trends in clothing and footwear";
+  const why = [
+    { icon: Shirt, title: t("home.whyQuality"), desc: t("home.whyQualityDesc") },
+    { icon: Truck, title: t("home.whyDelivery"), desc: t("home.whyDeliveryDesc") },
+    { icon: Banknote, title: t("home.whyCod"), desc: t("home.whyCodDesc") },
+  ];
 
   return (
     <div>
-      <section className="relative min-h-[70vh] overflow-hidden bg-neutral-900 text-white">
+      {/* Brand-first, full-bleed hero: one composition, slow crossfading scenes */}
+      <section className="relative min-h-[78vh] overflow-hidden bg-neutral-900 text-white">
+        <div className="absolute inset-0" aria-hidden="true">
+          {heroScenes.map((src) => (
+            <div key={src} className="hero-slide">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt="" />
+            </div>
+          ))}
+        </div>
         <div
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 20% 20%, rgba(255,255,255,0.18), transparent 45%), radial-gradient(circle at 80% 0%, rgba(255,255,255,0.12), transparent 40%), linear-gradient(160deg, #111 0%, #2a2a2a 45%, #0a0a0a 100%)",
-          }}
+          className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/25"
+          aria-hidden="true"
         />
-        <div className="container-store relative flex min-h-[70vh] flex-col items-center justify-center py-20 text-center">
-          <p className="mb-3 text-xs uppercase tracking-[0.35em] text-white/70">
-            {locale === "ar" ? "متجر ملابس" : locale === "he" ? "חנות אופנה" : "Fashion store"}
+        <div className="container-store relative flex min-h-[78vh] flex-col justify-end gap-5 pb-[55px] pt-[89px]">
+          <p className="text-xs uppercase tracking-[0.35em] text-white/80">
+            {t("home.heroEyebrow")}
           </p>
-          <h1 className="font-display mb-4 text-fib-2xl font-bold tracking-tight">
+          <h1 className="font-display text-[clamp(55px,12vw,144px)] font-bold leading-[1.05] tracking-tight">
             {storeName}
           </h1>
-          <p className="mb-10 max-w-lg text-fib-lg text-white/85">{heroCopy}</p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link href={`/${locale}/products`}>
-              <Button
-                size="lg"
-                className="gap-2 bg-white text-black hover:bg-gray-200"
-              >
-                {t("nav.products")}
-                <Arrow className="h-5 w-5" />
-              </Button>
+          <p className="max-w-xl text-lg leading-relaxed text-white/90 md:text-xl">
+            {t("home.heroSubtitle")}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <Link
+              href={`/${locale}/products`}
+              className="btn-touch gap-2 rounded-full bg-white px-8 py-3 font-semibold text-black transition-colors hover:bg-gray-200"
+            >
+              {t("home.shopCollection")}
+              <Arrow className="h-5 w-5" aria-hidden="true" />
             </Link>
-            <Link href={`/${locale}/outfit-builder`}>
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-white text-white hover:bg-white hover:text-black"
-              >
-                {t("nav.outfitBuilder")}
-              </Button>
+            <Link
+              href={`/${locale}/outfit-builder`}
+              className="btn-touch rounded-full border border-white px-8 py-3 font-semibold text-white transition-colors hover:bg-white hover:text-black"
+            >
+              {t("nav.outfitBuilder")}
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="container-store py-16">
-        <h2 className="mb-8 text-center text-fib-xl font-bold">
-          {t("nav.categories")}
-        </h2>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {categories.map((category) => (
+      {/* Scrolling strip (decorative) */}
+      <div
+        className="overflow-hidden border-b border-gray-200 bg-white py-3 text-sm font-semibold"
+        aria-hidden="true"
+      >
+        <div className="marquee-track">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="flex gap-[34px]">
+              {marqueeItems.map((item, i) => (
+                <span key={`${copy}-${i}`} className="flex items-center gap-[34px]">
+                  <span>{item}</span>
+                  <span className="text-gray-600">·</span>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Categories: golden-ratio tiles */}
+      <section className="container-store py-[55px]">
+        <div className="mb-[21px] flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-fib-xl font-bold">{t("home.categories")}</h2>
+            <p className="text-gray-600">{t("home.categoriesDesc")}</p>
+          </div>
+          <Link
+            href={`/${locale}/products`}
+            className="link-underline text-sm font-semibold"
+          >
+            {t("home.viewAll")}
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-[13px] md:gap-[21px] lg:grid-cols-4">
+          {categories.map((key) => (
             <Link
-              key={category.key}
-              href={`/${locale}/category/${category.key}`}
+              key={key}
+              href={`/${locale}/category/${key}`}
+              className="lift group relative block aspect-phi-sm overflow-hidden rounded-phi-lg bg-gray-100"
             >
-              <Card className="group overflow-hidden border-gray-200 shadow-none">
-                <CardContent className="relative aspect-[3/4] p-0">
-                  <div className="absolute inset-0 bg-gradient-to-br from-neutral-200 via-neutral-300 to-neutral-500 transition-transform duration-500 group-hover:scale-105" />
-                  <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 to-transparent p-6">
-                    <h3 className="text-xl font-bold text-white transition-transform group-hover:translate-x-2 rtl:group-hover:-translate-x-2">
-                      {t(`categories.${category.key}`)}
-                    </h3>
-                  </div>
-                </CardContent>
-              </Card>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/images/categories/${key}.svg`}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
+              />
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-[21px] pt-[34px] text-xl font-bold text-white">
+                {t(`categories.${key}`)}
+              </span>
             </Link>
           ))}
         </div>
       </section>
 
-      <section className="bg-gray-50 py-16">
+      {/* Why us: calm, three columns */}
+      <section className="bg-gray-50 py-[55px]">
         <div className="container-store">
-          <h2 className="mb-8 text-center text-fib-xl font-bold">
-            {locale === "ar"
-              ? "لماذا تختارنا؟"
-              : locale === "he"
-                ? "למה לבחור בנו?"
-                : "Why Choose Us?"}
+          <h2 className="mb-[34px] text-center text-fib-xl font-bold">
+            {t("home.whyTitle")}
           </h2>
-          <div className="grid gap-8 md:grid-cols-3">
-            {[
-              {
-                title:
-                  locale === "ar"
-                    ? "جودة عالية"
-                    : locale === "he"
-                      ? "איכות גבוהה"
-                      : "High Quality",
-                description:
-                  locale === "ar"
-                    ? "منتجات مختارة بعناية لضمان أفضل جودة"
-                    : locale === "he"
-                      ? "מוצרים נבחרים בקפידה להבטחת האיכות הטובה ביותר"
-                      : "Carefully selected products to ensure the best quality",
-              },
-              {
-                title:
-                  locale === "ar"
-                    ? "توصيل سريع"
-                    : locale === "he"
-                      ? "משלוח מהיר"
-                      : "Fast Delivery",
-                description:
-                  locale === "ar"
-                    ? "توصيل سريع إلى الضفة الغربية والقدس وإسرائيل"
-                    : locale === "he"
-                      ? "משלוח מהיר לגדה המערבית, ירושלים וישראל"
-                      : "Fast delivery to West Bank, Jerusalem, and Israel",
-              },
-              {
-                title:
-                  locale === "ar"
-                    ? "دفع آمن"
-                    : locale === "he"
-                      ? "תשלום בטוח"
-                      : "Secure Payment",
-                description:
-                  locale === "ar"
-                    ? "الدفع عند الاستلام - بدون مخاطر"
-                    : locale === "he"
-                      ? "תשלום במזומן בעת המשלוח - ללא סיכון"
-                      : "Cash on delivery - no risk",
-              },
-            ].map((feature) => (
-              <div key={feature.title} className="text-center">
-                <h3 className="mb-2 text-lg font-semibold">{feature.title}</h3>
-                <p className="text-gray-600">{feature.description}</p>
+          <div className="grid gap-[34px] md:grid-cols-3">
+            {why.map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="flex flex-col items-center gap-[13px] text-center">
+                <span className="flex h-[55px] w-[55px] items-center justify-center rounded-full bg-black text-white">
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <h3 className="text-lg font-semibold">{title}</h3>
+                <p className="max-w-sm text-sm leading-relaxed text-gray-600">{desc}</p>
               </div>
             ))}
           </div>
+          <p className="mt-[34px] text-center text-sm">
+            <Link href={`/${locale}/returns`} className="link-underline font-semibold">
+              {t("home.returnsLink")}
+            </Link>
+          </p>
         </div>
       </section>
     </div>

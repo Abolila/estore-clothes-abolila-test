@@ -1,10 +1,11 @@
 import { AdminPageGate } from '@/components/admin/AdminPageGate'
 
-export default function InventoryPage({
-  params: { locale },
+export default async function InventoryPage({
+  params,
 }: {
-  params: { locale: string }
+  params: Promise<{ locale: string }>
 }) {
+  const { locale } = await params;
   return (
     <AdminPageGate locale={locale} route="inventory">
       <h1 className="text-2xl font-bold">Inventory</h1>

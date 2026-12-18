@@ -7,10 +7,11 @@ import { Button } from '@/components/admin/ui'
 import { ProductImageStudio } from './ProductImageStudio'
 
 export default async function ProductEditPage({
-  params: { locale, id },
+  params,
 }: {
-  params: { locale: string; id: string }
+  params: Promise<{ locale: string; id: string }>
 }) {
+  const { locale, id } = await params
   const product = await prisma.product.findUnique({
     where: { id },
     include: {

@@ -56,3 +56,13 @@ Automated helpers: `pnpm test:store` runs `permissions-unit.ts`, walkthrough, ex
 
 - Visa or any online payment
 - Paid APIs and online model calls
+
+## 2026-12-18 — Claude audit & fixes (branch `claude/live-store-fixes`)
+- Moved `category`, `search`, `wishlist`, `returns`, `outfit-builder`, `products/[slug]` into the `(store)` group so they get header/footer (they rendered as bare HTML).
+- Home rebuilt to the design-chat language: brand-first hero with 3 crossfading scenes, marquee, golden-ratio category tiles, why-us; new SVG assets in `public/images`; i18n'd (no inline locale ternaries).
+- Removed fake social proof (random viewers / sold counts / purchase popup). ChatWidget FAQ corrected (it advertised card payments).
+- Badges monochrome. Footer strings i18n'd.
+- Next 16: async `params` in 10 admin pages; `useParams` in admin login + new product page. Added missing `auth.loginTitle/loginSubtitle/invalidCredentials` and `common.changeLanguage` (ar/en/he).
+- Mobile header no longer overflows at 390px (en/he); wishlist/account moved into the drawer on small screens; language switcher opens on tap (was hover-only).
+- Docs added: `agent-runbook.md`, `design-system.md`, `screen-guide.md`, `enhancement-ideas.md`, `requirements-matrix.md`, `ai-media-prompts.md`, `phase-a-kit/`.
+- Follow-ups: see `docs/enhancement-ideas.md` Phase 1 and 4.

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ReturnsPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const messages = (await import(`../../../../messages/${locale}.json`)).default as {
+  const messages = (await import(`../../../../../messages/${locale}.json`)).default as {
     returns: Record<string, string>;
   };
   const t = messages.returns;

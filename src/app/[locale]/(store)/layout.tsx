@@ -39,13 +39,7 @@ async function Footer({
         <div className="grid gap-8 md:grid-cols-4">
           <div>
             <h3 className="font-display mb-4 text-lg font-bold">{storeName}</h3>
-            <p className="text-sm text-gray-600">
-              {locale === "ar"
-                ? "متجر أبوليلى للملابس والأحذية"
-                : locale === "he"
-                  ? "חנות אבוליילי לבגדים ונעליים"
-                  : "AboLila clothing and footwear store"}
-            </p>
+            <p className="text-sm text-gray-600">{t("tagline")}</p>
           </div>
           <div>
             <h4 className="mb-4 font-semibold">{t("aboutUs")}</h4>
@@ -84,13 +78,8 @@ async function Footer({
           </div>
           <div>
             <h4 className="mb-4 font-semibold">{t("followUs")}</h4>
-            <p className="text-sm text-gray-600">
-              {locale === "ar"
-                ? "الدفع عند الاستلام فقط"
-                : locale === "he"
-                  ? "תשלום במזומן בעת המסירה בלבד"
-                  : "Cash on delivery only"}
-            </p>
+            <p className="text-sm text-gray-600">{t("codOnly")}</p>
+            <p className="mt-2 text-sm text-gray-600">{t("deliveryRegions")}</p>
           </div>
         </div>
         <div className="mt-8 border-t border-gray-200 pt-8 text-center text-sm text-gray-600">
