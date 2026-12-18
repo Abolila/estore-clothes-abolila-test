@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import { prisma } from '@/lib/prisma';
 import { normalizeArabic } from '@/lib/utils';
 import ProductCard from '@/components/product/ProductCard';
@@ -177,14 +178,13 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const { locale } = await params;
   const resolvedSearchParams = await searchParams;
   const query = resolvedSearchParams.q || '';
+  const tCatalog = await getTranslations('catalog');
 
   if (!query) {
     return (
       <div className="container mx-auto px-4 py-16 text-center">
-        <h1 className="font-display text-3xl mb-4">Search Products</h1>
-        <p className="text-primary-500 mb-8">
-          Enter a search term to find products
-        </p>
+        <h1 className="font-display text-3xl mb-4">{tCatalog('searchTitle')}</h1>
+        <p className="text-primary-500 mb-8">{tCatalog('searchHint')}</p>
         <SearchPageClient locale={locale} />
       </div>
     );
@@ -202,10 +202,9 @@ export default async function SearchPage({ params, searchParams }: Props) {
         <div className="container mx-auto px-4">
           <SearchPageClient locale={locale} initialQuery={query} />
           <p className="text-primary-500 mt-4">
-            {total > 0 
-              ? `Found ${total} result${total !== 1 ? 's' : ''} for "${query}"`
-              : `No results found for "${query}"`
-            }
+            {total > 0
+              ? tCatalog('found', { total, query })
+              : tCatalog('noneFor', { query })}
           </p>
         </div>
       </section>
@@ -216,11 +215,11 @@ export default async function SearchPage({ params, searchParams }: Props) {
           <ol className="flex items-center gap-2 text-primary-500">
             <li>
               <Link href={`/${locale}`} className="hover:text-black">
-                Home
+                {tCatalog('home')}
               </Link>
             </li>
             <li>/</li>
-            <li className="text-black">Search: {query}</li>
+            <li className="text-black">{tCatalog('searchTitle')}: {query}</li>
           </ol>
         </nav>
 
@@ -269,16 +268,13 @@ export default async function SearchPage({ params, searchParams }: Props) {
         ) : (
           <div className="text-center py-16">
             <p className="text-primary-500 text-lg mb-4">
-              No products found matching &quot;{query}&quot;
-            </p>
-            <p className="text-primary-400 mb-8">
-              Try checking your spelling or using more general terms
+              {tCatalog('noneFor', { query })}
             </p>
             <Link
               href={`/${locale}/category/all`}
               className="inline-block btn btn-primary"
             >
-              Browse All Products
+              {tCatalog('viewAll')}
             </Link>
           </div>
         )}

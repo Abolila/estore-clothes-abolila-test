@@ -64,8 +64,15 @@ Legend: ✅ done + checked here · 🟡 done in code, NOT tested (needs DB: run 
 ---
 ## UPDATE (later on 2026-12-18) — implemented by Claude, all **untested against a database**
 ✅ code written + `tsc` clean + i18n parity (384 keys): schema sync (DeliveryCompany, OrderStatusHistory, OrderCashCollection, Settlement, StockLog, CustomerAddress, ReturnRequest, MediaAsset, SocialPost, regional `taxRate`), per-region tax in checkout + order, delivery-companies CRUD, settlements, reports, customers, inventory (+stock logs), returns (public form + admin), media approval queue, social posts (approve -> publish via Meta Graph, env tokens), Lookbook page, footer social/WhatsApp from config, config-driven home/demo data (`src/config/store.config.ts`), 55 generated local images, idempotent demo seed, order-status/cancel/audit bug fixes, PDP/category/search crash fixes, duplicate-product rewrite.
-### PATH A verify (Cursor, 18 Dec 2026) — Prompt 1 **done**
-✅ `prisma db push` + `db:seed` + `images:demo` + `db:seed:demo` + `pnpm build` + `pnpm test:store` all green on `claude/live-store-fixes`.
-✅ Settlements/delivery-companies are real APIs (tests updated; no longer documented as 501 stubs).
-❌ still open: Prompt 2 full money Playwright walk extras, visual/contrast (3), click-everything (4), remove remaining `@ts-nocheck` (~11) + lint (5), hardcoded locale strings (6), deeper security (7), real photos + AI (8), WhatsApp/pixels/TikTok (9), customer account pages, invoice PDF.
+### PATH A verify (Cursor, 18 Dec 2026) — Prompt 1 **done** (PR #26 / `stable-2026-12-18.7`)
+✅ `prisma db push` + `db:seed` + `images:demo` + `db:seed:demo` + `pnpm build` + `pnpm test:store` green.
+
+### Prompts 2–7 follow-up (Cursor, same day)
+✅ Prompt 2 money-flow E2E script + suite green (tax/gift-wrap/tamper/status/courier/cash/settlement/cancel restock).
+✅ Prompt 3 `contrast-audit.mjs` (hard gate pass; soft notes for small targets / admin table scroll).
+✅ Prompt 4 `click-everything.mjs` (34 screens, 0 issues).
+◐ Prompt 5: removed 2 `@ts-nocheck` files; ~9 remain.
+◐ Prompt 6: catalog category/search strings i18n’d; broader sweep remains.
+◐ Prompt 7: expanded security-api-smoke negatives + `LOGIN_RATE_LIMIT_MAX`.
+❌ still open: remaining `@ts-nocheck`/lint, full i18n sweep, real photos + Meta/WhatsApp (8–9), customer account pages, invoice PDF.
 Prompts: `docs/CURSOR_PROMPTS.md`.

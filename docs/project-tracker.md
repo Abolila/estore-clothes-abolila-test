@@ -4,15 +4,16 @@ Updated: 18 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
-## AS-27 (18 Dec 2026) — Claude live-store-fixes (PATH A)
+## AS-27 (18 Dec 2026) — Claude live-store-fixes + Prompts 2–7
 
-- Applied Claude git bundle → branch `claude/live-store-fixes` tip `477cf50`, merged `origin/main` AS-26 docs.
-- `prisma db push` + `pnpm db:seed` + `pnpm images:demo` + `ALLOW_DEMO_SEED=true pnpm db:seed:demo` — **pass**
-- `pnpm build` — **pass**; Tailwind `@tailwindcss/turbopack` retained
-- `pnpm test:store` — **pass** (updated settlements tests: real API returns 400 on empty body, not 501)
-- Now on branch: `src/config/store.config.ts`, Lookbook, media/social/returns/settlements/delivery-companies, schema sync
-- Remaining: Prompts 2–9 depth (E2E money walk extras, contrast/click scripts, `@ts-nocheck` debt, i18n cleanup, Meta tokens)
-- Owner still supplies real zone fees / social URLs / product photos; App Secrets for Meta if publishing
+### PATH A (merged PR #26 → tag `stable-2026-12-18.7`)
+- Claude bundle applied; schema/config/Lookbook/settlements on `main`; Prompt 1 green.
+
+### Prompts 2–7 follow-up (`cursor/prompts-2-10-followup-58ba`)
+- New suite scripts: `money-flow-e2e`, `contrast-audit`, `click-everything` — **pass** in `pnpm test:store`
+- Money flow: tax/gift-wrap/server totals, COD track, admin→courier→cash→settlement, cancel restock
+- Security smoke expanded; catalog i18n for category/search; partial `@ts-nocheck` removal
+- Remaining: ~9 `@ts-nocheck`, admin 390px table scroll notes, real photos/Meta (owner secrets)
 
 ## AS-26 (18 Dec 2026) — build/test + store.config
 

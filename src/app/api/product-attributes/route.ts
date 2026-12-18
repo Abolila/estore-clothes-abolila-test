@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requirePermission } from '@/lib/api-auth';
@@ -27,7 +26,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    const template = await getTemplateForCategory(product.category.slug);
+    const template = await getTemplateForCategory(product.category?.slug);
     if (!template) {
       return NextResponse.json({
         productId: product.id,

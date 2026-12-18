@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import ProductCard from '@/components/product/ProductCard';
@@ -207,6 +208,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   ]);
 
   const translation = category.translations[0];
+  const tCatalog = await getTranslations('catalog');
 
   return (
     <div className="animate-fade-in">
@@ -229,7 +231,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           <ol className="flex items-center gap-2 text-primary-500">
             <li>
               <Link href={`/${locale}`} className="hover:text-black">
-                Home
+                {tCatalog('home')}
               </Link>
             </li>
             <li>/</li>
@@ -246,7 +248,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
             {/* Sort & Results Count */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <p className="text-primary-500">
-                Showing {products.length} of {total} products
+                {tCatalog('showing', { count: products.length, total })}
               </p>
               <Suspense fallback={null}>
                 <SortSelect defaultValue={resolvedSearchParams.sort || 'newest'} />
@@ -289,12 +291,12 @@ export default async function CategoryPage({ params, searchParams }: Props) {
               </>
             ) : (
               <div className="text-center py-16">
-                <p className="text-primary-500 text-lg mb-4">No products found</p>
+                <p className="text-primary-500 text-lg mb-4">{tCatalog('noProducts')}</p>
                 <Link
                   href={`/${locale}/category/all`}
                   className="inline-block btn btn-secondary"
                 >
-                  View All Products
+                  {tCatalog('viewAll')}
                 </Link>
               </div>
             )}
