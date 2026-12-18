@@ -21,6 +21,11 @@ const customerPaths = (loc) => [
   `/${loc}/search`,
   `/${loc}/search?q=shirt`,
   `/${loc}/returns`,
+  `/${loc}/contact`,
+  `/${loc}/privacy`,
+  `/${loc}/terms`,
+  `/${loc}/shipping`,
+  `/${loc}/order-confirmation`,
   ...categories.map((c) => `/${loc}/category/${c}`),
 ]
 

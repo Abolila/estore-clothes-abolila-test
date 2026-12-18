@@ -58,13 +58,14 @@ export default function OrderConfirmationClient() {
   const locale = params.locale as string;
   const t = useTranslations();
   const orderNumber = searchParams.get("orderNumber");
+  const phoneParam = searchParams.get("phone");
 
   const [order, setOrder] = useState<OrderDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!orderNumber) {
+    if (!orderNumber || !phoneParam) {
       setError("No order number provided");
       setLoading(false);
       return;
@@ -73,13 +74,13 @@ export default function OrderConfirmationClient() {
     async function fetchOrder() {
       try {
         const response = await fetch(
-          `/api/orders?orderNumber=${encodeURIComponent(orderNumber!)}`
+          `/api/orders/track?orderNumber=${encodeURIComponent(orderNumber!)}&phone=${encodeURIComponent(phoneParam!.replace(/\s/g, ""))}`,
         );
         if (!response.ok) throw new Error("Failed to fetch order");
         const data = await response.json();
-        if (data.orders && data.orders.length > 0) {
-          setOrder(data.orders[0]);
-          trackActivity("complete_order", { orderId: data.orders[0].id });
+        if (data.order) {
+          setOrder(data.order);
+          trackActivity("complete_order", { orderId: data.order.id });
         } else {
           setError("Order not found");
         }
@@ -91,7 +92,7 @@ export default function OrderConfirmationClient() {
     }
 
     fetchOrder();
-  }, [orderNumber]);
+  }, [orderNumber, phoneParam]);
 
   const handlePrint = () => {
     window.print();

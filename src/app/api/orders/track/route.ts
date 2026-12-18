@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { normalizePhone } from "@/lib/utils";
 
 export async function GET(request: NextRequest) {
   try {
@@ -14,7 +15,10 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const cleanPhone = phone.replace(/\s/g, "");
+    const cleanPhone = normalizePhone(phone);
+    if (!cleanPhone) {
+      return NextResponse.json({ error: "Invalid phone number" }, { status: 400 });
+    }
 
     const order = await prisma.order.findFirst({
       where: {

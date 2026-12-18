@@ -55,6 +55,21 @@ export function validatePhone(phone: string): {
   return { valid: false };
 }
 
+/** Normalize local 05… numbers to +972/+970 for storage and tracking. */
+export function normalizePhone(phone: string): string | null {
+  const cleaned = phone.replace(/[\s\-()]/g, "");
+  if (validatePhone(cleaned).valid) return cleaned;
+  if (/^0(59|56)[0-9]{7}$/.test(cleaned)) {
+    const intl = `+970${cleaned.slice(1)}`;
+    return validatePhone(intl).valid ? intl : null;
+  }
+  if (/^05[0-9]{8}$/.test(cleaned)) {
+    const intl = `+972${cleaned.slice(1)}`;
+    return validatePhone(intl).valid ? intl : null;
+  }
+  return null;
+}
+
 export const fibonacciSpacing = {
   xs: 8,
   sm: 13,

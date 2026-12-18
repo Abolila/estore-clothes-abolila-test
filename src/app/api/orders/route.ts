@@ -12,6 +12,8 @@ import {
 } from "@/lib/free-shipping";
 import { discountSourceGroup } from "@/lib/discount-line-map";
 import type { CartItem } from "@/lib/discounts";
+import { requirePermission } from "@/lib/api-auth";
+import { normalizePhone } from "@/lib/utils";
 
 type TransactionClient = Omit<
   typeof prisma,
@@ -19,6 +21,9 @@ type TransactionClient = Omit<
 >;
 
 export async function GET(request: NextRequest) {
+  const auth = await requirePermission("orders.view");
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const searchParams = request.nextUrl.searchParams;
     const orderNumber = searchParams.get("orderNumber");
@@ -100,7 +105,7 @@ export async function POST(request: NextRequest) {
       customerId,
       items,
       shippingAddress,
-      phone,
+      phone: rawPhone,
       notes,
       couponCode,
       couponDiscount: _clientCouponDiscount,
@@ -108,6 +113,21 @@ export async function POST(request: NextRequest) {
       giftMessage,
       giftWrapCost,
     } = body;
+
+    if (!rawPhone || typeof rawPhone !== "string") {
+      return NextResponse.json({ error: "Phone is required" }, { status: 400 });
+    }
+    const phone = normalizePhone(rawPhone);
+    if (!phone) {
+      return NextResponse.json(
+        { error: "Invalid phone (use +970 or +972, or local 05…)" },
+        { status: 400 },
+      );
+    }
+
+    if (!items?.length) {
+      return NextResponse.json({ error: "No items provided" }, { status: 400 });
+    }
 
     const variantIds = items.map((item: { variantId: string }) => item.variantId);
     const variants = await prisma.productVariant.findMany({

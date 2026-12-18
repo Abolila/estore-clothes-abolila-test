@@ -61,7 +61,7 @@ export default async function StoreLayout({
             <Link href={`/${locale}/cart`}>
               <CartBadge />
             </Link>
-            <Link href={`/${locale}/account`}>
+            <Link href={`/${locale}/order-tracking`}>
               <Button variant="ghost" size="icon">
                 <User className="h-5 w-5" />
                 <span className="sr-only">{t("account")}</span>
