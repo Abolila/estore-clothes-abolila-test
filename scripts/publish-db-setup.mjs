@@ -31,4 +31,19 @@ try {
   process.exit(1);
 }
 
+// Always refresh marketing promos (upsert-only) so the homepage can show live offers
+// even when the product catalog is already seeded and a full reseed is skipped.
+try {
+  console.log("publish-db-setup: ensuring home promos (coupons/campaigns/sales)");
+  execSync("pnpm exec tsx prisma/run-ensure-promos.ts", {
+    stdio: "inherit",
+    env: { ...process.env, ALLOW_DEMO_SEED: "true" },
+  });
+} catch (err) {
+  console.warn(
+    "publish-db-setup: ensure-promos failed (non-fatal)",
+    String(err?.message || err).slice(0, 200),
+  );
+}
+
 console.log("publish-db-setup: done");
