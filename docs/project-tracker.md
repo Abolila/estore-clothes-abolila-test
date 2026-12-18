@@ -17,6 +17,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - `stable-2026-12-18.1` — rich demo seed, cart/checkout fix, test report (see `docs/test-report.md`)
 - `stable-2026-12-18.2` — full-store test pass, live admin orders/dashboard, manifest print fix
 - `stable-2026-12-18.3` — exhaustive UI/API pass, legal pages, orders API auth, phone normalize, categories API fix
+- `stable-2026-12-18.4` — Grok Build publish security (JWT, RBAC mutations, seed gate, security-api-smoke)
 
 ## Done on `main`
 
