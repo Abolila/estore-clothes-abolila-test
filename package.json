@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:seed": "prisma db seed"
+    "db:seed": "prisma db seed",
+    "test:store": "node scripts/full-flow-walkthrough.mjs && node scripts/extended-screen-pass.mjs && node scripts/deep-store-test.mjs"
   },
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.10.4",

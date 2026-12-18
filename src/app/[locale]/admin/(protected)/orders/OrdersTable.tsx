@@ -92,23 +92,22 @@ export function OrdersTable({
 
   const getNextStatus = (currentStatus: string): string | null => {
     const workflow: Record<string, string> = {
-      NEW: 'CONFIRMED',
-      CONFIRMED: 'PREPARING',
-      PREPARING: 'OUT_FOR_DELIVERY',
-      OUT_FOR_DELIVERY: 'DELIVERED',
+      PENDING: 'CONFIRMED',
+      CONFIRMED: 'PROCESSING',
+      PROCESSING: 'SHIPPED',
+      SHIPPED: 'DELIVERED',
     }
     return workflow[currentStatus] || null
   }
 
   const getStatusBadgeVariant = (status: string) => {
     const variants: Record<string, string> = {
-      NEW: 'new',
-      CONFIRMED: 'confirmed',
-      PREPARING: 'preparing',
-      OUT_FOR_DELIVERY: 'outForDelivery',
-      DELIVERED: 'delivered',
-      CANCELLED: 'cancelled',
-      RETURNED: 'returned',
+      PENDING: 'warning',
+      CONFIRMED: 'info',
+      PROCESSING: 'secondary',
+      SHIPPED: 'default',
+      DELIVERED: 'success',
+      CANCELLED: 'error',
     }
     return variants[status] || 'default'
   }

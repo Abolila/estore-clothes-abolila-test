@@ -1,14 +1,49 @@
+/**
+ * Extended screen pass: every customer + admin route in ar/en/he (RTL/LTR).
+ * Run with pnpm start on :3000 and playwright chromium installed.
+ */
 import { chromium } from 'playwright'
 
 const base = process.env.BASE_URL || 'http://localhost:3000'
 const locales = ['ar', 'en', 'he']
-const extraPaths = [
-  '/wishlist',
-  '/search?q=shirt',
-  '/category/men',
-  '/returns',
-  '/ar/admin/marketing',
-  '/he/admin/marketing',
+const categories = ['men', 'women', 'kids', 'shoes', 'accessories']
+
+const customerPaths = (loc) => [
+  `/${loc}`,
+  `/${loc}/products`,
+  `/${loc}/products/classic-white-tshirt`,
+  `/${loc}/products/mens-linen-shirt`,
+  `/${loc}/cart`,
+  `/${loc}/checkout`,
+  `/${loc}/order-tracking`,
+  `/${loc}/outfit-builder`,
+  `/${loc}/wishlist`,
+  `/${loc}/search`,
+  `/${loc}/search?q=shirt`,
+  `/${loc}/returns`,
+  ...categories.map((c) => `/${loc}/category/${c}`),
+]
+
+const adminPaths = (loc) => [
+  `/${loc}/admin`,
+  `/${loc}/admin/products`,
+  `/${loc}/admin/products/new`,
+  `/${loc}/admin/orders`,
+  `/${loc}/admin/delivery`,
+  `/${loc}/admin/preparation`,
+  `/${loc}/admin/settlements`,
+  `/${loc}/admin/customers`,
+  `/${loc}/admin/inventory`,
+  `/${loc}/admin/marketing`,
+  `/${loc}/admin/reports`,
+  `/${loc}/admin/settings`,
+  `/${loc}/admin/settings/translations`,
+  `/${loc}/admin/settings/permissions`,
+  `/${loc}/admin/settings/delivery-companies`,
+  `/${loc}/admin/ai`,
+  `/${loc}/admin/attribute-templates`,
+  `/${loc}/admin/product-attributes`,
+  `/${loc}/admin/translations`,
 ]
 
 const issues = []
@@ -31,47 +66,72 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
 await adminLogin(page)
 
 for (const loc of locales) {
-  for (const p of [
-    `/${loc}`,
-    `/${loc}/products`,
-    `/${loc}/outfit-builder`,
-    `/${loc}/wishlist`,
-    `/${loc}/search`,
-    `/${loc}/order-tracking`,
-    `/${loc}/cart`,
-    `/${loc}/checkout`,
-  ]) {
+  const wantDir = loc === 'en' ? 'ltr' : 'rtl'
+  for (const p of customerPaths(loc)) {
     opened.push(p)
-    const res = await page.goto(`${base}${p}`, { waitUntil: 'domcontentloaded', timeout: 45000 })
+    const res = await page.goto(`${base}${p}`, { waitUntil: 'domcontentloaded', timeout: 60000 })
     const status = res?.status() ?? 0
     if (status >= 400) note(p, `HTTP ${status}`)
     const dir = await page.locator('html').getAttribute('dir')
-    const want = loc === 'en' ? 'ltr' : 'rtl'
-    if (dir !== want) note(p, `dir=${dir} expected ${want}`)
+    if (dir !== wantDir) note(p, `dir=${dir} expected ${wantDir}`)
+    const body = await page.locator('body').innerText()
+    if (/AB-XYZ\d{3}/.test(body)) note(p, 'static demo order id AB-XYZ visible')
+    if (p === `/${loc}` && !/AboLila|أبوليلى|אבוליילי/i.test(body)) {
+      note(p, 'brand name not visible on home')
+    }
   }
 }
 
-const adminEn = [
-  '/en/admin',
-  '/en/admin/products',
-  '/en/admin/orders',
-  '/en/admin/delivery',
-  '/en/admin/preparation',
-  '/en/admin/settlements',
-  '/en/admin/settings/translations',
-  '/en/admin/marketing',
-]
-for (const p of adminEn) {
-  opened.push(p)
-  const res = await page.goto(`${base}${p}`, { waitUntil: 'domcontentloaded' })
-  if ((res?.status() ?? 0) >= 400) note(p, `HTTP ${res?.status()}`)
-  if (page.url().includes('/login')) note(p, 'redirected to login')
+for (const loc of locales) {
+  for (const p of adminPaths(loc)) {
+    opened.push(p)
+    const res = await page.goto(`${base}${p}`, { waitUntil: 'domcontentloaded', timeout: 60000 })
+    if ((res?.status() ?? 0) >= 400) note(p, `HTTP ${res?.status()}`)
+    if (page.url().includes('/login')) note(p, 'redirected to login')
+    const body = await page.locator('body').innerText()
+    if (/AB-XYZ\d{3}/.test(body)) note(p, 'static demo order id AB-XYZ visible')
+    if (/Product Name 1/.test(body)) note(p, 'static dashboard product placeholder')
+  }
 }
 
-for (const p of extraPaths) {
-  opened.push(p)
-  const res = await page.goto(`${base}${p}`, { waitUntil: 'domcontentloaded' })
-  if ((res?.status() ?? 0) >= 400) note(p, `HTTP ${res?.status()}`)
+// Admin login UI: wrong password
+for (const loc of locales) {
+  const p = `/${loc}/admin/login`
+  opened.push(`${p}#bad-password`)
+  await page.goto(`${base}${p}`, { waitUntil: 'domcontentloaded' })
+  await page.locator('input[type="email"], input[name="email"]').first().fill('admin@abolila-store.com')
+  await page.locator('input[type="password"]').first().fill('definitely-wrong-password')
+  await page.locator('button[type="submit"]').first().click()
+  await page.waitForTimeout(800)
+  const body = await page.locator('body').innerText()
+  if (!/invalid|incorrect|خطأ|שגוי/i.test(body)) {
+    note(p, 'no visible error after wrong password')
+  }
+}
+
+await adminLogin(page)
+
+const ordersRes = await page.request.get(`${base}/api/orders?limit=1`)
+if (ordersRes.ok()) {
+  const data = await ordersRes.json()
+  const order = data.orders?.[0]
+  if (order?.id) {
+    for (const suffix of [
+      `/en/admin/orders/${order.id}`,
+      `/en/admin/orders/${order.id}/print`,
+      `/en/admin/orders/${order.id}/print?doc=receipt`,
+      `/en/admin/orders/${order.id}/print?doc=label`,
+      `/ar/admin/orders/${order.id}/print?doc=receipt`,
+    ]) {
+      opened.push(suffix)
+      const res = await page.goto(`${base}${suffix}`, { waitUntil: 'domcontentloaded' })
+      if ((res?.status() ?? 0) >= 400) note(suffix, `HTTP ${res?.status()}`)
+    }
+    const manifest = `/en/admin/delivery/manifest/print?ids=${order.id}`
+    opened.push(manifest)
+    const mRes = await page.goto(`${base}${manifest}`, { waitUntil: 'domcontentloaded' })
+    if ((mRes?.status() ?? 0) >= 400) note(manifest, `HTTP ${mRes?.status()}`)
+  }
 }
 
 await browser.close()
