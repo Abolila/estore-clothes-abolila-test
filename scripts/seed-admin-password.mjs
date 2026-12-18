@@ -1,34 +1,29 @@
 /**
  * Resolve seed/admin passwords without embedding well-known credentials in source.
  * Prefer SEED_ADMIN_PASSWORD / SEED_STAFF_PASSWORD env (App Secrets on publish).
- * Otherwise derive a stable secret from DATABASE_URL (not a shipped literal).
+ * Never derive from DATABASE_URL.
  */
-import { createHash, randomBytes } from "node:crypto";
-
 export const SEED_ADMIN_EMAIL = "admin@abolila-store.com";
 export const SEED_STAFF_EMAIL = "staff@abolila.com";
 
-function derive(namespace) {
-  const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
-  if (databaseUrl) {
-    return createHash("sha256")
-      .update(`${namespace}:${databaseUrl}`)
-      .digest("hex")
-      .slice(0, 32);
-  }
-  return randomBytes(24).toString("hex");
+const MIN_LEN = 12;
+
+function requireEnvPassword(name) {
+  const fromEnv = process.env[name]?.trim() ?? "";
+  if (fromEnv.length >= MIN_LEN) return fromEnv;
+  throw new Error(
+    `${name} must be set to at least ${MIN_LEN} characters (no DATABASE_URL-derived fallback)`,
+  );
 }
 
 /** Primary admin password for seed + local automated tests. */
 export function getSeedAdminPassword() {
-  const fromEnv = process.env.SEED_ADMIN_PASSWORD?.trim() ?? "";
-  if (fromEnv.length >= 12) return fromEnv;
-  return derive("abolila-seed-admin-v1");
+  return requireEnvPassword("SEED_ADMIN_PASSWORD");
 }
 
-/** Limited staff password for RBAC smoke tests. */
+/** Limited staff password for RBAC smoke tests. Falls back to admin secret if unset. */
 export function getSeedStaffPassword() {
   const fromEnv = process.env.SEED_STAFF_PASSWORD?.trim() ?? "";
-  if (fromEnv.length >= 12) return fromEnv;
-  return derive("abolila-seed-staff-v1");
+  if (fromEnv.length >= MIN_LEN) return fromEnv;
+  return getSeedAdminPassword();
 }

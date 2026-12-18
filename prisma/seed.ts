@@ -322,7 +322,7 @@ async function main() {
 
   console.log('✓ Created products with variants and outfit metadata');
 
-  // Admin & staff — passwords from env or DB-derived secret (never shipped literals / never logged)
+  // Admin & staff — passwords from SEED_*_PASSWORD env only (never shipped literals / never logged)
   console.log('Seeding admin users...');
   const adminPasswordHash = await hashPassword(getSeedAdminPassword());
   await prisma.user.upsert({
@@ -558,7 +558,7 @@ async function main() {
   console.log('\n✅ Database seeded successfully!');
   console.log(`   - 5 categories, ${demoProducts.length} ACTIVE products from store.config (real photos via pnpm images:photos)`);
   console.log('   - Delivery zones, coupons, campaigns, gift wrap');
-  console.log(`   - Admin email: ${SEED_ADMIN_EMAIL} (password from SEED_ADMIN_PASSWORD or DB-derived secret)`);
+  console.log(`   - Admin email: ${SEED_ADMIN_EMAIL} (password from SEED_ADMIN_PASSWORD)`);
   console.log('   - UI translations for ar, en, he');
   console.log('\nRun `pnpm images:photos && pnpm dev` then open http://localhost:3000/ar');
 }
