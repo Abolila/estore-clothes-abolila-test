@@ -7,6 +7,7 @@ import {
   SEED_STAFF_EMAIL,
 } from '../src/lib/seed-admin-password';
 import { brand, demoProducts } from '../src/config/store.config';
+import { demoProductImageUrls } from '../src/config/product-photos';
 
 const prisma = new PrismaClient();
 const SALT_ROUNDS = 12;
@@ -259,10 +260,11 @@ async function main() {
   };
   const skuPart = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]+/g, '');
 
-  for (const p of demoProducts) {
+  for (let pi = 0; pi < demoProducts.length; pi++) {
+    const p = demoProducts[pi];
     const categoryId = catBySlug[p.category];
     if (!categoryId) throw new Error(`Unknown category ${p.category} for ${p.slug}`);
-    const imgs = [1, 2, 3].map((i) => `/images/products/${p.slug}-${i}.svg`);
+    const imgs = [...demoProductImageUrls(p.shape, pi)];
     const attrs: Record<string, string> = {
       style: p.style,
       material: p.material,
@@ -554,11 +556,11 @@ async function main() {
   }
 
   console.log('\n✅ Database seeded successfully!');
-  console.log(`   - 5 categories, ${demoProducts.length} ACTIVE products from store.config (SVG images via pnpm images:demo)`);
+  console.log(`   - 5 categories, ${demoProducts.length} ACTIVE products from store.config (real photos via pnpm images:photos)`);
   console.log('   - Delivery zones, coupons, campaigns, gift wrap');
   console.log(`   - Admin email: ${SEED_ADMIN_EMAIL} (password from SEED_ADMIN_PASSWORD or DB-derived secret)`);
   console.log('   - UI translations for ar, en, he');
-  console.log('\nRun `pnpm images:demo && pnpm dev` then open http://localhost:3000/ar');
+  console.log('\nRun `pnpm images:photos && pnpm dev` then open http://localhost:3000/ar');
 }
 
 main()

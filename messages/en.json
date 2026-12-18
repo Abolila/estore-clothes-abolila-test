@@ -90,7 +90,7 @@
   },
   "outfit": {
     "title": "We'll Style Your Look",
-    "subtitle": "Mix blouse, jacket, shirt, shoes, belt, and boots by occasion, style, and color — harmony scored locally on your device.",
+    "subtitle": "Mix blouse, trousers, jacket, shirt, shoes, belt, and boots by occasion, style, and color — harmony scored locally on your device.",
     "gender": "Who is it for?",
     "occasion": "Occasion",
     "style": "Style",
@@ -125,6 +125,7 @@
       "blouse": "Blouse",
       "jacket": "Jacket",
       "shirt": "Shirt",
+      "trousers": "Trousers",
       "shoes": "Shoes",
       "belt": "Belt",
       "boots": "Boots"

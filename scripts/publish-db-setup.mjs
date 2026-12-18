@@ -75,21 +75,24 @@ if (needsSeed) {
     stdio: "inherit",
     env: { ...process.env, ALLOW_DEMO_SEED: "true" },
   });
-  // Demo catalog + SVG image paths; images themselves ship in the build (public/).
-  try {
-    execSync("pnpm db:seed:demo", {
-      stdio: "inherit",
-      env: { ...process.env, ALLOW_DEMO_SEED: "true" },
-    });
-  } catch (err) {
-    console.warn(
-      "publish-db-setup: db:seed:demo failed (non-fatal if seed.ts already filled catalog)",
-      String(err?.message || err).slice(0, 200),
-    );
-  }
 } else {
   console.log(
-    "publish-db-setup: skipped prisma db seed (catalog already present; set ALLOW_DEMO_SEED=true to force)",
+    "publish-db-setup: skipped full prisma db seed (catalog already present; set ALLOW_DEMO_SEED=true to force wipe)",
+  );
+}
+
+// Always refresh idempotent demo overlay (real product photos, outfit slots, lookbook).
+// Does not wipe orders — upserts catalog images/tags only.
+try {
+  console.log("publish-db-setup: refreshing demo catalog images via db:seed:demo");
+  execSync("pnpm db:seed:demo", {
+    stdio: "inherit",
+    env: { ...process.env, ALLOW_DEMO_SEED: "true" },
+  });
+} catch (err) {
+  console.warn(
+    "publish-db-setup: db:seed:demo failed (non-fatal if seed.ts already filled catalog)",
+    String(err?.message || err).slice(0, 200),
   );
 }
 
