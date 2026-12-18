@@ -4,6 +4,14 @@ Updated: 18 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## AS-26 (18 Dec 2026) — build/test + store.config
+
+- Verified on `main` @ `1d8ebda`. No remote Claude branch (`claude/*` / lookbook / social / store.config).
+- `pnpm build` + `pnpm test:store`: **pass** (no Cursor code fixes required).
+- `src/config/store.config.ts`: **not on main yet**. Trial values remain scattered (zones seed ₪25/30/35, WhatsApp `+972-59-900-0000` + chat `971XXXXXXXX`, social `href=#`, Unsplash images). Owner must supply real business data — do not invent.
+- App secrets: `SEED_ADMIN_PASSWORD` + `IMAGE_AI_API_KEY` **bound**. Real product photos still pending.
+- Owner: Claude Settings → Capabilities must allow `binaries.prisma.sh` (Cursor cannot change Claude’s product settings).
+
 ## Codespaces / local dev
 
 - **Create:** https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=Abolila/estore-clothes-abolila-test
@@ -46,11 +54,13 @@ Automated helpers: `pnpm test:store` runs `permissions-unit.ts`, walkthrough, ex
 
 ## Still needs your numbers / assets
 
-- Delivery fees by zone, city, and address rules (admin API / DB; defaults **0**)
-- Delivery company names and settlement rules
-- Tax, if any
-- Logo and real product photos
-- Change seed admin password (`admin@abolila-store.com` / demo password) before production
+- Prefer a single `src/config/store.config.ts` (Claude planned) once it lands — until then values are trial/scattered
+- Delivery fees by zone, city, and address rules (current trial: WB ₪25, Jerusalem ₪30, other ₪35)
+- Delivery company names and settlement rules (`delivery-companies` API still 501)
+- Tax rate (legacy seed had `17`; not in primary seed settings)
+- WhatsApp + social links + logo (messages use trial WhatsApp; social still `#`)
+- Real product photos (seed uses Unsplash; `IMAGE_AI_API_KEY` is bound for AI studio)
+- Admin password via App Secret `SEED_ADMIN_PASSWORD` (never commit real passwords)
 
 ## Not in scope
 
