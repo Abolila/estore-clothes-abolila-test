@@ -4,12 +4,21 @@ Updated: 18 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+Live: https://abolila-store.apps.grok.bot (private). Tag `stable-2026-12-18.12`.
+
+## AS-31 (18 Dec 2026) — Real photos for outfit model ✅ merged
+
+- **PR #33** merged → `main` @ `27a02a1` / tag `stable-2026-12-18.12`.
+- Unsplash JPGs under `public/images/products/real/` + lookbook; seeds no longer use SVG product art.
+- Outfit slots/tags aligned with engine (`trousers` added); publish refreshes demo seed without wiping orders.
+- Try (signed-in): `/ar/outfit-builder`, `/en/products`, `/en/lookbook`. Meta tokens still later.
+
 ## AS-34 (18 Dec 2026) — 100-product catalog + filters ✅ merged
 
-- Branch `cursor/catalog-100`: config-driven `demoProducts` (`DEMO_CATALOG_TARGET=100`), SVG `pnpm images:demo` (3 images × product), storefront/API/admin filters (style/material/fit/season/sale/stock + URL state), empty-state (no 500) when DB unreachable, publish seed with `ALLOW_DEMO_SEED` when catalog empty.
+- Branch `cursor/catalog-100`: config-driven `demoProducts` (`DEMO_CATALOG_TARGET=100`), storefront/API/admin filters (style/material/fit/season/sale/stock + URL state), empty-state (no 500) when DB unreachable, publish seed with `ALLOW_DEMO_SEED` when catalog empty.
 - Mix ≈ men 28 / women 28 / kids 18 / shoes 18 / accessories 8; attributes seeded on `ProductAttributeValue`.
 - `pnpm test:store` green locally (deep-store: catalog ≥100, categories non-empty, 5 filter combos, ar/en/he `/products`, no max-update-depth).
-- Still after merge: republish live + `ALLOW_DEMO_SEED` once if products=0; tag `stable-2026-12-18.N` on tested main.
+- Product art now real Unsplash JPGs (AS-31); SVG generator (`pnpm images:demo`) remains as offline fallback.
 
 ## AS-32 (18 Dec 2026) — Navbar drawer contrast + dead clicks
 
@@ -38,7 +47,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 ## AS-26 (18 Dec 2026) — build/test + store.config
 
 - Verified on `main` @ `1d8ebda` at the time (later `38e3a8e` docs). Claude package was missing then; now applied in AS-27.
-- App secrets: `SEED_ADMIN_PASSWORD` + `IMAGE_AI_API_KEY` **bound**. Real product photos still pending.
+- App secrets: `SEED_ADMIN_PASSWORD` + `IMAGE_AI_API_KEY` **bound**. Real product photos shipped in AS-31.
 
 ## Codespaces / local dev
 
@@ -48,6 +57,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 
 ## Release tags
 
+- `stable-2026-12-18.12` — real Unsplash product photos + outfit slots (PR #33)
 - `stable-2026-12-18.11` — AS-34 100-product catalog + filters + category 404 fix (PR #31)
 - `stable-2026-12-18.10` — AS-32 drawer white-on-dark + nav clicks (PR #29)
 - `stable-2026-12-18.9` — AS-33 Claude v2 cart dead-click fix (PR #28)
@@ -86,7 +96,8 @@ Automated helpers: `pnpm test:store` runs `permissions-unit.ts`, walkthrough, ex
 ## Still needs your numbers / assets
 
 - Replace trial values in `src/config/store.config.ts` (now on branch) with real zone fees, tax, courier names, WhatsApp, social URLs, logo
-- Real product photos (demo SVGs + Unsplash; `IMAGE_AI_API_KEY` bound for AI studio)
+- Meta Graph tokens for Facebook/Instagram publish (never commit)
+- Optional: owner product photos / IMAGE_AI studio in place of Unsplash stock
 - Meta Graph tokens for Facebook/Instagram publish (`FACEBOOK_*` / `INSTAGRAM_*` / page tokens — never commit)
 - Admin password via App Secret `SEED_ADMIN_PASSWORD` (never commit real passwords)
 
