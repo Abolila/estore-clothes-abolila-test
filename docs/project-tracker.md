@@ -36,6 +36,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 
 ## Release tags
 
+- `stable-2026-12-18.9` — AS-33 Claude v2 cart dead-click fix (PR #28)
 - `stable-2026-12-17` — post-merge baseline (delivery + COD checkout on main)
 - `stable-2026-12-18` — campaigns on main + screen-pass fixes
 - `stable-2026-12-18.1` — rich demo seed, cart/checkout fix, test report (see `docs/test-report.md`)
