@@ -29,6 +29,15 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} dir={direction} className="h-full">
+      <head>
+        {/* Fonts in <head> of the document that owns <html> (root-fragment links broke hydration). */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="min-h-full flex flex-col antialiased">
         <NextIntlClientProvider messages={messages}>
           <Providers>{children}</Providers>
