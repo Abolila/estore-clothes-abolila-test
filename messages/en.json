@@ -193,6 +193,7 @@
     "title": "Checkout",
     "metaTitle": "Checkout | AboLila",
     "metaDescription": "Confirm your cash-on-delivery order with AboLila.",
+    "cashOnDelivery": "Cash on Delivery",
     "codOnly": "Payment is cash on delivery only. We do not accept cards or online payment.",
     "confirmCod": "By sending your order on WhatsApp, you confirm the items and subtotal. Our team will call to confirm delivery details and the cash amount to prepare.",
     "sendWhatsApp": "Confirm via WhatsApp",

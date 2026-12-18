@@ -143,6 +143,12 @@ Dashboard, products (+ new, `[id]`, prints), orders, delivery (+ manifest print)
 - Storefront routes free of `purple-*`, `violet-*`, `indigo-*`, `fuchsia-*`, `cream-*` Tailwind classes
 - Brand visible on home in ar / en / he
 - Sampled body text and primary control contrast (simple WCAG-style ratio; not a full audit)
+- Browser **console `error` / `pageerror`** on storefront routes (ignores favicon/font 404 noise)
+- Computed-style sanity (no invalid/transparent primary surfaces on key controls)
+
+**i18n / console:** Runtime loads `/messages/{locale}.json` (not legacy `src/messages/`). Missing keys log `MISSING_MESSAGE` in the browser console and fail `ui-ux-smoke`.
+
+**Theme debugging note:** `globals.css` uses hex for `--background` / `--foreground` on `body`, while Tailwind `theme.extend` maps `primary` as `hsl(var(--primary))`. Do not mix hex into HSL-wrapped tokens — invalid values like `hsl(#ffffff)` show in DevTools and fail `ui-ux-smoke` computed checks. Admin UI still uses `primary-50`…`primary-800` scale classes; full gray scale mapping is not automated yet.
 
 **Still not automated (documented gaps):**
 

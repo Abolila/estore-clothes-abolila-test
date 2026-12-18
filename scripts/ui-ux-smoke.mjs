@@ -52,8 +52,29 @@ staticTokenChecks()
 
 const storePaths = ['/ar', '/en', '/he', '/ar/products', '/ar/checkout', '/en/cart']
 
+const consoleProblems = []
+
+function isIgnoredConsole(text) {
+  return (
+    /favicon\.ico/i.test(text) ||
+    /Failed to load resource.*404/i.test(text) ||
+    /fonts\.gstatic\.com/i.test(text)
+  )
+}
+
 const browser = await chromium.launch({ headless: true })
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+
+page.on('console', (msg) => {
+  if (msg.type() !== 'error') return
+  const text = msg.text()
+  if (isIgnoredConsole(text)) return
+  consoleProblems.push(`console.error: ${text.slice(0, 200)}`)
+})
+
+page.on('pageerror', (err) => {
+  consoleProblems.push(`pageerror: ${String(err).slice(0, 200)}`)
+})
 
 for (const p of storePaths) {
   const res = await page.goto(`${base}${p}`, { waitUntil: 'domcontentloaded', timeout: 60000 })
@@ -123,9 +144,34 @@ for (const p of storePaths) {
       if (ratio < 3) fail(`contrast: ${p} primary control ratio ${ratio.toFixed(2)} < 3`)
     }
   }
+
+  const invalidTheme = await page.evaluate(() => {
+    const bad = []
+    const probes = [
+      ['body', document.body],
+      ['html', document.documentElement],
+    ]
+    for (const [name, el] of probes) {
+      if (!el) continue
+      const bg = getComputedStyle(el).backgroundColor
+      if (bg === 'rgba(0, 0, 0, 0)' && name === 'body') continue
+      if (/invalid/i.test(bg)) bad.push(`${name} background invalid`)
+    }
+    const sample = document.querySelector('.bg-primary, [class*="bg-black"]')
+    if (sample) {
+      const bg = getComputedStyle(sample).backgroundColor
+      if (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') {
+        bad.push('primary CTA computed background missing')
+      }
+    }
+    return bad
+  })
+  for (const b of invalidTheme) fail(`theme-css: ${p} ${b}`)
 }
 
 await browser.close()
+
+for (const c of consoleProblems.slice(0, 5)) fail(c)
 
 if (failures.length) {
   console.error('ui-ux-smoke FAIL:', failures)
@@ -140,8 +186,10 @@ console.log(
       'globals.css monochrome tokens (white bg, near-black fg)',
       'storefront pages free of purple/violet/indigo/fuchsia/cream Tailwind classes',
       'brand on home ar/en/he',
-      'cheap body + control contrast sampling',
-    ],
+    'cheap body + control contrast sampling',
+    'storefront console.error / pageerror (filtered noise)',
+    'computed theme surface sanity on sampled routes',
+  ],
     notCovered: [
       'pixel/screenshot regression',
       'full WCAG axe audit',
