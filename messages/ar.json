@@ -23,7 +23,23 @@
     "sold": "مباع",
     "new": "جديد",
     "sale": "تخفيض",
-    "off": "خصم {percent}%"
+    "off": "خصم {percent}%",
+    "error": "حدث خطأ",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "add": "إضافة",
+    "filter": "تصفية",
+    "sort": "ترتيب",
+    "back": "رجوع",
+    "next": "التالي",
+    "previous": "السابق",
+    "submit": "إرسال",
+    "confirm": "تأكيد",
+    "apply": "تطبيق",
+    "remove": "إزالة",
+    "optional": "اختياري"
   },
   "nav": {
     "home": "الرئيسية",
@@ -35,7 +51,16 @@
     "accessories": "إكسسوارات",
     "newArrivals": "وصل حديثاً",
     "sale": "تخفيضات",
-    "outfitBuilder": "بنسقلك لبستك"
+    "outfitBuilder": "بنسقلك لبستك",
+    "products": "المنتجات",
+    "categories": "الفئات",
+    "cart": "السلة",
+    "checkout": "الدفع",
+    "orders": "الطلبات",
+    "account": "حسابي",
+    "login": "تسجيل الدخول",
+    "logout": "تسجيل الخروج",
+    "register": "إنشاء حساب"
   },
   "product": {
     "description": "الوصف",
@@ -52,7 +77,13 @@
     "specifications": "المواصفات",
     "zoomIn": "تكبير",
     "zoomOut": "تصغير",
-    "clickToZoom": "مرّر أو استخدم + / − للتكبير"
+    "clickToZoom": "مرّر أو استخدم + / − للتكبير",
+    "addToCart": "أضف إلى السلة",
+    "buyNow": "اشتري الآن",
+    "outOfStock": "نفذ المخزون",
+    "inStock": "متوفر",
+    "price": "السعر",
+    "originalPrice": "السعر الأصلي"
   },
   "outfit": {
     "title": "بنسقلك لبستك",
@@ -187,7 +218,20 @@
     "remove": "إزالة",
     "whatsappRecover": "إرسال السلة على واتساب",
     "whatsappHint": "استعد سلتك أو اطلب حجز المنتجات — بدون بريد أو رسائل مدفوعة.",
-    "whatsappIntro": "مرحباً أبوليلى، أود إكمال هذا الطلب (دفع عند الاستلام):"
+    "whatsappIntro": "مرحباً أبوليلى، أود إكمال هذا الطلب (دفع عند الاستلام):",
+    "shipping": "الشحن",
+    "total": "المجموع",
+    "updateQuantity": "تحديث الكمية",
+    "discount": "الخصم",
+    "freeShipping": "شحن مجاني",
+    "itemsInCart": "منتجات في السلة",
+    "couponCode": "كود الخصم",
+    "applyCoupon": "تطبيق الكود",
+    "removeCoupon": "إزالة الكود",
+    "couponApplied": "تم تطبيق الكود",
+    "giftWrap": "تغليف هدية",
+    "giftMessage": "رسالة الهدية",
+    "addGiftMessage": "أضف رسالة هدية"
   },
   "checkout": {
     "title": "إتمام الطلب",
@@ -198,7 +242,27 @@
     "confirmCod": "بإرسال طلبك على واتساب تؤكد المنتجات والمجموع. سنتصل لتأكيد التوصيل ومبلغ النقد المطلوب.",
     "sendWhatsApp": "تأكيد عبر واتساب",
     "backToCart": "العودة للسلة",
-    "whatsappOrderIntro": "مرحباً أبوليلى، الرجاء تأكيد طلبي (دفع عند الاستلام):"
+    "whatsappOrderIntro": "مرحباً أبوليلى، الرجاء تأكيد طلبي (دفع عند الاستلام):",
+    "shippingInfo": "معلومات الشحن",
+    "fullName": "الاسم الكامل",
+    "phone": "رقم الهاتف",
+    "address": "العنوان",
+    "city": "المدينة",
+    "notes": "ملاحظات",
+    "paymentMethod": "طريقة الدفع",
+    "placeOrder": "تأكيد الطلب",
+    "orderSuccess": "تم استلام طلبك بنجاح",
+    "orderNumber": "رقم الطلب",
+    "deliveryZone": "منطقة التوصيل",
+    "estimatedDelivery": "موعد التوصيل المتوقع",
+    "orderSummary": "ملخص الطلب",
+    "payOnDelivery": "ادفع عند استلام طلبك",
+    "secureCheckout": "دفع آمن",
+    "noAccountNeeded": "لا حاجة لإنشاء حساب",
+    "weWillCall": "سنتصل بك للتأكيد",
+    "termsAgree": "أوافق على شروط الخدمة",
+    "contactWhatsApp": "تواصل عبر واتساب",
+    "printOrder": "طباعة الطلب"
   },
   "returns": {
     "title": "الإرجاع والاستبدال",
@@ -280,6 +344,63 @@
     "subscribeText": "اشترك للحصول على عروض حصرية",
     "emailPlaceholder": "أدخل بريدك الإلكتروني",
     "subscribe": "اشترك",
-    "copyright": "© 2024 أبوليلى. جميع الحقوق محفوظة."
+    "copyright": "© 2024 أبوليلى. جميع الحقوق محفوظة.",
+    "aboutUs": "من نحن",
+    "contactUs": "اتصل بنا",
+    "privacyPolicy": "سياسة الخصوصية",
+    "termsOfService": "شروط الخدمة",
+    "allRightsReserved": "جميع الحقوق محفوظة"
+  },
+  "categories": {
+    "men": "رجال",
+    "women": "نساء",
+    "kids": "أطفال",
+    "shoes": "أحذية",
+    "shirts": "قمصان",
+    "pants": "بناطيل",
+    "dresses": "فساتين",
+    "accessories": "إكسسوارات"
+  },
+  "orderTracking": {
+    "title": "تتبع الطلب",
+    "enterOrderNumber": "أدخل رقم الطلب",
+    "enterPhone": "أدخل رقم الهاتف",
+    "track": "تتبع",
+    "status": {
+      "pending": "قيد الانتظار",
+      "confirmed": "تم التأكيد",
+      "processing": "قيد المعالجة",
+      "shipped": "تم الشحن",
+      "delivered": "تم التوصيل",
+      "cancelled": "ملغي"
+    }
+  },
+  "auth": {
+    "login": "تسجيل الدخول",
+    "register": "إنشاء حساب",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "name": "الاسم",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "noAccount": "ليس لديك حساب؟",
+    "hasAccount": "لديك حساب بالفعل؟"
+  },
+  "admin": {
+    "dashboard": "لوحة التحكم",
+    "products": "المنتجات",
+    "orders": "الطلبات",
+    "preparation": "التجهيز",
+    "delivery": "التوصيل",
+    "settlements": "التسويات",
+    "deliveryCompanies": "شركات التوصيل",
+    "customers": "العملاء",
+    "marketing": "التسويق",
+    "settings": "الإعدادات",
+    "translations": "الترجمات",
+    "permissions": "الصلاحيات",
+    "reports": "التقارير",
+    "inventory": "المخزون",
+    "ai": "الذكاء الاصطناعي المحلي"
   }
 }
