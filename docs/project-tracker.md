@@ -4,7 +4,7 @@ Updated: 18 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
-## AS-34 (18 Dec 2026) — 100-product catalog + filters (in PR)
+## AS-34 (18 Dec 2026) — 100-product catalog + filters ✅ merged
 
 - Branch `cursor/catalog-100`: config-driven `demoProducts` (`DEMO_CATALOG_TARGET=100`), SVG `pnpm images:demo` (3 images × product), storefront/API/admin filters (style/material/fit/season/sale/stock + URL state), empty-state (no 500) when DB unreachable, publish seed with `ALLOW_DEMO_SEED` when catalog empty.
 - Mix ≈ men 28 / women 28 / kids 18 / shoes 18 / accessories 8; attributes seeded on `ProductAttributeValue`.
@@ -48,6 +48,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 
 ## Release tags
 
+- `stable-2026-12-18.11` — AS-34 100-product catalog + filters + category 404 fix (PR #31)
 - `stable-2026-12-18.10` — AS-32 drawer white-on-dark + nav clicks (PR #29)
 - `stable-2026-12-18.9` — AS-33 Claude v2 cart dead-click fix (PR #28)
 - `stable-2026-12-17` — post-merge baseline (delivery + COD checkout on main)
