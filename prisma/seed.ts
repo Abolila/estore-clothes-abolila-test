@@ -29,6 +29,15 @@ async function hashPassword(password: string) {
  * Run with: npx prisma db seed
  */
 async function main() {
+  const isProd = process.env.NODE_ENV === 'production';
+  const allowDemo = process.env.ALLOW_DEMO_SEED === 'true';
+  if (isProd && !allowDemo) {
+    console.log(
+      '⏭ Skipping prisma seed in production without ALLOW_DEMO_SEED=true (no demo admins or catalog wipe).',
+    );
+    return;
+  }
+
   console.log('🌱 Seeding database...');
 
   // Clear catalog & demo data (preserve structure for re-seed)

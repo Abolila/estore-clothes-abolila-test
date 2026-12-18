@@ -1,10 +1,14 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requirePermission } from '@/lib/api-auth';
 
 type Ctx = { params: Promise<{ id: string }> }
 
 export async function PUT(request: NextRequest, context: Ctx) {
+  const auth = await requirePermission('settings.edit');
+  if (auth instanceof NextResponse) return auth;
+
   const params = await context.params;
   try {
     const body = await request.json();
@@ -69,6 +73,9 @@ export async function PUT(request: NextRequest, context: Ctx) {
 }
 
 export async function DELETE(_request: NextRequest, context: Ctx) {
+  const auth = await requirePermission('settings.edit');
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const { id } = await context.params;
     await prisma.attributeTemplate.delete({ where: { id } });

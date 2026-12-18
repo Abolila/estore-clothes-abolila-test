@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requirePermission } from '@/lib/api-auth';
 import {
   getTranslations,
   updateTranslation,
@@ -63,6 +64,9 @@ export async function GET(request: NextRequest) {
  * - Import: { locale: string, import: Record<string, any> }
  */
 export async function POST(request: NextRequest) {
+  const auth = await requirePermission('translations.edit');
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const body = await request.json();
 
@@ -108,6 +112,9 @@ export async function POST(request: NextRequest) {
  * Body: { key: string, locale: string }
  */
 export async function DELETE(request: NextRequest) {
+  const auth = await requirePermission('translations.edit');
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const body = await request.json();
     

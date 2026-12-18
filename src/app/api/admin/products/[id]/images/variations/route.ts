@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { requirePermission } from '@/lib/api-auth'
-import { getImageAiBaseUrl } from '@/lib/image-ai-client'
+import { getImageAiBaseUrl, imageAiAuthHeaders } from '@/lib/image-ai-client'
 
 const VARIATION_LABELS: Record<string, string> = {
   clean_bg: 'Clean background',
@@ -33,6 +33,17 @@ export async function POST(request: NextRequest, context: Ctx) {
   }
 
   const base = getImageAiBaseUrl()
+  if (!base) {
+    return NextResponse.json(
+      {
+        ok: false,
+        serviceAvailable: false,
+        error: 'IMAGE_AI_URL is not configured',
+        variations: [],
+      },
+      { status: 503 },
+    )
+  }
   const outbound = new FormData()
   outbound.append('file', file, 'upload.jpg')
   outbound.append('output_format', 'jpeg')
@@ -46,6 +57,7 @@ export async function POST(request: NextRequest, context: Ctx) {
       method: 'POST',
       body: outbound,
       signal: controller.signal,
+      headers: imageAiAuthHeaders(),
     })
     clearTimeout(timer)
 
