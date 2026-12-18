@@ -1,25 +1,30 @@
 # AboLila store — test report
 
 **Date:** 2026-12-18  
-**Baseline:** `main` @ `44d3fa0` (`stable-2026-12-18.5`)  
-**Branch:** `main`  
-**Release tag:** `stable-2026-12-18.5`  
+**Baseline:** `main` @ `stable-2026-12-18.6` (live UI / Tailwind fix)  
+**Branch:** `cursor/fix-live-theme-assets-3da7` → `main`  
+**Release tag:** `stable-2026-12-18.6`  
 **Environment:** local PostgreSQL + `pnpm build` / `pnpm start` on port 3000  
 
 Brand: **أبوليلى** / **AboLila** / **אבוליילי**. Checkout: **cash on delivery only**.
+
+## Root cause (live “pure HTML”)
+
+Production CSS was ~3KB with design tokens only — `@import "tailwindcss"` never expanded because `next.config.ts` lacked the Next.js 16 `@tailwindcss/turbopack` loader. HTML carried utility classes (`flex`, `grid`, …) with no matching CSS → unstyled storefront.
 
 ## Summary
 
 | Area | Result |
 |------|--------|
 | `permissions-unit.ts` (RBAC matrix) | **Pass** |
-| `security-api-smoke.mjs` (publish blockers) | **Pass** |
+| `security-api-smoke.mjs` (publish blockers + Tailwind wire check) | **Pass** |
 | `ui-ux-smoke.mjs` (monochrome tokens, brand, contrast sampling) | **Pass** |
 | `full-flow-walkthrough.mjs` | **Pass** |
 | `extended-screen-pass.mjs` (129 routes × ar/en/he) | **Pass** |
 | `deep-store-test.mjs` (API + Playwright) | **Pass** |
 | `exhaustive-ui-api-pass.mjs` (UI buttons/links/scroll/RBAC/security) | **Pass** |
-| Database seed | **Pass** |
+| Database seed / empty-DB publish bootstrap | **Pass** |
+| CSS bundle after fix | **~70KB+ with `.flex`, `.bg-black`, etc.** |
 
 ## How to run
 

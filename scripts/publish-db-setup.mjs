@@ -1,8 +1,11 @@
 /**
  * Grok Build publish: apply schema when DATABASE_URL is set.
- * Demo seed runs only when ALLOW_DEMO_SEED=true (never by default in production builds).
+ * Seeds demo catalog when the products table is empty (or ALLOW_DEMO_SEED=true),
+ * so a fresh hosted Postgres is not an empty shell with no data.
  */
 import { execSync } from "node:child_process";
+import { writeFileSync, unlinkSync } from "node:fs";
+import { join } from "node:path";
 
 const url = process.env.DATABASE_URL?.trim() ?? "";
 if (url === "") {
@@ -15,12 +18,61 @@ execSync("npx prisma db push --skip-generate --accept-data-loss", {
   stdio: "inherit",
 });
 
-if (process.env.ALLOW_DEMO_SEED === "true") {
-  console.log("publish-db-setup: ALLOW_DEMO_SEED=true — running prisma db seed");
+const forceSeed = process.env.ALLOW_DEMO_SEED === "true";
+let needsSeed = forceSeed;
+
+if (!forceSeed) {
+  // Must live inside the project so pnpm can resolve @prisma/client.
+  const tmp = join(process.cwd(), `.abolila-count-${process.pid}.mjs`);
+  writeFileSync(
+    tmp,
+    `
+import { PrismaClient } from '@prisma/client';
+const p = new PrismaClient();
+try {
+  const c = await p.product.count();
+  process.stdout.write(String(c));
+} finally {
+  await p.$disconnect();
+}
+`,
+  );
+  try {
+    const count = execSync(`node ${tmp}`, {
+      encoding: "utf8",
+      env: process.env,
+      cwd: process.cwd(),
+    }).trim();
+    const n = Number(count);
+    if (!Number.isFinite(n) || n === 0) {
+      needsSeed = true;
+      console.log(
+        `publish-db-setup: products count=${count || "0"} — seeding demo catalog`,
+      );
+    } else {
+      console.log(`publish-db-setup: products count=${n} — skip seed`);
+    }
+  } catch (err) {
+    needsSeed = true;
+    console.log(
+      "publish-db-setup: could not count products — seeding demo catalog",
+      String(err?.message || err).slice(0, 200),
+    );
+  } finally {
+    try {
+      unlinkSync(tmp);
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+if (needsSeed) {
+  console.log("publish-db-setup: running prisma db seed");
   execSync("npx prisma db seed", { stdio: "inherit" });
 } else {
   console.log(
-    "publish-db-setup: skipped prisma db seed (set ALLOW_DEMO_SEED=true only for demo environments)",
+    "publish-db-setup: skipped prisma db seed (catalog already present; set ALLOW_DEMO_SEED=true to force)",
   );
 }
 

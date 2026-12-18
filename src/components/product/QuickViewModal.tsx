@@ -38,8 +38,8 @@ export default function QuickViewModal({ open, onClose, product, locale }: Quick
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
 
-  const name = product.translations[0]?.name || 'Product';
-  const image = product.images[0]?.url;
+  const name = product.translations?.[0]?.name || 'Product';
+  const image = product.images?.[0]?.url;
   const sizes = Array.from(new Set(product.variants.map((v) => v.size).filter(Boolean))) as string[];
   const totalStock = product.variants.reduce((s, v) => s + v.stock, 0);
   const isOutOfStock = totalStock === 0;

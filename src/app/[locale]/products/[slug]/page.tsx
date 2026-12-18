@@ -76,6 +76,10 @@ export default async function ProductDetailPage({ params }: Props) {
 
   const relatedProducts = await getRelatedProducts(product.categoryId, product.id, locale);
 
+  if (!product.category) {
+    notFound();
+  }
+
   const translation = product.translations[0];
   const categoryTranslation = product.category.translations[0];
   const discount = product.comparePrice 

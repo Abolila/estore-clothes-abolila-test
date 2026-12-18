@@ -16,6 +16,19 @@ function staticChecks() {
     failures.push('static: auth.ts must not ship JWT fallback strings')
   }
 
+  const jwtSecretTs = readFileSync('src/lib/jwt-secret.ts', 'utf8')
+  if (!jwtSecretTs.includes('DATABASE_URL')) {
+    failures.push('static: jwt-secret must derive a secret when JWT_SECRET unset (Grok Build)')
+  }
+  if (!jwtSecretTs.includes('abolila-jwt-v1')) {
+    failures.push('static: jwt-secret derivation namespace missing')
+  }
+
+  const nextConfig = readFileSync('next.config.ts', 'utf8')
+  if (!nextConfig.includes('@tailwindcss/turbopack')) {
+    failures.push('static: next.config.ts must wire @tailwindcss/turbopack for CSS')
+  }
+
   const activity = readFileSync('src/app/api/activity/route.ts', 'utf8')
   if (!activity.includes("requirePermission(\"reports.view\")")) {
     failures.push('static: GET /api/activity must require reports.view')
