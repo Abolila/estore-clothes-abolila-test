@@ -48,6 +48,10 @@ const { res: badTrack } = await api(
 if (badTrack.status === 404) pass('Tracking invalid order', '404')
 else fail('Tracking invalid order', `HTTP ${badTrack.status}`)
 
+const { res: unauthOrders } = await api('/api/orders?limit=1')
+if (unauthOrders.status === 401) pass('Orders list requires auth', '401')
+else fail('Orders list requires auth', `HTTP ${unauthOrders.status}`)
+
 const { res: loginBad } = await api('/api/auth/login', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
@@ -95,8 +99,9 @@ if (zonesRes.ok && (zonesJson?.zones?.length ?? 0) >= 1) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ zoneId, cityName: 'Ramallah', addressLine: 'Main St 1' }),
   })
-  if (quoteRes.ok && quoteJson?.fee != null) pass('Delivery quote', `fee=${quoteJson.fee}`)
-  else fail('Delivery quote', quoteJson?.error || quoteRes.status)
+  if (quoteRes.ok && quoteJson?.deliveryFee != null) {
+    pass('Delivery quote', `fee=${quoteJson.deliveryFee}`)
+  } else fail('Delivery quote', quoteJson?.error || quoteRes.status)
 } else {
   fail('Delivery zones API', zonesJson?.error || zonesRes.status)
 }
@@ -114,8 +119,8 @@ if (settPost.status === 501) pass('Settlements POST stub', '501 as expected')
 else fail('Settlements POST stub', `HTTP ${settPost.status}`)
 
 const { res: settingsRes, json: settingsJson } = await api('/api/store/settings/public')
-if (settingsRes.ok && settingsJson?.freeShippingThreshold != null) {
-  pass('Public store settings', `freeShipping=${settingsJson.freeShippingThreshold}`)
+if (settingsRes.ok && settingsJson?.freeShippingMinOrder != null) {
+  pass('Public store settings', `freeShipping=${settingsJson.freeShippingMinOrder}`)
 } else {
   fail('Public store settings', settingsJson?.error || settingsRes.status)
 }
@@ -150,8 +155,9 @@ if (variant?.id) {
   })
   if (orderRes.ok && orderJson?.orderNumber) {
     pass('Guest checkout API', orderJson.orderNumber)
+    const storedPhone = orderJson.phone || '0599123456'
     const { res: trackOk, json: trackJson } = await api(
-      `/api/orders/track?orderNumber=${encodeURIComponent(orderJson.orderNumber)}&phone=0599123456`,
+      `/api/orders/track?orderNumber=${encodeURIComponent(orderJson.orderNumber)}&phone=${encodeURIComponent(storedPhone)}`,
     )
     if (trackOk.ok && trackJson?.order) pass('Tracking valid order', orderJson.orderNumber)
     else fail('Tracking valid order', trackJson?.error || trackOk.status)
@@ -186,6 +192,20 @@ if (oosVariant?.id) {
 } else {
   pass('Out-of-stock checkout blocked', 'skipped — no OOS variant in seed')
 }
+
+const { res: badPhoneOrder } = await api('/api/orders', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    locale: 'en',
+    phone: 'not-a-phone',
+    customerName: 'Bad',
+    items: variant?.id ? [{ variantId: variant.id, quantity: 1 }] : [],
+    shippingAddress: { city: 'Ramallah', street: 'Test' },
+  }),
+})
+if (badPhoneOrder.status === 400) pass('Checkout rejects invalid phone', '400')
+else fail('Checkout rejects invalid phone', `HTTP ${badPhoneOrder.status}`)
 
 if (variant?.id) {
   const { res: discRes, json: discJson } = await api('/api/store/checkout/discounts', {

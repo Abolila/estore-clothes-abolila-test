@@ -30,21 +30,18 @@ export async function GET(request: NextRequest) {
             },
           },
         },
-        orderBy: { createdAt: 'asc' },
+        orderBy: { slug: 'asc' },
       });
 
       const formatted = categories.map(cat => ({
         id: cat.id,
         slug: cat.slug,
         name: cat.translations[0]?.name || cat.slug,
-        description: cat.translations[0]?.description,
-        image: cat.image,
         productCount: cat._count.products,
         children: cat.children.map(child => ({
           id: child.id,
           slug: child.slug,
           name: child.translations[0]?.name || child.slug,
-          description: child.translations[0]?.description,
           productCount: child._count.products,
         })),
       }));
@@ -58,15 +55,13 @@ export async function GET(request: NextRequest) {
         translations: { where: { locale } },
         _count: { select: { products: true } },
       },
-      orderBy: { createdAt: 'asc' },
+      orderBy: { slug: 'asc' },
     });
 
     const formatted = categories.map(cat => ({
       id: cat.id,
       slug: cat.slug,
       name: cat.translations[0]?.name || cat.slug,
-      description: cat.translations[0]?.description,
-      image: cat.image,
       productCount: cat._count.products,
     }));
 

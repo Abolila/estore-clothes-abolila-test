@@ -534,7 +534,10 @@ export default function CheckoutPage() {
 
       const order = await response.json();
       clearCart();
-      router.push(`/${locale}/order-confirmation?orderNumber=${order.orderNumber}`);
+      const phoneQs = encodeURIComponent(formData.phone.replace(/\s/g, ""));
+      router.push(
+        `/${locale}/order-confirmation?orderNumber=${encodeURIComponent(order.orderNumber)}&phone=${phoneQs}`,
+      );
     } catch (error) {
       addToast({
         type: "error",

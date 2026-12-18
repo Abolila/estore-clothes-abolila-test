@@ -16,6 +16,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - `stable-2026-12-18` — campaigns on main + screen-pass fixes
 - `stable-2026-12-18.1` — rich demo seed, cart/checkout fix, test report (see `docs/test-report.md`)
 - `stable-2026-12-18.2` — full-store test pass, live admin orders/dashboard, manifest print fix
+- `stable-2026-12-18.3` — exhaustive UI/API pass, legal pages, orders API auth, phone normalize, categories API fix
 
 ## Done on `main`
 
@@ -34,7 +35,7 @@ Customer (ar/en/he): home, products, product detail, cart, checkout, order track
 
 Admin: login, dashboard, products, orders, delivery, preparation, settlements, translations, permissions, marketing (campaigns + matrix), AI, settings.
 
-Automated helpers: `scripts/full-flow-walkthrough.mjs`, `scripts/extended-screen-pass.mjs` (117 routes × locales), `scripts/deep-store-test.mjs` (Playwright + API). Run after `pnpm exec playwright install chromium`.
+Automated helpers: `pnpm test:store` runs `permissions-unit.ts`, walkthrough, extended pass (129 routes × locales), `deep-store-test.mjs`, and `exhaustive-ui-api-pass.mjs` (links, scroll, overlays, RBAC, security). Run after `pnpm exec playwright install chromium`.
 
 ## Closed superseded PRs
 
