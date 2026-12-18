@@ -1,21 +1,77 @@
-export const CART_STORAGE_KEY = 'abolila_cart';
+/** Shared cart storage (used by CartProvider and legacy addToCart helpers). */
+export const CART_STORAGE_KEY = 'abolila-cart';
+const LEGACY_CART_KEY = 'abolila_cart';
 
 export interface CartLine {
+  variantId: string;
   productId: string;
-  slug: string;
+  productSlug: string;
+  name: string;
+  image: string;
+  price: number;
+  comparePrice?: number;
+  size?: string;
+  color?: string;
+  colorHex?: string;
+  quantity: number;
+  maxStock: number;
+}
+
+type LegacyLine = {
+  productId: string;
+  slug?: string;
   name: string;
   price: number;
   image?: string;
   size?: string;
   color?: string;
   quantity: number;
+};
+
+function variantKey(productId: string, size?: string, color?: string) {
+  return `${productId}:${size ?? ''}:${color ?? ''}`;
+}
+
+function migrateLegacy(raw: string): CartLine[] | null {
+  try {
+    const parsed = JSON.parse(raw) as LegacyLine[];
+    if (!Array.isArray(parsed) || parsed.length === 0) return null;
+    const first = parsed[0];
+    if ('variantId' in first && 'productSlug' in first) return null;
+    return parsed.map((line) => ({
+      variantId: variantKey(line.productId, line.size, line.color),
+      productId: line.productId,
+      productSlug: line.slug ?? line.productId,
+      name: line.name,
+      image: line.image ?? '',
+      price: line.price,
+      size: line.size,
+      color: line.color,
+      quantity: line.quantity,
+      maxStock: 99,
+    }));
+  } catch {
+    return null;
+  }
 }
 
 export function getCart(): CartLine[] {
   if (typeof window === 'undefined') return [];
   try {
     const stored = localStorage.getItem(CART_STORAGE_KEY);
-    return stored ? (JSON.parse(stored) as CartLine[]) : [];
+    if (stored) {
+      return JSON.parse(stored) as CartLine[];
+    }
+    const legacy = localStorage.getItem(LEGACY_CART_KEY);
+    if (legacy) {
+      const migrated = migrateLegacy(legacy);
+      if (migrated) {
+        saveCart(migrated);
+        localStorage.removeItem(LEGACY_CART_KEY);
+        return migrated;
+      }
+    }
+    return [];
   } catch {
     return [];
   }
@@ -34,41 +90,43 @@ export function cartSubtotal(lines: CartLine[] = getCart()): number {
   return lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
 }
 
-export function addToCart(line: Omit<CartLine, 'quantity'> & { quantity?: number }) {
+export function addToCart(
+  line: Omit<CartLine, 'quantity'> & { quantity?: number },
+) {
   const lines = getCart();
   const qty = line.quantity ?? 1;
-  const key = `${line.productId}:${line.size ?? ''}:${line.color ?? ''}`;
-  const idx = lines.findIndex(
-    (l) => `${l.productId}:${l.size ?? ''}:${l.color ?? ''}` === key
-  );
+  const idx = lines.findIndex((l) => l.variantId === line.variantId);
   if (idx >= 0) {
-    lines[idx].quantity += qty;
+    const next = Math.min(lines[idx].quantity + qty, lines[idx].maxStock);
+    lines[idx].quantity = next;
   } else {
-    lines.push({ ...line, quantity: qty });
+    lines.push({
+      ...line,
+      quantity: Math.min(qty, line.maxStock),
+    });
   }
   saveCart(lines);
 }
 
 export function updateCartLine(
-  index: number,
-  patch: Partial<Pick<CartLine, 'quantity'>>
+  variantId: string,
+  patch: Partial<Pick<CartLine, 'quantity'>>,
 ) {
   const lines = getCart();
-  if (!lines[index]) return;
+  const idx = lines.findIndex((l) => l.variantId === variantId);
+  if (idx < 0) return;
   if (patch.quantity !== undefined) {
     if (patch.quantity <= 0) {
-      lines.splice(index, 1);
+      lines.splice(idx, 1);
     } else {
-      lines[index].quantity = patch.quantity;
+      lines[idx].quantity = Math.min(patch.quantity, lines[idx].maxStock);
     }
   }
   saveCart(lines);
 }
 
-export function removeCartLine(index: number) {
-  const lines = getCart();
-  lines.splice(index, 1);
-  saveCart(lines);
+export function removeCartLine(variantId: string) {
+  saveCart(getCart().filter((l) => l.variantId !== variantId));
 }
 
 /** Store WhatsApp (Palestine format, no +). Override via NEXT_PUBLIC_WHATSAPP_NUMBER */
@@ -79,7 +137,7 @@ export function getWhatsAppNumber(): string {
 export function buildAbandonedCartWhatsAppUrl(
   lines: CartLine[],
   locale: string,
-  messageIntro: string
+  messageIntro: string,
 ): string {
   const items = lines
     .map((l) => {

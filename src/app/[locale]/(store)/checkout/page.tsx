@@ -557,7 +557,8 @@ export default function CheckoutPage() {
         <div className="mx-auto max-w-md text-center">
           <ShoppingBag className="mx-auto mb-4 h-16 w-16 text-gray-300" />
           <h1 className="mb-2 text-fib-xl font-bold">{t("checkout.title")}</h1>
-          <p className="mb-8 text-gray-500">{t("cart.empty")}</p>
+          <p className="mb-4 text-gray-500">{t("cart.empty")}</p>
+          <p className="mb-8 text-sm text-green-700">{t("checkout.cashOnDelivery")}</p>
           <Link href={`/${locale}/products`}>
             <Button>{t("cart.continueShopping")}</Button>
           </Link>

@@ -124,14 +124,18 @@ export default function ProductDetailClient({
     if (sizes.length && !selectedSize) return;
     if (colors.length && !selectedColor) return;
 
+    if (!selectedVariant) return;
     addToCart({
+      variantId: selectedVariant.id,
       productId: product.id,
-      slug: product.slug,
+      productSlug: product.slug,
       name: product.name,
       price: product.price,
-      image: product.images[0]?.url,
+      image: product.images[0]?.url ?? '',
       size: selectedSize ?? undefined,
       color: selectedColor ?? undefined,
+      colorHex: selectedVariant.colorHex ?? undefined,
+      maxStock: selectedVariant.stock,
       quantity,
     });
     setAddedToCart(true);

@@ -7,13 +7,14 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 ## Codespaces / local dev
 
 - **Create:** https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=Abolila/estore-clothes-abolila-test
-- **Setup:** `bash .devcontainer/setup.sh` (Postgres via Docker in Codespaces, `pnpm install`, `prisma generate`, `db push`, `seed-demo`)
+- **Setup:** `bash .devcontainer/setup.sh` (Postgres via Docker in Codespaces, `pnpm install`, `prisma generate`, `db push`, **`prisma db seed`** — full demo catalog)
 - **Run:** `pnpm dev` → store at port **3000** (`/ar`, `/en`, `/he`)
 
 ## Release tags
 
 - `stable-2026-12-17` — post-merge baseline (delivery + COD checkout on main)
-- `stable-2026-12-18` — campaigns on main + screen-pass fixes (see git tag on `main`)
+- `stable-2026-12-18` — campaigns on main + screen-pass fixes
+- `stable-2026-12-18.1` — rich demo seed, cart/checkout fix, test report (see `docs/test-report.md`)
 
 ## Done on `main`
 
@@ -21,7 +22,9 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - Address-based delivery fees (zones, quote API, admin zones, invoice adjust on orders)
 - **Campaigns:** bulk/stack rules, discount matrix, multi-line checkout discounts, admin marketing UI; free shipping threshold from settings (default ₪200)
 - **Screen pass (Dec 2026):** wishlist, returns, category, search, product detail, outfit builder — Next.js async `params`; admin sidebar labels via `admin.*` messages
-- Catalog lists live `ACTIVE` products; `seed-demo` for local/Codespaces
+- **Demo catalog seed:** 11 ACTIVE products, images, variants, ar/en/he, admins, zones, coupons/campaigns (`pnpm db:seed`)
+- Cart storage unified (`abolila-cart`); checkout matches product quick-add
+- **Test report:** `docs/test-report.md` (Dec 2026 deep pass)
 - Admin login cookie fix; RBAC, AI models UI, settlements/delivery slices (partial stubs where noted)
 
 ## Screen pass coverage
@@ -30,7 +33,7 @@ Customer (ar/en/he): home, products, product detail, cart, checkout, order track
 
 Admin: login, dashboard, products, orders, delivery, preparation, settlements, translations, permissions, marketing (campaigns + matrix), AI, settings.
 
-Automated helpers: `scripts/full-flow-walkthrough.mjs`, `scripts/extended-screen-pass.mjs` (Playwright).
+Automated helpers: `scripts/full-flow-walkthrough.mjs`, `scripts/extended-screen-pass.mjs`, `scripts/deep-store-test.mjs` (Playwright + API).
 
 ## Closed superseded PRs
 
