@@ -83,7 +83,7 @@ export interface SaleEvent {
 }
 
 export interface DiscountResult {
-  type: "coupon" | "auto" | "sale" | "loyalty";
+  type: "coupon" | "auto" | "sale" | "loyalty" | "campaign";
   name: string;
   description?: string;
   discountType: DiscountType;
@@ -98,6 +98,7 @@ export interface DiscountCalculation {
   shipping: number;
   shippingDiscount: number;
   finalSubtotal: number;
+  finalShipping: number;
   finalTotal: number;
 }
 
@@ -513,6 +514,7 @@ export function calculateDiscounts(
     shipping: baseShipping,
     shippingDiscount,
     finalSubtotal,
+    finalShipping,
     finalTotal,
   };
 }

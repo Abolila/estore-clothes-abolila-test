@@ -41,7 +41,13 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 
 - Tagged on `main` after green `pnpm build`: `stable-2026-12-17`
 
-## Dev / Codespaces (branch fixes)
+## In progress: campaign discounts (branch)
+
+- `PromotionCampaign`, `DiscountMatrixRule`, `OrderDiscountLine` in Prisma
+- Checkout `POST /api/store/checkout/discounts` — stacked discounts + free-shipping threshold from settings
+- Admin marketing UI — campaigns + discount matrix (COD only; no invented campaign dates)
+
+## Dev / Codespaces (on `main` after PR #14)
 
 - `.devcontainer/setup.sh`: copy `.env` for Prisma, optional `seed-demo` after `db push`
 - Admin login: auth cookie set with `await` (session persists in browser)
