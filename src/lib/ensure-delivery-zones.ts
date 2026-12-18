@@ -1,41 +1,15 @@
 import { prisma } from "@/lib/prisma";
+import { regions } from "@/config/store.config";
 
-/** Placeholder zones — rates stay 0 until admin sets them in the dashboard or API. */
-const DEFAULT_ZONES = [
-  {
-    slug: "west-bank",
-    nameAr: "الضفة الغربية",
-    nameEn: "West Bank",
-    nameHe: "הגדה המערבית",
-  },
-  {
-    slug: "jerusalem",
-    nameAr: "القدس",
-    nameEn: "Jerusalem",
-    nameHe: "ירושלים",
-  },
-  {
-    slug: "israel",
-    nameAr: "مناطق أخرى",
-    nameEn: "Other areas",
-    nameHe: "אזורים נוספים",
-  },
-] as const;
-
+/** Creates the configured regions (src/config/store.config.ts) when none exist. Rates/tax are editable in admin. */
 export async function ensureDefaultDeliveryZones(): Promise<void> {
   const count = await prisma.deliveryZone.count();
   if (count > 0) return;
-
-  for (const z of DEFAULT_ZONES) {
+  for (const z of regions) {
     await prisma.deliveryZone.create({
       data: {
-        slug: z.slug,
-        nameAr: z.nameAr,
-        nameEn: z.nameEn,
-        nameHe: z.nameHe,
-        baseRate: 0,
-        estimatedDays: 3,
-        isActive: true,
+        slug: z.slug, nameAr: z.name.ar, nameEn: z.name.en, nameHe: z.name.he,
+        baseRate: z.baseRate, estimatedDays: z.estimatedDays, taxRate: z.taxRate, isActive: true,
       },
     });
   }

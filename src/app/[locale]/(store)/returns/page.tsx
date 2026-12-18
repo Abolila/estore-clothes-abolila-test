@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { getSeoMessages } from '@/lib/seo';
+import { ReturnRequestForm } from './ReturnRequestForm';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,6 +40,9 @@ export default async function ReturnsPage({ params }: Props) {
             <p className="text-primary-600 leading-relaxed whitespace-pre-line">{t[`${key}Body`]}</p>
           </section>
         ))}
+      </div>
+      <div className="mt-phi-5">
+        <ReturnRequestForm />
       </div>
     </article>
   );

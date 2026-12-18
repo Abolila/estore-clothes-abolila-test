@@ -11,6 +11,8 @@ export type DeliveryQuoteInput = {
 
 export type DeliveryQuoteResult = {
   deliveryFee: number;
+  /** VAT/tax % configured on the delivery zone (0 = none). */
+  taxRate: number;
   zoneId: string | null;
   zoneSlug: string | null;
   cityId: string | null;
@@ -34,6 +36,7 @@ export async function quoteDeliveryFee(
 ): Promise<DeliveryQuoteResult> {
   const empty: DeliveryQuoteResult = {
     deliveryFee: 0,
+    taxRate: 0,
     zoneId: null,
     zoneSlug: null,
     cityId: null,
@@ -81,7 +84,8 @@ export async function quoteDeliveryFee(
         return {
           deliveryFee: toNumber(rule.rate),
           zoneId: zone.id,
-          zoneSlug: zone.slug,
+          taxRate: toNumber(zone.taxRate),
+    zoneSlug: zone.slug,
           cityId: null,
           matchedRuleId: rule.id,
           source: "address_rule",
@@ -108,7 +112,8 @@ export async function quoteDeliveryFee(
     return {
       deliveryFee: toNumber(city.rate),
       zoneId: zone.id,
-      zoneSlug: zone.slug,
+      taxRate: toNumber(zone.taxRate),
+    zoneSlug: zone.slug,
       cityId: city.id,
       matchedRuleId: null,
       source: "city_rate",
@@ -118,6 +123,7 @@ export async function quoteDeliveryFee(
   return {
     deliveryFee: toNumber(zone.baseRate),
     zoneId: zone.id,
+    taxRate: toNumber(zone.taxRate),
     zoneSlug: zone.slug,
     cityId: city?.id ?? null,
     matchedRuleId: null,

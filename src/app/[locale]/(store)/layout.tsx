@@ -1,3 +1,4 @@
+import { social, contact } from "@/config/store.config";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { StoreHeader } from "@/components/store/StoreHeader";
@@ -50,6 +51,11 @@ async function Footer({
                 </Link>
               </li>
               <li>
+                <Link href={`/${locale}/lookbook`} className="hover:text-black">
+                  Lookbook
+                </Link>
+              </li>
+              <li>
                 <Link href={`/${locale}/returns`} className="hover:text-black">
                   {t("returns")}
                 </Link>
@@ -80,6 +86,24 @@ async function Footer({
             <h4 className="mb-4 font-semibold">{t("followUs")}</h4>
             <p className="text-sm text-gray-600">{t("codOnly")}</p>
             <p className="mt-2 text-sm text-gray-600">{t("deliveryRegions")}</p>
+            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
+              {contact.whatsapp && (
+                <li>
+                  <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    {t("whatsapp")}
+                  </a>
+                </li>
+              )}
+              {social.instagram && (
+                <li><a href={social.instagram} target="_blank" rel="noopener noreferrer" className="hover:underline">{t("instagram")}</a></li>
+              )}
+              {social.facebook && (
+                <li><a href={social.facebook} target="_blank" rel="noopener noreferrer" className="hover:underline">{t("facebook")}</a></li>
+              )}
+              {social.tiktok && (
+                <li><a href={social.tiktok} target="_blank" rel="noopener noreferrer" className="hover:underline">{t("tiktok")}</a></li>
+              )}
+            </ul>
           </div>
         </div>
         <div className="mt-8 border-t border-gray-200 pt-8 text-center text-sm text-gray-600">

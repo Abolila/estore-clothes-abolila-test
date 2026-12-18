@@ -159,7 +159,7 @@ export default function QuickViewModal({ open, onClose, product, locale }: Quick
                         disabled={isOutOfStock || (sizes.length > 0 && !selectedSize)}
                         className={cn(
                           'flex items-center justify-center gap-2 py-3 rounded-lg font-medium',
-                          added ? 'bg-green-600 text-white' : 'bg-black text-white hover:bg-primary-800',
+                          added ? 'bg-gray-900 text-white' : 'bg-black text-white hover:bg-primary-800',
                           (isOutOfStock || (sizes.length > 0 && !selectedSize)) &&
                             'opacity-50 cursor-not-allowed'
                         )}

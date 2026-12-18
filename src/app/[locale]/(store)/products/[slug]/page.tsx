@@ -1,9 +1,9 @@
-// @ts-nocheck
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { getDiscountPercent } from '@/lib/utils';
+import { brand } from '@/config/store.config';
 import { getSeoMessages, productMetadata } from '@/lib/seo';
 import { fieldLabel, getTemplateForCategory } from '@/lib/attributeTemplates';
 import ProductDetailClient from './ProductDetailClient';
@@ -33,8 +33,9 @@ async function getProduct(slug: string, locale: string) {
   return product;
 }
 
-async function getRelatedProducts(categoryId: string, currentId: string, locale: string) {
-  return prisma.product.findMany({
+async function getRelatedProducts(categoryId: string | null, currentId: string, locale: string) {
+  if (!categoryId) return [];
+  const rows = await prisma.product.findMany({
     where: {
       categoryId,
       id: { not: currentId },
@@ -47,6 +48,12 @@ async function getRelatedProducts(categoryId: string, currentId: string, locale:
     },
     take: 4,
   });
+  // Prisma Decimal cannot cross the server→client boundary: send plain numbers.
+  return rows.map((p) => ({
+    ...p,
+    price: Number(p.price),
+    comparePrice: p.comparePrice != null ? Number(p.comparePrice) : null,
+  }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -76,19 +83,15 @@ export default async function ProductDetailPage({ params }: Props) {
 
   const relatedProducts = await getRelatedProducts(product.categoryId, product.id, locale);
 
-  if (!product.category) {
-    notFound();
-  }
-
   const translation = product.translations[0];
-  const categoryTranslation = product.category.translations[0];
-  const discount = product.comparePrice 
-    ? getDiscountPercent(product.price, product.comparePrice)
-    : 0;
+  const categoryTranslation = product.category?.translations[0];
+  const price = Number(product.price);
+  const comparePrice = product.comparePrice != null ? Number(product.comparePrice) : null;
+  const discount = comparePrice ? getDiscountPercent(price, comparePrice) : 0;
 
   const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0);
 
-  const template = await getTemplateForCategory(product.category.slug);
+  const template = product.category ? await getTemplateForCategory(product.category.slug) : null;
   const valueMap = new Map(product.attributeValues.map((v) => [v.fieldKey, v.value]));
   const specifications =
     template?.fields.map((field) => ({
@@ -106,8 +109,8 @@ export default async function ProductDetailPage({ params }: Props) {
     sku: product.slug,
     offers: {
       '@type': 'Offer',
-      price: product.price,
-      priceCurrency: 'USD',
+      price,
+      priceCurrency: brand.currency,
       availability: totalStock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     },
   };
@@ -129,15 +132,19 @@ export default async function ProductDetailPage({ params }: Props) {
               </Link>
             </li>
             <li>/</li>
-            <li>
-              <Link 
-                href={`/${locale}/category/${product.category.slug}`} 
-                className="hover:text-black"
-              >
-                {categoryTranslation?.name || product.category.slug}
-              </Link>
-            </li>
-            <li>/</li>
+            {product.category && (
+              <>
+                <li>
+                  <Link
+                    href={`/${locale}/category/${product.category.slug}`}
+                    className="hover:text-black"
+                  >
+                    {categoryTranslation?.name || product.category.slug}
+                  </Link>
+                </li>
+                <li>/</li>
+              </>
+            )}
             <li className="text-black">{translation?.name || product.slug}</li>
           </ol>
         </nav>
@@ -146,13 +153,13 @@ export default async function ProductDetailPage({ params }: Props) {
           product={{
             id: product.id,
             slug: product.slug,
-            price: product.price,
-            comparePrice: product.comparePrice,
+            price,
+            comparePrice,
             name: translation?.name || product.slug,
             description: translation?.description || '',
             images: product.images,
             variants: product.variants,
-            categorySlug: product.category.slug,
+            categorySlug: product.category?.slug ?? '',
             discount,
             totalStock,
             createdAt: product.createdAt.toISOString(),

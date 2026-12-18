@@ -15,6 +15,7 @@ const navItems = [
   { key: "products", href: "/products" },
   { key: "orders", href: "/order-tracking" },
   { key: "outfitBuilder", href: "/outfit-builder" },
+  { key: "lookbook", href: "/lookbook" },
 ] as const;
 
 interface StoreHeaderProps {

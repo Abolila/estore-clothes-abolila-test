@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/store.config";
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -117,6 +118,7 @@ export default function CheckoutPage() {
   const [couponError, setCouponError] = useState<string | null>(null);
   const [apiZones, setApiZones] = useState<ApiZone[]>([]);
   const [quotedShipping, setQuotedShipping] = useState(0);
+  const [taxRate, setTaxRate] = useState(0);
   const [freeShippingThreshold, setFreeShippingThreshold] = useState(200);
   const [discountLines, setDiscountLines] = useState<
     Array<{ name: string; amount: number; discountType: string; code?: string }>
@@ -146,6 +148,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (!formData.zoneId) {
       setQuotedShipping(0);
+      setTaxRate(0);
       return;
     }
     const city = apiZones
@@ -163,8 +166,14 @@ export default function CheckoutPage() {
       }),
     })
       .then((r) => r.json())
-      .then((q) => setQuotedShipping(Number(q.deliveryFee) || 0))
-      .catch(() => setQuotedShipping(0));
+      .then((q) => {
+        setQuotedShipping(Number(q.deliveryFee) || 0);
+        setTaxRate(Number(q.taxRate) || 0);
+      })
+      .catch(() => {
+        setQuotedShipping(0);
+        setTaxRate(0);
+      });
   }, [formData.zoneId, formData.cityId, formData.address, apiZones, locale]);
 
   const selectedZone = useMemo(
@@ -178,11 +187,13 @@ export default function CheckoutPage() {
     freeShippingGap === 0 || pricing.shippingDiscount >= baseShipping;
   const shipping = pricing.finalShipping;
   const discount = pricing.totalDiscount;
-  const giftWrapCost = formData.giftWrap ? 10 : 0;
+  const giftWrapCost = formData.giftWrap ? brand.giftWrapPrice : 0;
+  const goodsAfterDiscount = Math.max(0, subtotal - (discount - (pricing.shippingDiscount || 0)));
+  const taxAmount = Math.round(((goodsAfterDiscount * taxRate) / 100) * 100) / 100;
   const total =
-    pricing.finalTotal > 0
+    (pricing.finalTotal > 0
       ? pricing.finalTotal + giftWrapCost
-      : subtotal - discount + shipping + giftWrapCost;
+      : subtotal - discount + shipping + giftWrapCost) + taxAmount;
 
   useEffect(() => {
     if (items.length === 0) return;
@@ -561,7 +572,7 @@ export default function CheckoutPage() {
           <ShoppingBag className="mx-auto mb-4 h-16 w-16 text-gray-300" />
           <h1 className="mb-2 text-fib-xl font-bold">{t("checkout.title")}</h1>
           <p className="mb-4 text-gray-500">{t("cart.empty")}</p>
-          <p className="mb-8 text-sm text-green-700">{t("checkout.cashOnDelivery")}</p>
+          <p className="mb-8 text-sm text-gray-900">{t("checkout.cashOnDelivery")}</p>
           <Link href={`/${locale}/products`}>
             <Button>{t("cart.continueShopping")}</Button>
           </Link>
@@ -668,8 +679,8 @@ export default function CheckoutPage() {
                 />
 
                 {selectedZone && (
-                  <div className="rounded-lg bg-blue-50 p-4">
-                    <div className="flex items-center gap-2 text-blue-800">
+                  <div className="rounded-lg bg-gray-100 p-4">
+                    <div className="flex items-center gap-2 text-gray-900">
                       <Truck className="h-5 w-5" />
                       <span className="font-medium">
                         {locale === "ar"
@@ -679,7 +690,7 @@ export default function CheckoutPage() {
                           : "Estimated Delivery"}
                       </span>
                     </div>
-                    <p className="mt-1 text-blue-700">
+                    <p className="mt-1 text-gray-900">
                       {(() => {
                         const est = getEstimatedDeliveryDate({
                           id: selectedZone.id,
@@ -710,12 +721,12 @@ export default function CheckoutPage() {
               </CardHeader>
               <CardContent>
                 {appliedCoupon ? (
-                  <div className="flex items-center justify-between rounded-lg border-2 border-green-500 bg-green-50 p-3">
+                  <div className="flex items-center justify-between rounded-lg border-2 border-black bg-gray-100 p-3">
                     <div>
-                      <p className="font-medium text-green-800">
+                      <p className="font-medium text-gray-900">
                         {appliedCoupon.code}
                       </p>
-                      <p className="text-sm text-green-600">
+                      <p className="text-sm text-gray-700">
                         {appliedCoupon.discountType === "FREE_SHIPPING"
                           ? t("cart.freeShipping")
                           : `-${formatPrice(appliedCoupon.discountAmount, locale)}`}
@@ -726,7 +737,7 @@ export default function CheckoutPage() {
                       variant="ghost"
                       size="icon"
                       onClick={handleRemoveCoupon}
-                      className="text-green-700 hover:text-red-600"
+                      className="text-gray-900 hover:text-red-600"
                     >
                       <X className="h-5 w-5" />
                     </Button>
@@ -813,16 +824,16 @@ export default function CheckoutPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="rounded-lg border-2 border-green-500 bg-green-50 p-4">
+                <div className="rounded-lg border-2 border-black bg-gray-100 p-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-green-500">
+                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gray-700">
                       <CheckCircle className="h-4 w-4 text-white" />
                     </div>
                     <div>
-                      <p className="font-semibold text-green-800">
+                      <p className="font-semibold text-gray-900">
                         {t("checkout.cashOnDelivery")}
                       </p>
-                      <p className="text-sm text-green-700">
+                      <p className="text-sm text-gray-900">
                         {locale === "ar"
                           ? "ادفع نقداً عند استلام طلبك - آمن وبدون مخاطر 💵"
                           : locale === "he"
@@ -901,7 +912,7 @@ export default function CheckoutPage() {
                     .map((line) => (
                       <div
                         key={`${line.name}-${line.code ?? ""}`}
-                        className="flex justify-between text-sm text-green-600"
+                        className="flex justify-between text-sm text-gray-700"
                       >
                         <span>
                           {line.name}
@@ -920,12 +931,18 @@ export default function CheckoutPage() {
                           ? "בחר אזור"
                           : "Select zone"
                       ) : isFreeShipping ? (
-                        <span className="text-green-600">{t("cart.freeShipping")}</span>
+                        <span className="text-gray-700">{t("cart.freeShipping")}</span>
                       ) : (
                         formatPrice(shipping, locale)
                       )}
                     </span>
                   </div>
+                  {taxAmount > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">{t("cart.tax")} ({taxRate}%)</span>
+                      <span>{formatPrice(taxAmount, locale)}</span>
+                    </div>
+                  )}
                   {formData.giftWrap && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">{t("cart.giftWrap")}</span>
@@ -933,7 +950,7 @@ export default function CheckoutPage() {
                     </div>
                   )}
                   {freeShippingGap > 0 && !appliedCoupon && (
-                    <p className="text-xs text-blue-600">
+                    <p className="text-xs text-gray-700">
                       {locale === "ar"
                         ? `أضف ₪${freeShippingGap.toFixed(0)} للحصول على شحن مجاني!`
                         : locale === "he"
@@ -990,8 +1007,8 @@ export default function CheckoutPage() {
                   </Button>
                 </div>
 
-                <div className="mt-4 rounded-lg bg-green-50 p-3 text-center">
-                  <p className="text-sm font-medium text-green-800">
+                <div className="mt-4 rounded-lg bg-gray-100 p-3 text-center">
+                  <p className="text-sm font-medium text-gray-900">
                     {locale === "ar"
                       ? "💵 ادفع فقط عند استلام طلبك"
                       : locale === "he"

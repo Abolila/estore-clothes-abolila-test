@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
@@ -44,11 +43,11 @@ async function searchProducts(query: string, locale: string, filters: SearchFilt
     },
   });
 
-  let filtered = products.filter(product => {
+  const filtered = products.filter(product => {
     const translation = product.translations[0];
     const name = translation?.name?.toLowerCase() || '';
     const description = translation?.description?.toLowerCase() || '';
-    const categoryName = product.category.translations[0]?.name?.toLowerCase() || '';
+    const categoryName = product.category?.translations[0]?.name?.toLowerCase() || '';
     
     const normalizedName = normalizeArabic(name);
     const normalizedDesc = normalizeArabic(description);
@@ -63,15 +62,15 @@ async function searchProducts(query: string, locale: string, filters: SearchFilt
 
     if (!matchesQuery) return false;
 
-    if (filters.category && product.category.slug !== filters.category) {
+    if (filters.category && product.category?.slug !== filters.category) {
       return false;
     }
 
-    if (filters.minPrice && product.price < Number(filters.minPrice)) {
+    if (filters.minPrice && Number(product.price) < Number(filters.minPrice)) {
       return false;
     }
 
-    if (filters.maxPrice && product.price > Number(filters.maxPrice)) {
+    if (filters.maxPrice && Number(product.price) > Number(filters.maxPrice)) {
       return false;
     }
 
@@ -105,8 +104,15 @@ async function searchProducts(query: string, locale: string, filters: SearchFilt
   const total = filtered.length;
   const paginatedProducts = filtered.slice(skip, skip + perPage);
 
+  // Prisma Decimal cannot cross the server→client boundary: send plain numbers.
+  const plain = paginatedProducts.map((p) => ({
+    ...p,
+    price: Number(p.price),
+    comparePrice: p.comparePrice != null ? Number(p.comparePrice) : null,
+  }));
+
   return {
-    products: paginatedProducts,
+    products: plain,
     total,
     page,
     perPage,
@@ -140,7 +146,7 @@ async function getFilterConfig(locale: string) {
     });
   });
   const colors = Array.from(colorMap.entries()).map(([name, hex]) => ({ name, hex }));
-  const prices = products.map(p => p.price);
+  const prices = products.map(p => Number(p.price));
 
   return {
     categories: categories.map(c => ({
@@ -240,7 +246,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
               {totalPages > 1 && (
                 <div className="flex justify-center gap-2 mt-12">
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
-                    const params = new URLSearchParams(searchParams as Record<string, string>);
+                    const params = new URLSearchParams(resolvedSearchParams as Record<string, string>);
                     params.set('page', String(pageNum));
                     return (
                       <Link
@@ -263,7 +269,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
         ) : (
           <div className="text-center py-16">
             <p className="text-primary-500 text-lg mb-4">
-              No products found matching "{query}"
+              No products found matching &quot;{query}&quot;
             </p>
             <p className="text-primary-400 mb-8">
               Try checking your spelling or using more general terms

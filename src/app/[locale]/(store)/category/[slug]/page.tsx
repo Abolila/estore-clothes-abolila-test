@@ -1,8 +1,8 @@
-// @ts-nocheck
 import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import ProductCard from '@/components/product/ProductCard';
 import FilterSidebar from '@/components/filters/FilterSidebar';
@@ -58,7 +58,7 @@ async function getProducts(
   const perPage = 12;
   const skip = (page - 1) * perPage;
 
-  const where: any = { status: 'ACTIVE' };
+  const where: Prisma.ProductWhereInput & { price?: { gte?: number; lte?: number } } = { status: 'ACTIVE' };
   
   if (categorySlug !== 'all') {
     const category = await prisma.category.findUnique({ where: { slug: categorySlug } });
@@ -96,7 +96,7 @@ async function getProducts(
     where.variants = { some: { stock: { gt: 0 } } };
   }
 
-  let orderBy: any = { createdAt: 'desc' };
+  let orderBy: Prisma.ProductOrderByWithRelationInput = { createdAt: 'desc' };
   switch (filters.sort) {
     case 'price-asc':
       orderBy = { price: 'asc' };
@@ -124,7 +124,13 @@ async function getProducts(
     prisma.product.count({ where }),
   ]);
 
-  return { products, total, page, perPage, totalPages: Math.ceil(total / perPage) };
+  // Prisma Decimal cannot cross the server→client boundary: send plain numbers.
+  const plain = products.map((p) => ({
+    ...p,
+    price: Number(p.price),
+    comparePrice: p.comparePrice != null ? Number(p.comparePrice) : null,
+  }));
+  return { products: plain, total, page, perPage, totalPages: Math.ceil(total / perPage) };
 }
 
 async function getFilterConfig(locale: string) {
@@ -153,7 +159,7 @@ async function getFilterConfig(locale: string) {
     });
   });
   const colors = Array.from(colorMap.entries()).map(([name, hex]) => ({ name, hex }));
-  const prices = products.map(p => p.price);
+  const prices = products.map(p => Number(p.price));
 
   return {
     categories: categories.map(c => ({
@@ -207,7 +213,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       {/* Category Header */}
       <CategoryHeader
         name={translation?.name || category.slug}
-        description={translation?.description}
+        description={(translation as { description?: string } | undefined)?.description}
         productCount={total}
         subcategories={category.children?.map(c => ({
           slug: c.slug,
@@ -243,7 +249,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                 Showing {products.length} of {total} products
               </p>
               <Suspense fallback={null}>
-                <SortSelect defaultValue={searchParams.sort || 'newest'} />
+                <SortSelect defaultValue={resolvedSearchParams.sort || 'newest'} />
               </Suspense>
             </div>
 
@@ -267,7 +273,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                       <Link
                         key={pageNum}
                         href={`/${locale}/category/${slug}?page=${pageNum}${
-                          searchParams.sort ? `&sort=${searchParams.sort}` : ''
+                          resolvedSearchParams.sort ? `&sort=${resolvedSearchParams.sort}` : ''
                         }`}
                         className={`w-10 h-10 flex items-center justify-center rounded-lg transition-colors ${
                           pageNum === page

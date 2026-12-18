@@ -100,6 +100,7 @@ export const orderSchema = z.object({
 export const orderStatusSchema = z.object({
   status: z.enum([
     'NEW',
+    'PENDING',
     'CONFIRMED',
     'PREPARING',
     'OUT_FOR_DELIVERY',

@@ -1,18 +1,35 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, ArrowLeft, Truck, Banknote, Shirt } from "lucide-react";
+import { hero, homeCategories } from "@/config/store.config";
+import { prisma } from "@/lib/prisma";
+import { publishedProductWhere } from "@/lib/product-queries";
+import ProductCard from "@/components/product/ProductCard";
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
 }
 
-const heroScenes = [
-  "/images/hero/scene-studio.svg",
-  "/images/hero/scene-arches.svg",
-  "/images/hero/scene-shoe.svg",
-];
+const heroScenes = hero.scenes.map((s) => s.src);
+const categories = homeCategories.map((c) => c.key);
 
-const categories = ["men", "women", "kids", "shoes"] as const;
+async function loadFeatured(locale: string) {
+  const rows = await prisma.product.findMany({
+    where: { ...publishedProductWhere, featured: true },
+    include: {
+      translations: { where: { locale } },
+      images: { orderBy: { position: "asc" }, take: 2 },
+      variants: true,
+    },
+    orderBy: { createdAt: "desc" },
+    take: 8,
+  });
+  return rows.map((p) => ({
+    ...p,
+    price: Number(p.price),
+    comparePrice: p.comparePrice != null ? Number(p.comparePrice) : null,
+  }));
+}
 
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params;
@@ -36,6 +53,14 @@ export default async function HomePage({ params }: HomePageProps) {
     { icon: Truck, title: t("home.whyDelivery"), desc: t("home.whyDeliveryDesc") },
     { icon: Banknote, title: t("home.whyCod"), desc: t("home.whyCodDesc") },
   ];
+
+  // Featured products from the DB; the page still renders if the DB is unreachable.
+  let featured: Awaited<ReturnType<typeof loadFeatured>> = [];
+  try {
+    featured = await loadFeatured(locale);
+  } catch {
+    featured = [];
+  }
 
   return (
     <div>
@@ -123,7 +148,7 @@ export default async function HomePage({ params }: HomePageProps) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`/images/categories/${key}.svg`}
+                src={homeCategories.find((c) => c.key === key)?.image}
                 alt=""
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy"
@@ -137,6 +162,39 @@ export default async function HomePage({ params }: HomePageProps) {
       </section>
 
       {/* Why us: calm, three columns */}
+      {featured.length > 0 && (
+        <section className="container-store py-[55px]">
+          <div className="mb-[34px] flex items-end justify-between gap-4">
+            <h2 className="text-fib-xl font-bold">{t("home.featuredTitle")}</h2>
+            <Link href={`/${locale}/products`} className="link-underline text-sm font-semibold">
+              {t("home.viewAll")}
+            </Link>
+          </div>
+          <div className="product-grid">
+            {featured.map((product, index) => (
+              <ProductCard key={product.id} product={product} locale={locale} animationDelay={index * 40} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Lookbook teaser */}
+      <section className="bg-black text-white">
+        <div className="container-store flex flex-col items-start justify-between gap-[21px] py-[55px] md:flex-row md:items-center">
+          <div className="max-w-xl">
+            <h2 className="text-fib-xl font-bold">{t("home.lookbookTitle")}</h2>
+            <p className="mt-2 text-gray-300">{t("home.lookbookDesc")}</p>
+          </div>
+          <Link
+            href={`/${locale}/lookbook`}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-[21px] py-[13px] font-semibold text-black transition-colors hover:bg-gray-200"
+          >
+            {t("home.lookbookCta")}
+            <Arrow className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
       <section className="bg-gray-50 py-[55px]">
         <div className="container-store">
           <h2 className="mb-[34px] text-center text-fib-xl font-bold">

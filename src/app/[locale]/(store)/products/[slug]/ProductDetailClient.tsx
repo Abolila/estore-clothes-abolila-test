@@ -180,7 +180,7 @@ export default function ProductDetailClient({
                   <span className="text-xl text-primary-400 line-through">
                     {formatPrice(product.comparePrice)}
                   </span>
-                  <span className="px-2 py-1 bg-red-100 text-red-600 text-sm font-medium rounded">
+                  <span className="px-2 py-1 bg-black text-white text-sm font-medium rounded">
                     Save {formatPrice(product.comparePrice - product.price)}
                   </span>
                 </>
@@ -247,7 +247,7 @@ export default function ProductDetailClient({
                 isOutOfStock
                   ? 'bg-primary-200 text-primary-500 cursor-not-allowed'
                   : addedToCart
-                  ? 'bg-green-500 text-white'
+                  ? 'bg-gray-700 text-white'
                   : 'bg-black text-white hover:bg-primary-800'
               )}
             >
@@ -273,7 +273,7 @@ export default function ProductDetailClient({
               className={cn(
                 'p-4 rounded-lg border transition-all',
                 isWishlisted
-                  ? 'border-red-500 text-red-500 bg-red-50'
+                  ? 'border-black text-black bg-gray-100'
                   : 'border-primary-300 hover:border-black'
               )}
             >
@@ -292,7 +292,7 @@ export default function ProductDetailClient({
 
           {/* Size/selection warning */}
           {sizes.length > 0 && !selectedSize && (
-            <p className="text-sm text-orange-600">
+            <p className="text-sm text-gray-700">
               Please select a size to add to cart
             </p>
           )}
@@ -302,9 +302,9 @@ export default function ProductDetailClient({
             {isOutOfStock ? (
               <span className="text-red-500">● Out of Stock</span>
             ) : availableStock < 5 ? (
-              <span className="text-orange-500">● Only {availableStock} left</span>
+              <span className="text-gray-700">● Only {availableStock} left</span>
             ) : (
-              <span className="text-green-500">● In Stock</span>
+              <span className="text-gray-700">● In Stock</span>
             )}
           </div>
 

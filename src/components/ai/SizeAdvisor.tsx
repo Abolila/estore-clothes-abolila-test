@@ -392,9 +392,9 @@ export default function SizeAdvisor({
                                 key={level}
                                 className={cn(
                                   'w-3 h-3 rounded-full',
-                                  i === 0 && 'bg-green-500',
-                                  i === 1 && (recommendation.confidence !== 'low' ? 'bg-green-500' : 'bg-primary-200'),
-                                  i === 2 && (recommendation.confidence === 'high' ? 'bg-green-500' : 'bg-primary-200')
+                                  i === 0 && 'bg-gray-700',
+                                  i === 1 && (recommendation.confidence !== 'low' ? 'bg-gray-700' : 'bg-primary-200'),
+                                  i === 2 && (recommendation.confidence === 'high' ? 'bg-gray-700' : 'bg-primary-200')
                                 )}
                               />
                             ))}
