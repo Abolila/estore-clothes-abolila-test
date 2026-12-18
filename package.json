@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:seed": "prisma db seed",
-    "test:store": "pnpm exec tsx scripts/permissions-unit.ts && node scripts/full-flow-walkthrough.mjs && node scripts/extended-screen-pass.mjs && node scripts/deep-store-test.mjs && node scripts/exhaustive-ui-api-pass.mjs"
+    "test:store": "pnpm exec tsx scripts/permissions-unit.ts && node scripts/api-auth-negative.mjs && node scripts/full-flow-walkthrough.mjs && node scripts/extended-screen-pass.mjs && node scripts/deep-store-test.mjs && node scripts/exhaustive-ui-api-pass.mjs"
   },
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.10.4",

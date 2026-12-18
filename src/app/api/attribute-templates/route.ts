@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requirePermission } from '@/lib/api-auth';
 
 export async function GET() {
   try {
@@ -20,6 +21,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requirePermission('products.edit');
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const body = await request.json();
     const { slug, name, categorySlug, fields } = body as {

@@ -15,7 +15,7 @@ execSync("npx prisma db push --skip-generate --accept-data-loss", {
   stdio: "inherit",
 });
 
-console.log("publish-db-setup: prisma db seed");
-execSync("npx prisma db seed", { stdio: "inherit" });
+console.log("publish-db-setup: seed if empty catalog");
+execSync("node scripts/seed-if-empty.mjs", { stdio: "inherit" });
 
 console.log("publish-db-setup: done");

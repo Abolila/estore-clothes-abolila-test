@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
@@ -12,8 +13,45 @@ export interface AuthUser {
   role: string;
 }
 
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+const JWT_SECRET_SETTING = "jwt_secret";
 const TOKEN_EXPIRY = "7d";
+
+const jwtCache = globalThis as unknown as {
+  jwtSecret?: string;
+  jwtDevSecret?: string;
+};
+
+async function resolveJwtSecret(): Promise<string> {
+  if (jwtCache.jwtSecret) return jwtCache.jwtSecret;
+
+  const fromEnv = process.env.JWT_SECRET?.trim();
+  if (fromEnv) {
+    jwtCache.jwtSecret = fromEnv;
+    return fromEnv;
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    jwtCache.jwtDevSecret ??= randomBytes(32).toString("hex");
+    return jwtCache.jwtDevSecret;
+  }
+
+  const row = await prisma.settings.findUnique({
+    where: { key: JWT_SECRET_SETTING },
+  });
+  if (row?.value) {
+    jwtCache.jwtSecret = row.value;
+    return row.value;
+  }
+
+  const generated = randomBytes(32).toString("hex");
+  await prisma.settings.upsert({
+    where: { key: JWT_SECRET_SETTING },
+    create: { key: JWT_SECRET_SETTING, value: generated },
+    update: {},
+  });
+  jwtCache.jwtSecret = generated;
+  return generated;
+}
 
 export interface JWTPayload {
   userId: string;
@@ -32,13 +70,15 @@ export async function verifyPassword(
   return bcrypt.compare(password, hashedPassword);
 }
 
-export function generateToken(payload: JWTPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: TOKEN_EXPIRY });
+export async function generateToken(payload: JWTPayload): Promise<string> {
+  const secret = await resolveJwtSecret();
+  return jwt.sign(payload, secret, { expiresIn: TOKEN_EXPIRY });
 }
 
-export function verifyToken(token: string): JWTPayload | null {
+export async function verifyToken(token: string): Promise<JWTPayload | null> {
   try {
-    return jwt.verify(token, JWT_SECRET) as JWTPayload;
+    const secret = await resolveJwtSecret();
+    return jwt.verify(token, secret) as JWTPayload;
   } catch {
     return null;
   }
@@ -50,7 +90,7 @@ export async function getCurrentUser(): Promise<Omit<User, "password"> | null> {
 
   if (!token) return null;
 
-  const payload = verifyToken(token);
+  const payload = await verifyToken(token);
   if (!payload) return null;
 
   const user = await prisma.user.findUnique({

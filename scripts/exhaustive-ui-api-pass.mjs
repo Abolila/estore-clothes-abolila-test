@@ -83,6 +83,29 @@ const authOrders = await timedFetch('/api/orders?limit=2', { headers: adminH })
 if (!authOrders.res?.ok) note('api', `GET /api/orders auth ${authOrders.res?.status}`)
 
 stats.apisHit++
+const unauthProductPost = await timedFetch('/api/products', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ slug: 'x', price: 1 }),
+})
+if (unauthProductPost.res?.status !== 401) {
+  note('security', `POST /api/products without auth expected 401 got ${unauthProductPost.res?.status}`)
+}
+
+stats.apisHit++
+const unauthTranslationPost = await timedFetch('/api/translations', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ key: 'x', locale: 'en', value: 'y' }),
+})
+if (unauthTranslationPost.res?.status !== 401) {
+  note(
+    'security',
+    `POST /api/translations without auth expected 401 got ${unauthTranslationPost.res?.status}`,
+  )
+}
+
+stats.apisHit++
 const staffCampaigns = await timedFetch('/api/admin/campaigns', { headers: staffH })
 if (staffCampaigns.res?.status !== 403) {
   note('rbac', `staff GET campaigns expected 403 got ${staffCampaigns.res?.status}`)

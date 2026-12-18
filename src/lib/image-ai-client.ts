@@ -1,5 +1,13 @@
 const DEFAULT_TIMEOUT_MS = 4000
 
+function imageAiRequestInit(init?: RequestInit): RequestInit {
+  const key = process.env.IMAGE_AI_API_KEY?.trim()
+  if (!key) return init ?? {}
+  const headers = new Headers(init?.headers)
+  headers.set('x-image-ai-api-key', key)
+  return { ...init, headers }
+}
+
 export function getImageAiBaseUrl(): string {
   return (
     process.env.IMAGE_AI_URL ||
@@ -49,11 +57,14 @@ export async function fetchImageAiJson<T>(
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS)
   try {
-    const res = await fetch(`${base}${path}`, {
-      ...init,
-      signal: controller.signal,
-      cache: 'no-store',
-    })
+    const res = await fetch(
+      `${base}${path}`,
+      imageAiRequestInit({
+        ...init,
+        signal: controller.signal,
+        cache: 'no-store',
+      }),
+    )
     clearTimeout(timer)
     if (!res.ok) {
       const text = await res.text().catch(() => '')
@@ -82,7 +93,10 @@ export async function fetchImageAiBuffer(
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 30000)
   try {
-    const res = await fetch(`${base}${path}`, { signal: controller.signal })
+    const res = await fetch(
+      `${base}${path}`,
+      imageAiRequestInit({ signal: controller.signal }),
+    )
     clearTimeout(timer)
     if (!res.ok) {
       return { ok: false, error: `HTTP ${res.status}` }

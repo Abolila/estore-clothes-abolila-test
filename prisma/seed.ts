@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
@@ -670,55 +671,76 @@ async function main() {
 
   console.log('✓ Created products with variants and outfit metadata');
 
-  // Admin & staff (demo passwords — change before production)
+  const productionSeed = process.env.NODE_ENV === 'production';
   console.log('Seeding admin users...');
-  const demoUsers: Array<{
-    email: string;
-    password: string;
-    name: string;
-    role: 'ADMIN' | 'STAFF';
-  }> = [
-    {
-      email: 'admin@abolila-store.com',
-      password: 'admin123456',
-      name: 'AboLila Admin',
-      role: 'ADMIN',
-    },
-  ];
-  for (const u of demoUsers) {
-    const password = await hashPassword(u.password);
-    await prisma.user.upsert({
-      where: { email: u.email },
-      update: { password, name: u.name, role: u.role },
-      create: { email: u.email, password, name: u.name, role: u.role },
-    });
-    console.log(`✓ User ${u.email} (${u.role}) — password: ${u.password}`);
-  }
 
-  // Legacy aliases used by some browser verify scripts
-  const legacyAdminHash = await hashPassword('admin123');
-  await prisma.user.upsert({
-    where: { email: 'admin@abolila.com' },
-    update: { password: legacyAdminHash, name: 'Admin', role: 'ADMIN' },
-    create: {
-      email: 'admin@abolila.com',
-      password: legacyAdminHash,
-      name: 'Admin',
-      role: 'ADMIN',
-    },
-  });
-  const staffHash = await hashPassword('staff123');
-  await prisma.user.upsert({
-    where: { email: 'staff@abolila.com' },
-    update: { password: staffHash, name: 'Staff', role: 'STAFF' },
-    create: {
-      email: 'staff@abolila.com',
-      password: staffHash,
-      name: 'Staff',
-      role: 'STAFF',
-    },
-  });
-  console.log('✓ Legacy admin@abolila.com / admin123 and staff@abolila.com / staff123');
+  if (productionSeed) {
+    const existingAdmins = await prisma.user.count({ where: { role: 'ADMIN' } });
+    if (existingAdmins === 0) {
+      const bootstrapPassword = randomBytes(24).toString('base64url');
+      const password = await hashPassword(bootstrapPassword);
+      await prisma.user.create({
+        data: {
+          email: 'admin@abolila-store.com',
+          password,
+          name: 'AboLila Admin',
+          role: 'ADMIN',
+        },
+      });
+      console.log(
+        '✓ Bootstrap admin admin@abolila-store.com (password generated at seed; not logged)',
+      );
+    } else {
+      console.log('✓ Admin users already exist — skipped bootstrap');
+    }
+  } else {
+    const demoUsers: Array<{
+      email: string;
+      password: string;
+      name: string;
+      role: 'ADMIN' | 'STAFF';
+    }> = [
+      {
+        email: 'admin@abolila-store.com',
+        password: 'admin123456',
+        name: 'AboLila Admin',
+        role: 'ADMIN',
+      },
+    ];
+    for (const u of demoUsers) {
+      const password = await hashPassword(u.password);
+      await prisma.user.upsert({
+        where: { email: u.email },
+        update: { password, name: u.name, role: u.role },
+        create: { email: u.email, password, name: u.name, role: u.role },
+      });
+      console.log(`✓ User ${u.email} (${u.role}) — password: ${u.password}`);
+    }
+
+    const legacyAdminHash = await hashPassword('admin123');
+    await prisma.user.upsert({
+      where: { email: 'admin@abolila.com' },
+      update: { password: legacyAdminHash, name: 'Admin', role: 'ADMIN' },
+      create: {
+        email: 'admin@abolila.com',
+        password: legacyAdminHash,
+        name: 'Admin',
+        role: 'ADMIN',
+      },
+    });
+    const staffHash = await hashPassword('staff123');
+    await prisma.user.upsert({
+      where: { email: 'staff@abolila.com' },
+      update: { password: staffHash, name: 'Staff', role: 'STAFF' },
+      create: {
+        email: 'staff@abolila.com',
+        password: staffHash,
+        name: 'Staff',
+        role: 'STAFF',
+      },
+    });
+    console.log('✓ Legacy admin@abolila.com / admin123 and staff@abolila.com / staff123');
+  }
 
   console.log('Seeding delivery zones...');
   const westBank = await prisma.deliveryZone.create({
@@ -920,7 +942,9 @@ async function main() {
   console.log('\n✅ Database seeded successfully!');
   console.log('   - 5 categories, 11 ACTIVE products with images & variants');
   console.log('   - Delivery zones, coupons, campaigns, gift wrap');
-  console.log('   - Admin: admin@abolila-store.com / admin123456');
+  if (!productionSeed) {
+    console.log('   - Admin: admin@abolila-store.com / admin123456');
+  }
   console.log('   - UI translations for ar, en, he');
   console.log('\nRun `pnpm dev` then open http://localhost:3000/ar');
 }

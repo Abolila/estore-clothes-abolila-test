@@ -12,12 +12,13 @@ All features work on CPU without GPU requirements.
 
 import asyncio
 import os
+import secrets
 import uuid
 from datetime import datetime
 from enum import Enum
 from typing import Dict, List, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile, BackgroundTasks
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile, BackgroundTasks, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, JSONResponse
 from pydantic import BaseModel, Field
@@ -60,6 +61,39 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+PUBLIC_PATHS = frozenset({"/health", "/docs", "/redoc", "/openapi.json"})
+
+
+def _client_api_key(request: Request) -> str:
+    header_key = request.headers.get("x-image-ai-api-key", "").strip()
+    if header_key:
+        return header_key
+    auth = request.headers.get("authorization", "").strip()
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    return ""
+
+
+@app.middleware("http")
+async def require_image_ai_api_key(request: Request, call_next):
+    path = request.url.path
+    if path in PUBLIC_PATHS or not path.startswith("/api/"):
+        return await call_next(request)
+
+    expected = os.getenv("IMAGE_AI_API_KEY", "").strip()
+    if not expected:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "IMAGE_AI_API_KEY is not configured"},
+        )
+
+    provided = _client_api_key(request)
+    if not provided or not secrets.compare_digest(provided, expected):
+        return JSONResponse(status_code=401, content={"detail": "Unauthorized"})
+
+    return await call_next(request)
+
 
 model_registry = get_model_registry()
 background_removal = BackgroundRemovalService()
