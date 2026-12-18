@@ -105,7 +105,7 @@ export default function ProductBadges({
     activeBadges.push(
       <span 
         key="custom" 
-        className={cn(badgeBase, badges.customBadgeColor || 'bg-purple-500 text-white')}
+        className={cn(badgeBase, badges.customBadgeColor || 'bg-gray-900 text-white')}
       >
         {badges.customBadge}
       </span>

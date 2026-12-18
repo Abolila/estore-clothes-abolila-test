@@ -4,6 +4,7 @@ import { loadCheckoutDiscountContext } from "@/lib/load-checkout-discounts";
 import { getFreeShippingThreshold, qualifiesForFreeShipping } from "@/lib/free-shipping";
 import { quoteDeliveryFee } from "@/lib/delivery-pricing";
 import type { CartItem } from "@/lib/discounts";
+import { resolveCustomerOrderStats } from "@/lib/customer-order-stats";
 
 export async function POST(request: NextRequest) {
   try {
@@ -26,10 +27,15 @@ export async function POST(request: NextRequest) {
     }
 
     const ctx = await loadCheckoutDiscountContext(couponCode);
+    const stats = await resolveCustomerOrderStats({
+      sessionId: typeof body.sessionId === "string" ? body.sessionId : "guest",
+      customerId: body.customerId ?? null,
+      phone: body.phone ?? deliveryInput.phone ?? null,
+    });
     const customer = {
-      sessionId: body.sessionId ?? "guest",
-      orderCount: body.orderCount ?? 0,
-      isFirstOrder: (body.orderCount ?? 0) === 0,
+      sessionId: typeof body.sessionId === "string" ? body.sessionId : "guest",
+      orderCount: stats.orderCount,
+      isFirstOrder: stats.isFirstOrder,
       couponUsageCount: new Map<string, number>(),
     };
 

@@ -17,7 +17,10 @@ export function getImageAiBaseUrl(): string | null {
 export function imageAiAuthHeaders(): Record<string, string> {
   const key = process.env.IMAGE_AI_API_KEY?.trim()
   if (!key) return {}
-  return { Authorization: `Bearer ${key}` }
+  return {
+    Authorization: `Bearer ${key}`,
+    'x-image-ai-api-key': key,
+  }
 }
 
 export interface ImageAiHealth {
