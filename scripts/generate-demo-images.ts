@@ -98,9 +98,23 @@ function frame(inner: string, bg: "studio" | "dark" | "arches", label: string) {
 }
 
 const outP = join("public", "images", "products"),
-  outL = join("public", "images", "lookbook");
+  outL = join("public", "images", "lookbook"),
+  outC = join("public", "images", "categories");
 mkdirSync(outP, { recursive: true });
 mkdirSync(outL, { recursive: true });
+mkdirSync(outC, { recursive: true });
+
+/** Category tile art (men/women/kids/shoes/accessories) — regenerated with the catalog. */
+const CATEGORY_ART: Record<string, string> = {
+  men: frame(SHAPES.jacket("#F5F5F5"), "dark", "Men"),
+  women: frame(SHAPES.dress("#F2EDE4"), "dark", "Women"),
+  kids: frame(SHAPES.hoodie("#E8E8E8"), "dark", "Kids"),
+  shoes: frame(SHAPES.sneaker("#F5F5F5"), "dark", "Shoes"),
+  accessories: frame(SHAPES.bag("#CDBFA7"), "dark", "Accessories"),
+};
+for (const [slug, svg] of Object.entries(CATEGORY_ART)) {
+  writeFileSync(join(outC, `${slug}.svg`), svg);
+}
 
 let n = 0;
 for (const p of demoProducts) {
@@ -134,4 +148,4 @@ mediaStyles.forEach((m, i) => {
   );
   n++;
 });
-console.log(`✓ generated ${n} images → ${outP}, ${outL}`);
+console.log(`✓ generated ${n} product/lookbook images + ${Object.keys(CATEGORY_ART).length} category tiles → ${outP}, ${outL}, ${outC}`);

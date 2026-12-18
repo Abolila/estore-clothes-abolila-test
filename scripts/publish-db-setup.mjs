@@ -44,10 +44,12 @@ try {
       cwd: process.cwd(),
     }).trim();
     const n = Number(count);
-    if (!Number.isFinite(n) || n === 0) {
+    // Seed when empty OR still on the old tiny demo catalog (< 100).
+    const MIN_CATALOG = 100;
+    if (!Number.isFinite(n) || n < MIN_CATALOG) {
       needsSeed = true;
       console.log(
-        `publish-db-setup: products count=${count || "0"} — seeding demo catalog`,
+        `publish-db-setup: products count=${count || "0"} (< ${MIN_CATALOG}) — seeding demo catalog`,
       );
     } else {
       console.log(`publish-db-setup: products count=${n} — skip seed`);

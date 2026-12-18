@@ -9,7 +9,7 @@ import FilterSidebar from '@/components/filters/FilterSidebar';
 import CategoryHeader from './CategoryHeader';
 import SortSelect from '@/components/catalog/SortSelect';
 import { getSeoMessages, categoryMetadata } from '@/lib/seo';
-import { filterFacets } from '@/config/store.config';
+import { categories as configCategories, filterFacets } from '@/config/store.config';
 import {
   buildProductOrderBy,
   buildProductWhere,
@@ -24,7 +24,18 @@ interface Props {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-async function getCategory(slug: string, locale: string) {
+type CategoryView = {
+  id: string;
+  slug: string;
+  translations: { name: string; description?: string }[];
+  children?: {
+    slug: string;
+    translations: { name: string }[];
+    _count?: { products: number };
+  }[];
+};
+
+async function getCategory(slug: string, locale: string): Promise<CategoryView | null> {
   if (slug === 'all') {
     return {
       id: 'all',
@@ -34,66 +45,106 @@ async function getCategory(slug: string, locale: string) {
     };
   }
 
-  return prisma.category.findUnique({
-    where: { slug },
-    include: {
-      translations: { where: { locale } },
-      children: {
+  try {
+    const row = await prisma.category.findUnique({
+      where: { slug },
+      include: {
+        translations: { where: { locale } },
+        children: {
+          include: {
+            translations: { where: { locale } },
+            _count: { select: { products: true } },
+          },
+        },
+      },
+    });
+    if (row) return row;
+  } catch (err) {
+    console.error('category lookup failed:', err);
+  }
+
+  // Known store categories must never 404 when the DB is empty / unreachable.
+  const fromConfig = configCategories.find((c) => c.slug === slug);
+  if (!fromConfig) return null;
+  const name =
+    (fromConfig.name as Record<string, string>)[locale] || fromConfig.name.en;
+  return {
+    id: `config-${slug}`,
+    slug,
+    translations: [{ name }],
+    children: [],
+  };
+}
+
+async function getFilterConfig(locale: string) {
+  try {
+    const [categories, products] = await Promise.all([
+      prisma.category.findMany({
+        where: { parentId: null },
         include: {
           translations: { where: { locale } },
           _count: { select: { products: true } },
         },
-      },
-    },
-  });
-}
+      }),
+      prisma.product.findMany({
+        where: { status: 'ACTIVE' },
+        select: {
+          price: true,
+          variants: { select: { size: true, color: true, colorHex: true } },
+        },
+      }),
+    ]);
 
-async function getFilterConfig(locale: string) {
-  const [categories, products] = await Promise.all([
-    prisma.category.findMany({
-      where: { parentId: null },
-      include: {
-        translations: { where: { locale } },
-        _count: { select: { products: true } },
-      },
-    }),
-    prisma.product.findMany({
-      where: { status: 'ACTIVE' },
-      select: {
-        price: true,
-        variants: { select: { size: true, color: true, colorHex: true } },
-      },
-    }),
-  ]);
-
-  const sizes = Array.from(
-    new Set(products.flatMap((p) => p.variants.map((v) => v.size).filter(Boolean) as string[])),
-  );
-  const colorMap = new Map<string, string>();
-  products.forEach((p) => {
-    p.variants.forEach((v) => {
-      if (v.color && v.colorHex) colorMap.set(v.color, v.colorHex);
+    const sizes = Array.from(
+      new Set(products.flatMap((p) => p.variants.map((v) => v.size).filter(Boolean) as string[])),
+    );
+    const colorMap = new Map<string, string>();
+    products.forEach((p) => {
+      p.variants.forEach((v) => {
+        if (v.color && v.colorHex) colorMap.set(v.color, v.colorHex);
+      });
     });
-  });
-  const prices = products.map((p) => Number(p.price));
+    const prices = products.map((p) => Number(p.price));
 
-  return {
-    categories: categories.map((c) => ({
-      slug: c.slug,
-      name: c.translations[0]?.name || c.slug,
-      count: c._count.products,
-    })),
-    sizes,
-    colors: Array.from(colorMap.entries()).map(([name, hex]) => ({ name, hex })),
-    priceRange: {
-      min: prices.length ? Math.min(...prices) : 0,
-      max: prices.length ? Math.max(...prices) : 1000,
-    },
-    styles: [...filterFacets.styles],
-    materials: [...filterFacets.materials],
-    fits: [...filterFacets.fits],
-    seasons: [...filterFacets.seasons],
-  };
+    return {
+      categories: (categories.length
+        ? categories.map((c) => ({
+            slug: c.slug,
+            name: c.translations[0]?.name || c.slug,
+            count: c._count.products,
+          }))
+        : configCategories.map((c) => ({
+            slug: c.slug,
+            name: (c.name as Record<string, string>)[locale] || c.name.en,
+            count: 0,
+          }))),
+      sizes,
+      colors: Array.from(colorMap.entries()).map(([name, hex]) => ({ name, hex })),
+      priceRange: {
+        min: prices.length ? Math.min(...prices) : 0,
+        max: prices.length ? Math.max(...prices) : 1000,
+      },
+      styles: [...filterFacets.styles],
+      materials: [...filterFacets.materials],
+      fits: [...filterFacets.fits],
+      seasons: [...filterFacets.seasons],
+    };
+  } catch {
+    return {
+      categories: configCategories.map((c) => ({
+        slug: c.slug,
+        name: (c.name as Record<string, string>)[locale] || c.name.en,
+        count: 0,
+      })),
+      sizes: [] as string[],
+      colors: [] as { name: string; hex: string }[],
+      priceRange: { min: 0, max: 1000 },
+      styles: [...filterFacets.styles],
+      materials: [...filterFacets.materials],
+      fits: [...filterFacets.fits],
+      seasons: [...filterFacets.seasons],
+    };
+  }
 }
 
 function buildPageHref(
