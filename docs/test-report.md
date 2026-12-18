@@ -23,7 +23,7 @@ Brand: **أبوليلى** / **AboLila** / **אבוליילי**. Checkout: **cash
 
 Screenshots: `/opt/cursor/artifacts/catalog-100/` (home, products+filters, PDP, cart, checkout, admin dashboard/products × ar/en/he × desktop/mobile).
 
-Still after merge to main: live republish + seed if empty; tag `stable-2026-12-18.N`.
+Merged PR #31 → tag `stable-2026-12-18.11`. Live republish pending Auto-Publish confirmation if a prior publish was in flight.
 
 ---
 
