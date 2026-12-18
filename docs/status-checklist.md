@@ -64,5 +64,8 @@ Legend: ✅ done + checked here · 🟡 done in code, NOT tested (needs DB: run 
 ---
 ## UPDATE (later on 2026-12-18) — implemented by Claude, all **untested against a database**
 ✅ code written + `tsc` clean + i18n parity (384 keys): schema sync (DeliveryCompany, OrderStatusHistory, OrderCashCollection, Settlement, StockLog, CustomerAddress, ReturnRequest, MediaAsset, SocialPost, regional `taxRate`), per-region tax in checkout + order, delivery-companies CRUD, settlements, reports, customers, inventory (+stock logs), returns (public form + admin), media approval queue, social posts (approve -> publish via Meta Graph, env tokens), Lookbook page, footer social/WhatsApp from config, config-driven home/demo data (`src/config/store.config.ts`), 55 generated local images, idempotent demo seed, order-status/cancel/audit bug fixes, PDP/category/search crash fixes, duplicate-product rewrite.
-❌ still open: run build/seed/test:store (Prompt 1-2), visual QA on DB pages (3), click-everything (4), remove 15 remaining `@ts-nocheck` + lint debt (5), ~128 hardcoded locale strings (6), security review (7), real photos + AI image service (8), WhatsApp notifications/pixels/TikTok (9), customer account pages (address book/order history UI), invoice PDF.
-Prompts for Cursor: `docs/CURSOR_PROMPTS.md`.
+### PATH A verify (Cursor, 18 Dec 2026) — Prompt 1 **done**
+✅ `prisma db push` + `db:seed` + `images:demo` + `db:seed:demo` + `pnpm build` + `pnpm test:store` all green on `claude/live-store-fixes`.
+✅ Settlements/delivery-companies are real APIs (tests updated; no longer documented as 501 stubs).
+❌ still open: Prompt 2 full money Playwright walk extras, visual/contrast (3), click-everything (4), remove remaining `@ts-nocheck` (~11) + lint (5), hardcoded locale strings (6), deeper security (7), real photos + AI (8), WhatsApp/pixels/TikTok (9), customer account pages, invoice PDF.
+Prompts: `docs/CURSOR_PROMPTS.md`.
