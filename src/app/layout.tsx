@@ -12,7 +12,6 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <>{children}</>
-  );
+  // Fonts belong in [locale]/layout <head> (document that owns <html>).
+  return <>{children}</>;
 }

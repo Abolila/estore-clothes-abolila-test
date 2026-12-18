@@ -30,7 +30,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} dir={direction} className="h-full">
       <head>
-        {/* Fonts live in <head> of the document that owns <html> (links in the root fragment broke hydration). */}
+        {/* Fonts in <head> of the document that owns <html> (root-fragment links broke hydration). */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

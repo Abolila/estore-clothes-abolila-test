@@ -41,8 +41,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     setItems(loadCartFromStorage());
     setIsLoaded(true);
-    // Only update when the stored cart really differs. saveCart() below dispatches this same event,
-    // so an unconditional setItems() caused an infinite render loop that froze hydration (nothing clickable).
+    // Only update when the stored cart really differs. saveCart() below dispatches
+    // this same event, so an unconditional setItems() caused an infinite render
+    // loop that froze hydration (nothing clickable except rare survivors).
     const sync = () =>
       setItems((prev) => {
         const next = loadCartFromStorage();

@@ -66,7 +66,7 @@ export default async function HomePage({ params }: HomePageProps) {
     <div>
       {/* Brand-first, full-bleed hero: one composition, slow crossfading scenes */}
       <section className="relative min-h-[78vh] overflow-hidden bg-neutral-900 text-white">
-        <div className="absolute inset-0" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           {heroScenes.map((src) => (
             <div key={src} className="hero-slide">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -75,7 +75,7 @@ export default async function HomePage({ params }: HomePageProps) {
           ))}
         </div>
         <div
-          className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/25"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/25"
           aria-hidden="true"
         />
         <div className="container-store relative flex min-h-[78vh] flex-col justify-end gap-5 pb-[55px] pt-[89px]">

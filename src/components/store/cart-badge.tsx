@@ -2,20 +2,21 @@
 
 import { ShoppingCart } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-export function CartBadge() {
+/** Icon + count for cart. Render inside a Link — do not nest a <button>. */
+export function CartBadge({ className }: { className?: string }) {
   const { itemCount } = useCart();
 
   return (
-    <Button variant="ghost" size="icon" className="relative">
-      <ShoppingCart className="h-5 w-5" />
+    <span className={cn("relative inline-flex h-11 w-11 items-center justify-center", className)}>
+      <ShoppingCart className="h-5 w-5" aria-hidden="true" />
       {itemCount > 0 && (
         <span className="absolute -end-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black text-xs font-bold text-white">
           {itemCount > 99 ? "99+" : itemCount}
         </span>
       )}
       <span className="sr-only">Cart</span>
-    </Button>
+    </span>
   );
 }
