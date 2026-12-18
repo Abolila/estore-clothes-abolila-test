@@ -4,6 +4,7 @@ export const OUTFIT_SLOTS = [
   'blouse',
   'jacket',
   'shirt',
+  'trousers',
   'shoes',
   'belt',
   'boots',
@@ -138,10 +139,10 @@ export function suggestOutfits(
 
   const coreSlots: OutfitSlot[] =
     gender === 'women'
-      ? ['blouse', 'jacket', 'shoes', 'belt']
+      ? ['blouse', 'trousers', 'jacket', 'shoes', 'belt']
       : gender === 'kids'
-        ? ['shirt', 'shoes']
-        : ['shirt', 'jacket', 'shoes', 'belt'];
+        ? ['shirt', 'trousers', 'shoes']
+        : ['shirt', 'trousers', 'jacket', 'shoes', 'belt'];
 
   const footwareSlot: OutfitSlot = occasions.includes('outdoor') ? 'boots' : 'shoes';
 

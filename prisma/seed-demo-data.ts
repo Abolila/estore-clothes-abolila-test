@@ -10,6 +10,7 @@ import {
   brand, contact, social, regions, deliveryCompanies, categories, coupons, campaigns,
   demoProducts, demoCustomers, demoOrders, demoReturn, mediaStyles, demoSocialPosts,
 } from "../src/config/store.config";
+import { demoProductImageUrls, localLookbookPath } from "../src/config/product-photos";
 
 const prisma = new PrismaClient();
 const money = (n: number) => Math.round(n * 100) / 100;
@@ -42,7 +43,8 @@ async function catalog() {
   }
   console.log(`✓ categories (${categories.length})`);
 
-  for (const p of demoProducts) {
+  for (let pi = 0; pi < demoProducts.length; pi++) {
+    const p = demoProducts[pi];
     const data = {
       price: p.price, comparePrice: p.comparePrice ?? null, categoryId: catId[p.category], status: "ACTIVE" as const,
       featured: !!p.featured, outfitSlot: p.outfitSlot ?? null, gender: p.gender,
@@ -55,7 +57,7 @@ async function catalog() {
         update: { name: p.name[loc], description: p.description[loc] },
         create: { productId: prod.id, locale: loc, name: p.name[loc], description: p.description[loc] },
       });
-    const imgs = [1, 2, 3].map((i) => `/images/products/${p.slug}-${i}.svg`);
+    const imgs = [...demoProductImageUrls(p.shape, pi)];
     for (const c of p.colors) for (const size of p.sizes) {
       const sku = `${skuPart(p.slug)}-${skuPart(c.name)}-${skuPart(size)}`;
       await prisma.productVariant.upsert({
@@ -179,14 +181,21 @@ async function ordersAndOps() {
 
 async function mediaAndSocial() {
   const feat = demoProducts.filter((p) => p.featured);
-  if ((await prisma.mediaAsset.count()) === 0) {
-    for (let i = 0; i < mediaStyles.length; i++) {
-      const m = mediaStyles[i], p = feat[i % feat.length];
-      const prod = await prisma.product.findUnique({ where: { slug: p.slug } });
+  for (let i = 0; i < mediaStyles.length; i++) {
+    const m = mediaStyles[i], p = feat[i % Math.max(feat.length, 1)] ?? demoProducts[i % demoProducts.length];
+    const prod = await prisma.product.findUnique({ where: { slug: p.slug } });
+    const url = localLookbookPath(m.style);
+    const existing = await prisma.mediaAsset.findFirst({ where: { style: m.style, model: "demo-placeholder" } });
+    if (existing) {
+      await prisma.mediaAsset.update({
+        where: { id: existing.id },
+        data: { url, productId: prod?.id ?? existing.productId, prompt: m.prompt.replace("[PRODUCT]", p.name.en) },
+      });
+    } else {
       await prisma.mediaAsset.create({
         data: {
           productId: prod?.id, kind: m.kind, style: m.style, prompt: m.prompt.replace("[PRODUCT]", p.name.en),
-          model: "demo-placeholder", seed: String(1000 + i), url: `/images/lookbook/${m.style}.svg`,
+          model: "demo-placeholder", seed: String(1000 + i), url,
           status: i < 2 ? "APPROVED" : "PENDING",
         },
       });
@@ -197,7 +206,7 @@ async function mediaAndSocial() {
     for (const s of demoSocialPosts)
       await prisma.socialPost.create({ data: { platform: s.platform, caption: s.caption.ar, mediaAssetId: approved?.id, status: "DRAFT" } });
   }
-  console.log(`✓ media assets + social drafts`);
+  console.log(`✓ media assets + social drafts (real lookbook photos)`);
 }
 
 async function main() {

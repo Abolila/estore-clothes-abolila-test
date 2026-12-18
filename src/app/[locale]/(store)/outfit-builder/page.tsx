@@ -11,7 +11,7 @@ const metaByLocale: Record<string, { title: string; description: string }> = {
   en: {
     title: "We'll Style Your Look",
     description:
-      'Mix blouse, jacket, shirt, shoes, belt, and boots by occasion, style, and color.',
+      'Mix blouse, trousers, jacket, shirt, shoes, belt, and boots by occasion, style, and color.',
   },
   ar: {
     title: 'بنسقلك لبستك',
