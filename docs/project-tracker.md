@@ -7,15 +7,14 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 ## AS-32 (18 Dec 2026) — Navbar drawer contrast + dead clicks
 
 - **Drawer:** dark monochrome panel (`bg-neutral-950`) with **white** link text; rendered as a sibling of `<header>` (not a `fixed` child under `backdrop-blur`/`filter`) so it is not clipped to the 64px bar.
-- **Dead clicks root cause:** `CartProvider` infinite loop — `saveCart` dispatched `abolila-cart-updated` → unconditional `setItems` → save again → hydration freeze. Sync now updates only when stored cart differs.
-- Also: fonts moved into `[locale]/layout` `<head>`; header icon controls are plain `Link`s (no nested `<button>`); hero slides `pointer-events-none`.
-- Reconciled with **AS-33** (Claude v2 cart-loop / blur / fonts already on main): keeps loop fix + strengthens drawer UX.
+- Keeps **AS-33** cart-loop / fonts / blur fix from `main`; adds drawer UX + plain `Link` header actions + hero `pointer-events-none`.
 - Verified: `ui-ux-smoke`, `click-everything`, drawer AR white-on-black, desktop Products/Search/Cart navigate.
 - Evidence: `/opt/cursor/artifacts/nav-before-*` + `nav-after-*`; store media `media/navbar-drawer-fix/`.
 
-## AS-33 (18 Dec 2026) — Claude package v2 (dead clicks)
+## AS-33 (18 Dec 2026) — Claude package v2 (dead clicks) ✅ merged
 
-- Merged PR #28: cart provider render-loop fix, fonts in `[locale]/layout` `<head>`, removed header `backdrop-blur`.
+- **PR #28** merged → `main` @ `a36b7c7` / tag `stable-2026-12-18.9` (docs PR #30).
+- Cart provider render-loop fix (header/nav dead clicks), fonts in `[locale]/layout` `<head>`, header `backdrop-blur` removed.
 - Drawer white-on-dark contrast completed in **AS-32**.
 
 ## AS-27 (18 Dec 2026) — Claude live-store-fixes + Prompts 2–7
@@ -42,6 +41,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 
 ## Release tags
 
+- `stable-2026-12-18.9` — AS-33 Claude v2 cart dead-click fix (PR #28)
 - `stable-2026-12-17` — post-merge baseline (delivery + COD checkout on main)
 - `stable-2026-12-18` — campaigns on main + screen-pass fixes
 - `stable-2026-12-18.1` — rich demo seed, cart/checkout fix, test report (see `docs/test-report.md`)
