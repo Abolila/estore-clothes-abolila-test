@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/api-auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const VALID_ACTIONS = [
   "view_product",
@@ -24,6 +25,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "sessionId is required" },
         { status: 400 }
+      );
+    }
+
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      request.headers.get("x-real-ip") ||
+      "unknown";
+    // Allow normal browsing; block obvious flood (per IP+session).
+    const rate = checkRateLimit(`activity:${ip}:${sessionId}`, 300, 15 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many requests" },
+        {
+          status: 429,
+          headers: rate.retryAfterSec
+            ? { "Retry-After": String(rate.retryAfterSec) }
+            : undefined,
+        },
       );
     }
 

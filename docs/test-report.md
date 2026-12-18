@@ -43,8 +43,8 @@ pnpm test:store
 
 | Role | Email | Password |
 |------|-------|----------|
-| Admin (primary) | `admin@abolila-store.com` | `admin123456` |
-| Staff (limited RBAC) | `staff@abolila.com` | `staff123` |
+| Admin (primary) | `admin@abolila-store.com` | `SEED_ADMIN_PASSWORD` or DB-derived |
+| Staff (limited RBAC) | `staff@abolila.com` | `SEED_STAFF_PASSWORD` or DB-derived |
 
 ---
 

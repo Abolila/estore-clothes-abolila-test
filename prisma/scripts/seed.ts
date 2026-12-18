@@ -16,6 +16,10 @@
 
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
+import {
+  getSeedAdminPassword,
+  SEED_ADMIN_EMAIL,
+} from '../../src/lib/seed-admin-password';
 
 const prisma = new PrismaClient();
 
@@ -24,22 +28,21 @@ const SALT_ROUNDS = 12;
 async function main() {
   console.log('🌱 Starting database seed...\n');
 
-  // 1. Create default admin user
+  // 1. Create default admin user (password never logged / never a shipped literal)
   console.log('Creating admin user...');
-  const adminPassword = await bcrypt.hash('admin123456', SALT_ROUNDS);
+  const adminPassword = await bcrypt.hash(getSeedAdminPassword(), SALT_ROUNDS);
   
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@abolila-store.com' },
-    update: {},
+    where: { email: SEED_ADMIN_EMAIL },
+    update: { password: adminPassword },
     create: {
-      email: 'admin@abolila-store.com',
+      email: SEED_ADMIN_EMAIL,
       password: adminPassword,
       name: 'Admin',
       role: 'ADMIN',
     },
   });
-  console.log(`  ✓ Admin user created: ${admin.email}`);
-  console.log('  ⚠️  IMPORTANT: Change the default password immediately!\n');
+  console.log(`  ✓ Admin user created: ${admin.email}\n`);
 
   // 2. Create sample categories
   console.log('Creating categories...');

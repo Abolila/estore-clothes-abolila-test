@@ -1,6 +1,12 @@
 import { chromium } from 'playwright'
 import { mkdir, copyFile } from 'fs/promises'
 import path from 'path'
+import {
+  getSeedAdminPassword,
+  getSeedStaffPassword,
+  SEED_ADMIN_EMAIL,
+  SEED_STAFF_EMAIL,
+} from './seed-admin-password.mjs'
 
 const MEDIA = '/cursor/stores/bc-c3d04a9b-f489-4234-b493-5a41771f8544/media'
 const ART = '/opt/cursor/artifacts'
@@ -21,8 +27,8 @@ async function shot(name) {
 }
 
 await page.goto(`${base}/en/admin/login`)
-await page.fill('input[type="email"]', 'admin@abolila.com')
-await page.fill('input[type="password"]', 'admin123')
+await page.fill('input[type="email"]', SEED_ADMIN_EMAIL)
+await page.fill('input[type="password"]', getSeedAdminPassword())
 await page.click('button[type="submit"]')
 await page.waitForURL(/\/en\/admin(?!\/login)/, { timeout: 15000 })
 await page.waitForLoadState('networkidle')
@@ -44,8 +50,8 @@ await page.waitForSelector('text=AI image variations', { timeout: 15000 })
 const prod = await shot('admin-product-image-variations')
 
 await page.goto(`${base}/en/admin/login`)
-await page.fill('input[type="email"]', 'staff@abolila.com')
-await page.fill('input[type="password"]', 'staff123')
+await page.fill('input[type="email"]', SEED_STAFF_EMAIL)
+await page.fill('input[type="password"]', getSeedStaffPassword())
 await page.click('button[type="submit"]')
 await page.waitForURL(/\/en\/admin(?!\/login)/, { timeout: 15000 })
 const staffNav = await shot('staff-limited-sidebar')

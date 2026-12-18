@@ -5,6 +5,7 @@ import { getFreeShippingThreshold, qualifiesForFreeShipping } from "@/lib/free-s
 import { quoteDeliveryFee } from "@/lib/delivery-pricing";
 import type { CartItem } from "@/lib/discounts";
 import { resolveCustomerOrderStats } from "@/lib/customer-order-stats";
+import { getCurrentUser } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
   try {
@@ -27,9 +28,11 @@ export async function POST(request: NextRequest) {
     }
 
     const ctx = await loadCheckoutDiscountContext(couponCode);
+    // Never trust client-supplied customerId (first-order promo abuse).
+    const sessionUser = await getCurrentUser();
     const stats = await resolveCustomerOrderStats({
       sessionId: typeof body.sessionId === "string" ? body.sessionId : "guest",
-      customerId: body.customerId ?? null,
+      customerId: sessionUser?.id ?? null,
       phone: body.phone ?? deliveryInput.phone ?? null,
     });
     const customer = {

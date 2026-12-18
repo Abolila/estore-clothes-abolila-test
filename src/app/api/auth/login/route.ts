@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword, generateToken, setAuthCookie } from "@/lib/auth";
+import { checkLoginRateLimit } from "@/lib/login-rate-limit";
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,8 +15,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const emailKey = String(email).trim().toLowerCase();
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      request.headers.get("x-real-ip") ||
+      "unknown";
+    const rate = checkLoginRateLimit(`${ip}:${emailKey}`);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many login attempts. Try again later." },
+        {
+          status: 429,
+          headers: rate.retryAfterSec
+            ? { "Retry-After": String(rate.retryAfterSec) }
+            : undefined,
+        },
+      );
+    }
+
     const user = await prisma.user.findUnique({
-      where: { email },
+      where: { email: emailKey },
     });
 
     if (!user) {
