@@ -12,12 +12,13 @@ All features work on CPU without GPU requirements.
 
 import asyncio
 import os
+import secrets
 import uuid
 from datetime import datetime
 from enum import Enum
 from typing import Dict, List, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile, BackgroundTasks
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile, BackgroundTasks, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, JSONResponse
 from pydantic import BaseModel, Field
@@ -45,21 +46,64 @@ from utils import (
 )
 
 
+_Production = (
+    os.getenv("NODE_ENV", "").strip() == "production"
+    or bool(os.getenv("CURSOR_APP_ID", "").strip())
+)
+
+_cors_raw = os.getenv("CORS_ORIGINS", "").strip()
+_cors_origins = [o.strip() for o in _cors_raw.split(",") if o.strip()]
+if not _cors_origins:
+    _cors_origins = ["http://127.0.0.1:3000", "http://localhost:3000"]
+
 app = FastAPI(
     title="ABOLILA Image AI Service",
     description="AI-powered image processing for e-commerce product photos",
     version="1.0.0",
-    docs_url="/docs",
-    redoc_url="/redoc",
+    docs_url=None if _Production else "/docs",
+    redoc_url=None if _Production else "/redoc",
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.getenv("CORS_ORIGINS", "*").split(","),
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "DELETE", "PUT"],
+    allow_headers=["Authorization", "Content-Type", "X-Image-Ai-Api-Key"],
 )
+
+_PUBLIC_PATHS = frozenset({"/health"})
+
+
+def _request_api_key(request: Request) -> str:
+    header = request.headers.get("x-image-ai-api-key", "").strip()
+    if header:
+        return header
+    auth = request.headers.get("authorization", "").strip()
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    return ""
+
+
+@app.middleware("http")
+async def require_image_ai_api_key(request: Request, call_next):
+    path = request.url.path
+    if path in _PUBLIC_PATHS or not path.startswith("/api/"):
+        return await call_next(request)
+
+    expected = os.getenv("IMAGE_AI_API_KEY", "").strip()
+    if not expected:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "IMAGE_AI_API_KEY is not configured"},
+        )
+
+    provided = _request_api_key(request)
+    if not provided or not secrets.compare_digest(provided, expected):
+        return JSONResponse(status_code=401, content={"detail": "Unauthorized"})
+
+    return await call_next(request)
+
 
 model_registry = get_model_registry()
 background_removal = BackgroundRemovalService()

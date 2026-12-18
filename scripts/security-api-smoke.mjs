@@ -2,8 +2,40 @@
  * Publish/security smoke: unauthenticated mutation endpoints must return 401/403.
  * Run with pnpm start on :3000.
  */
-const base = process.env.BASE_URL || 'http://localhost:3000'
+import { readFileSync } from 'node:fs'
+
+const base = process.env.BASE_URL || process.env.TEST_BASE_URL || 'http://127.0.0.1:3000'
 const failures = []
+
+function staticChecks() {
+  const authTs = readFileSync('src/lib/auth.ts', 'utf8')
+  if (!authTs.includes('getJwtSecret')) {
+    failures.push('static: auth.ts must use getJwtSecret()')
+  }
+  if (authTs.includes('your-secret-key-change-in-production')) {
+    failures.push('static: auth.ts must not ship JWT fallback strings')
+  }
+
+  const activity = readFileSync('src/app/api/activity/route.ts', 'utf8')
+  if (!activity.includes("requirePermission(\"reports.view\")")) {
+    failures.push('static: GET /api/activity must require reports.view')
+  }
+
+  const imageAiPy = readFileSync('apps/image-ai/main.py', 'utf8')
+  if (!imageAiPy.includes('require_image_ai_api_key')) {
+    failures.push('static: image-ai must enforce API key on /api routes')
+  }
+
+  const orderStats = readFileSync('src/lib/customer-order-stats.ts', 'utf8')
+  if (!orderStats.includes('resolveCustomerOrderStats')) {
+    failures.push('static: customer-order-stats helper required')
+  }
+
+  const discounts = readFileSync('src/app/api/store/checkout/discounts/route.ts', 'utf8')
+  if (discounts.includes('body.orderCount')) {
+    failures.push('static: checkout discounts must not trust body.orderCount')
+  }
+}
 
 async function expectBlocked(name, path, init) {
   const res = await fetch(`${base}${path}`, init)
@@ -11,8 +43,11 @@ async function expectBlocked(name, path, init) {
   failures.push(`${name}: expected 401/403 got ${res.status}`)
 }
 
+staticChecks()
+
 await expectBlocked('GET /api/orders list', '/api/orders?limit=1')
 await expectBlocked('GET /api/orders orderNumber', '/api/orders?orderNumber=ABL-1')
+await expectBlocked('GET /api/activity analytics', '/api/activity?limit=1')
 await expectBlocked('POST /api/translations', '/api/translations', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
@@ -45,12 +80,19 @@ await expectBlocked('POST image-ai proxy', '/api/admin/products/x/images/variati
   method: 'POST',
 })
 
+const trackNoPhone = await fetch(`${base}/api/orders/track?orderNumber=ABL-20261218-0001`)
+if (trackNoPhone.status !== 400) {
+  failures.push(`GET /api/orders/track without phone: expected 400 got ${trackNoPhone.status}`)
+}
+
 const loginRes = await fetch(`${base}/api/auth/login`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ email: 'admin@abolila-store.com', password: 'admin123456' }),
 })
 const cookie = loginRes.headers.get('set-cookie')?.split(';')[0] || ''
+if (!loginRes.ok) failures.push(`admin login: ${loginRes.status}`)
+
 const authRes = await fetch(`${base}/api/orders?limit=1`, {
   headers: cookie ? { Cookie: cookie } : {},
 })
@@ -61,6 +103,13 @@ const badLookup = await fetch(`${base}/api/orders?orderNumber=ABL-TEST`, {
 })
 if (badLookup.status !== 400) {
   failures.push(`admin orderNumber without phone: expected 400 got ${badLookup.status}`)
+}
+
+const activityAuth = await fetch(`${base}/api/activity?limit=1`, {
+  headers: cookie ? { Cookie: cookie } : {},
+})
+if (!activityAuth.ok) {
+  failures.push(`admin GET /api/activity: expected 200 got ${activityAuth.status}`)
 }
 
 if (failures.length) {

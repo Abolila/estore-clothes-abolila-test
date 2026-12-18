@@ -14,6 +14,7 @@ import { discountSourceGroup } from "@/lib/discount-line-map";
 import type { CartItem } from "@/lib/discounts";
 import { requirePermission } from "@/lib/api-auth";
 import { normalizePhone } from "@/lib/utils";
+import { resolveCustomerOrderStats } from "@/lib/customer-order-stats";
 
 type TransactionClient = Omit<
   typeof prisma,
@@ -200,13 +201,18 @@ export async function POST(request: NextRequest) {
     }
 
     const ctx = await loadCheckoutDiscountContext(couponCode);
+    const orderStats = await resolveCustomerOrderStats({
+      sessionId: typeof body.sessionId === "string" ? body.sessionId : "guest",
+      customerId: customerId ?? null,
+      phone,
+    });
     const discountCalc = calculateDiscountsWithCampaigns({
       items: cartItems,
       baseShipping,
       customer: {
-        sessionId: body.sessionId ?? "guest",
-        orderCount: body.orderCount ?? 0,
-        isFirstOrder: (body.orderCount ?? 0) === 0,
+        sessionId: typeof body.sessionId === "string" ? body.sessionId : "guest",
+        orderCount: orderStats.orderCount,
+        isFirstOrder: orderStats.isFirstOrder,
         couponUsageCount: new Map<string, number>(),
       },
       coupon: ctx.coupon,

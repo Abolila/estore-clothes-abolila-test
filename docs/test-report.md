@@ -14,6 +14,7 @@ Brand: **أبوليلى** / **AboLila** / **אבוליילי**. Checkout: **cash
 |------|--------|
 | `permissions-unit.ts` (RBAC matrix) | **Pass** |
 | `security-api-smoke.mjs` (publish blockers) | **Pass** |
+| `ui-ux-smoke.mjs` (monochrome tokens, brand, contrast sampling) | **Pass** |
 | `full-flow-walkthrough.mjs` | **Pass** |
 | `extended-screen-pass.mjs` (129 routes × ar/en/he) | **Pass** |
 | `deep-store-test.mjs` (API + Playwright) | **Pass** |
@@ -131,6 +132,26 @@ Dashboard, products (+ new, `[id]`, prints), orders, delivery (+ manifest print)
 4. **Dead links:** `/contact`, `/privacy`, `/terms`, `/shipping` (ar/en/he); account icon → order tracking.
 5. **Categories API:** `orderBy slug` fix.
 6. **Tests:** `security-api-smoke.mjs`, exhaustive pass, permissions unit.
+
+---
+
+## Visual / UX: automated vs not covered
+
+**`ui-ux-smoke.mjs` (in `pnpm test:store`) checks:**
+
+- `globals.css` monochrome tokens (`--background` white, `--foreground` near-black; no purple/cream in base tokens)
+- Storefront routes free of `purple-*`, `violet-*`, `indigo-*`, `fuchsia-*`, `cream-*` Tailwind classes
+- Brand visible on home in ar / en / he
+- Sampled body text and primary control contrast (simple WCAG-style ratio; not a full audit)
+
+**Still not automated (documented gaps):**
+
+- Pixel / screenshot regression (per route, locale, breakpoint)
+- Full axe-core or WCAG 2.2 audit
+- Mobile / tablet viewports (tests use 1280×900)
+- Site-wide dark mode
+- Admin-only accent colors (some admin status chips may still use non-gray accents)
+- Hero photography, image CDN assets, print CSS fidelity
 
 ---
 

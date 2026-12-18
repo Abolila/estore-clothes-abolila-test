@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requirePermission } from "@/lib/api-auth";
 
 const VALID_ACTIONS = [
   "view_product",
@@ -11,12 +12,15 @@ const VALID_ACTIONS = [
 
 type ActivityAction = (typeof VALID_ACTIONS)[number];
 
+const SESSION_ID_RE = /^[a-zA-Z0-9_-]{8,64}$/;
+const MAX_METADATA_BYTES = 4096;
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { sessionId, action, productId, orderId, metadata } = body;
 
-    if (!sessionId || typeof sessionId !== "string") {
+    if (!sessionId || typeof sessionId !== "string" || !SESSION_ID_RE.test(sessionId)) {
       return NextResponse.json(
         { error: "sessionId is required" },
         { status: 400 }
@@ -28,6 +32,16 @@ export async function POST(request: NextRequest) {
         { error: "Invalid action" },
         { status: 400 }
       );
+    }
+
+    if (metadata !== undefined && metadata !== null) {
+      const size = JSON.stringify(metadata).length;
+      if (size > MAX_METADATA_BYTES) {
+        return NextResponse.json(
+          { error: "metadata too large" },
+          { status: 400 }
+        );
+      }
     }
 
     const activityLog = await prisma.activityLog.create({
@@ -51,13 +65,16 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  const auth = await requirePermission("reports.view");
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const searchParams = request.nextUrl.searchParams;
     const action = searchParams.get("action");
     const startDate = searchParams.get("startDate");
     const endDate = searchParams.get("endDate");
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "100");
+    const page = Math.min(parseInt(searchParams.get("page") || "1"), 10_000);
+    const limit = Math.min(parseInt(searchParams.get("limit") || "100"), 500);
     const skip = (page - 1) * limit;
 
     const where: Record<string, unknown> = {};
@@ -92,9 +109,9 @@ export async function GET(request: NextRequest) {
     ]);
 
     const funnelStats = VALID_ACTIONS.reduce(
-      (acc, action) => {
-        const stat = stats.find((s: { action: string; _count: { action: number } }) => s.action === action);
-        acc[action] = stat?._count.action || 0;
+      (acc, actionName) => {
+        const stat = stats.find((s: { action: string; _count: { action: number } }) => s.action === actionName);
+        acc[actionName] = stat?._count.action || 0;
         return acc;
       },
       {} as Record<string, number>
