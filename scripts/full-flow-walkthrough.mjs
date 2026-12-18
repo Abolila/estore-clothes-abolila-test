@@ -135,6 +135,17 @@ for (const p of adminPaths) {
   await checkPage(page, p)
 }
 
+await checkPage(page, '/en/admin/orders')
+const ordersListBody = await page.locator('body').innerText()
+if (/AB-XYZ\d{3}/.test(ordersListBody)) {
+  note('/en/admin/orders', 'static placeholder order ids still shown')
+}
+await checkPage(page, '/en/admin')
+const dashBody = await page.locator('body').innerText()
+if (/AB-XYZ\d{3}|Product Name 1/.test(dashBody)) {
+  note('/en/admin', 'dashboard still uses static placeholders')
+}
+
 const ordersRes = await page.request.get(`${base}/api/orders?limit=1`)
 if (ordersRes.ok()) {
   const data = await ordersRes.json()

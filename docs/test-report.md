@@ -1,7 +1,8 @@
 # AboLila store — test report
 
 **Date:** 2026-12-18  
-**Branch:** `cursor/demo-catalog-seed-0a76`  
+**Baseline:** `main` @ `9f4999c` (`stable-2026-12-18.1`)  
+**Branch:** `cursor/full-store-test-4937`  
 **Environment:** local PostgreSQL + `pnpm build` / `pnpm start` on port 3000  
 
 ## Summary
@@ -9,32 +10,37 @@
 | Area | Result |
 |------|--------|
 | Database seed (`pnpm db:seed`) | **Pass** |
-| Storefront `/ar`, `/en`, `/he` | **Pass** (200, RTL/LTR) |
-| Catalog (11 ACTIVE products, Unsplash images) | **Pass** |
-| Cart → checkout (shared `abolila-cart` storage) | **Pass** after cart unification fix |
-| Guest order API + tracking | **Pass** |
-| Coupons / campaigns seeded | **Pass** (`WELCOME10`) |
-| Admin login | **Pass** / **Pass** denied bad password |
-| Playwright `full-flow-walkthrough.mjs` | **Pass** (0 issues) |
-| Playwright `extended-screen-pass.mjs` | **Pass** |
-| `deep-store-test.mjs` (API smoke) | **Pass** |
+| Storefront `/ar`, `/en`, `/he` (RTL/LTR, brand copy) | **Pass** |
+| Catalog (11 ACTIVE products) | **Pass** |
+| Cart → checkout (shared `abolila-cart`, COD only) | **Pass** |
+| Coupons / campaigns / checkout discounts API | **Pass** |
+| Delivery zones + quote API | **Pass** |
+| Guest order + tracking (valid / invalid / wrong phone) | **Pass** |
+| Out-of-stock variant UI + checkout API rejection | **Pass** |
+| Admin login (API + UI wrong password, ar/en/he) | **Pass** |
+| **Admin orders list + dashboard** (live DB, no `AB-XYZ` placeholders) | **Pass** (fixed this cycle) |
+| Admin prints (slip, receipt, label) + delivery manifest print | **Pass** |
+| Settlements GET empty / POST `501` stub | **Pass** (documented) |
+| `full-flow-walkthrough.mjs` | **Pass** (0 issues) |
+| `extended-screen-pass.mjs` (117 routes, 3 locales) | **Pass** (0 issues) |
+| `deep-store-test.mjs` (API + Playwright) | **Pass** |
 
-## How to run the seed
-
-**Codespaces / devcontainer:** `setup.sh` runs `pnpm exec prisma db seed` after `db push`.
-
-**Manual:**
+## How to run
 
 ```bash
-cp .env.example .env   # set DATABASE_URL
-docker compose up -d --wait db   # or local Postgres
+cp .env.example .env   # DATABASE_URL
+# Postgres on localhost:5432 (docker compose or local install)
 pnpm install
 pnpm exec prisma db push
-pnpm db:seed           # same as: pnpm exec prisma db seed
-pnpm dev               # or pnpm build && pnpm start
+pnpm db:seed
+pnpm build && pnpm start
+pnpm exec playwright install chromium   # first time only
+node scripts/full-flow-walkthrough.mjs
+node scripts/extended-screen-pass.mjs
+node scripts/deep-store-test.mjs
 ```
 
-Open http://localhost:3000/ar — catalog should show products with images.
+Open http://localhost:3000/ar — catalog should show products (Unsplash URLs need network).
 
 ### Demo credentials (change before production)
 
@@ -44,52 +50,45 @@ Open http://localhost:3000/ar — catalog should show products with images.
 | Admin (legacy scripts) | `admin@abolila.com` | `admin123` |
 | Staff | `staff@abolila.com` | `staff123` |
 
-### Seeded demo data
+Brand: **أبوليلى** / **AboLila** / **אבוליילי**. Checkout: **cash on delivery only**.
 
-- 5 categories, **11 ACTIVE** products with ar/en/he copy and Unsplash images  
-- Variants (sizes/colors/stock), including **out-of-stock** linen shirt size M  
-- Delivery zones (West Bank, Jerusalem, other) with sample rates  
-- Coupon `WELCOME10`, auto discount, sale event, promotion campaign, gift wrap  
-- Discount matrix rules  
+## Coverage (automated)
 
-## Automated tests run
+### Customer (each of `ar`, `en`, `he`)
 
-```bash
-pnpm start   # after build + seed
-node scripts/full-flow-walkthrough.mjs
-node scripts/extended-screen-pass.mjs
-node scripts/deep-store-test.mjs
-```
+Home, products list, product detail (in-stock + out-of-stock linen), cart, checkout, order tracking, outfit builder, wishlist, search (+ query), returns, categories (`men`, `women`, `kids`, `shoes`, `accessories`). Asserts `html[dir]` RTL vs LTR and brand on home.
 
-## Fixes made in this cycle
+### Admin (each locale)
 
-1. **`prisma/seed.ts`** — descriptions, `ACTIVE` products, admins, delivery, coupons/campaigns; works with current schema.  
-2. **`.devcontainer/setup.sh`** — full `prisma db seed` instead of minimal demo-only seed.  
-3. **Cart storage** — unified `abolila-cart` key; product quick-add and checkout now share cart (was `abolila_cart` vs `abolila-cart`).  
-4. **Product card** — `pointer-events-none` on images so links are clickable during image fade-in.  
-5. **Admin order detail/print** — aligned with Prisma `Order` / `OrderItem` (was 500).  
-6. **Checkout empty state** — shows COD label when cart is empty.  
-7. **Test scripts** — Playwright stability, `deep-store-test.mjs`, devDependency `playwright` + `tsx`.  
+Dashboard, products (+ new), orders, delivery, preparation, settlements, customers, inventory, marketing, reports, settings (+ translations, permissions, delivery companies), AI, attribute templates, product attributes, legacy translations page. Live order detail + print variants (`doc=receipt|label`) and delivery manifest print with real order id.
 
-## Scenarios exercised
+### API / edge cases (`deep-store-test.mjs`)
 
-- Empty cart checkout page (COD label only)  
-- Cart with line → checkout shows COD payment block (ar/en/he)  
-- Invalid order tracking → 404  
-- Valid order after API checkout → 200 track  
-- Wrong admin password → 401  
-- Coupon validation  
-- Out-of-stock product page  
-- Admin routes (products, orders, delivery, settlements, marketing, settings, AI)  
-- RTL `ar`/`he`, LTR `en`  
+- Invalid coupon code  
+- Delivery zones + POST quote  
+- Authenticated settlements list; POST returns `501`  
+- Public store settings (free shipping threshold)  
+- Admin campaigns list  
+- Guest checkout + track; wrong phone → `404`  
+- Out-of-stock line → order `400`  
+- Checkout discounts (`WELCOME10` + campaign stacking)  
+- Bad admin password → `401`  
 
-## Remaining risks / not fully automated
+## Fixes in this cycle
 
-- **Admin orders list** still uses static placeholder rows (detail/print use live DB).  
-- **Unsplash** images need network in dev; offline Codespaces may show placeholders until images load.  
-- **Settlements** API may return empty/501 per project scope.  
-- **Production:** rotate all demo passwords; set real delivery rates.  
+1. **`admin/orders/page.tsx`** — loads orders from Prisma; uses `OrdersTable` (replaces static rows).  
+2. **`admin/page.tsx` (dashboard)** — live stats, recent orders, top sellers from DB.  
+3. **`OrdersTable.tsx`** — status workflow aligned with Prisma (`PENDING` → … → `DELIVERED`).  
+4. **`delivery/manifest/print/page.tsx`** — async `params` / `searchParams` (Next.js 16); fixes `404` when printing manifests.  
+5. **Test scripts** — expanded `extended-screen-pass.mjs` (117 URLs); deeper `deep-store-test.mjs`; placeholder checks in walkthrough.  
+
+## Remaining risks
+
+- **Unsplash** product images require egress; offline environments may show broken images until cached.  
+- **Settlements** remain intentionally empty / `501` until delivery-company settlement models are wired.  
+- **Dashboard** shows real totals but no month-over-month trend (demo stats removed).  
+- **Production:** rotate demo passwords; configure real delivery rates.  
 
 ## COD-only confirmation
 
-Checkout and APIs enforce **cash on delivery**; walkthrough asserts no card/Stripe/PayPal copy on checkout with items in cart.
+Walkthrough and checkout pages assert no card/Stripe/PayPal copy when cart has items; payment block shows COD wording in ar/en/he.

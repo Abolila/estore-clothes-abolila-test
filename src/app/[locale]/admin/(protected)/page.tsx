@@ -1,184 +1,243 @@
-import { getTranslations } from "next-intl/server";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  ShoppingCart,
-  Package,
-  Users,
-  TrendingUp,
-  ArrowUpRight,
-  ArrowDownRight,
-} from "lucide-react";
-import { AdminPageGate } from "@/components/admin/AdminPageGate";
+import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ShoppingCart, Package, Users, TrendingUp } from 'lucide-react'
+import { AdminPageGate } from '@/components/admin/AdminPageGate'
+import { prisma } from '@/lib/db'
+import { formatPrice } from '@/lib/utils'
 
 interface AdminDashboardProps {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string }>
+}
+
+async function loadDashboard() {
+  const [orderAgg, orderCount, productCount, customerCount, recentOrders, itemGroups] =
+    await Promise.all([
+      prisma.order.aggregate({
+        where: { status: { not: 'CANCELLED' } },
+        _sum: { total: true },
+      }),
+      prisma.order.count(),
+      prisma.product.count({ where: { status: 'ACTIVE' } }),
+      prisma.user.count({ where: { role: 'CUSTOMER' } }),
+      prisma.order.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 4,
+        select: {
+          id: true,
+          orderNumber: true,
+          customerName: true,
+          total: true,
+          status: true,
+        },
+      }),
+      prisma.orderItem.groupBy({
+        by: ['productVariantId'],
+        _sum: { quantity: true },
+        orderBy: { _sum: { quantity: 'desc' } },
+        take: 4,
+      }),
+    ])
+
+  const variantIds = itemGroups.map((g) => g.productVariantId)
+  const variants =
+    variantIds.length > 0
+      ? await prisma.productVariant.findMany({
+          where: { id: { in: variantIds } },
+          include: {
+            product: {
+              include: {
+                translations: true,
+                images: { orderBy: { sortOrder: 'asc' }, take: 1 },
+              },
+            },
+          },
+        })
+      : []
+
+  const variantMap = new Map(variants.map((v) => [v.id, v]))
+  const topProducts = itemGroups
+    .map((g) => {
+      const variant = variantMap.get(g.productVariantId)
+      const product = variant?.product
+      const tr = product?.translations?.find((x) => x.locale === 'en') || product?.translations?.[0]
+      return {
+        id: product?.id ?? g.productVariantId,
+        name: tr?.name ?? 'Product',
+        imageUrl: product?.images?.[0]?.url,
+        sales: g._sum.quantity ?? 0,
+        price: product ? Number(product.price) : 0,
+      }
+    })
+    .filter((p) => p.sales > 0)
+
+  return {
+    totalSales: Number(orderAgg._sum.total ?? 0),
+    orderCount,
+    productCount,
+    customerCount,
+    recentOrders,
+    topProducts,
+  }
 }
 
 export default async function AdminDashboard({ params }: AdminDashboardProps) {
-  const { locale } = await params;
-  const t = await getTranslations("admin");
+  const { locale } = await params
+  const t = await getTranslations('admin')
+  const data = await loadDashboard()
 
   const stats = [
     {
-      title: locale === "ar" ? "إجمالي المبيعات" : locale === "he" ? "סה\"כ מכירות" : "Total Sales",
-      value: "₪12,450",
-      change: "+12.5%",
-      trend: "up",
+      title:
+        locale === 'ar' ? 'إجمالي المبيعات' : locale === 'he' ? 'סה"כ מכירות' : 'Total Sales',
+      value: formatPrice(data.totalSales, locale),
       icon: TrendingUp,
     },
     {
-      title: t("orders"),
-      value: "156",
-      change: "+8.2%",
-      trend: "up",
+      title: t('orders'),
+      value: String(data.orderCount),
       icon: ShoppingCart,
     },
     {
-      title: t("products"),
-      value: "89",
-      change: "+3",
-      trend: "up",
+      title: t('products'),
+      value: String(data.productCount),
       icon: Package,
     },
     {
-      title: t("customers"),
-      value: "1,234",
-      change: "-2.1%",
-      trend: "down",
+      title: t('customers'),
+      value: String(data.customerCount),
       icon: Users,
     },
-  ];
-
-  const recentOrders = [
-    { id: "AB-XYZ123-ABC", customer: "أحمد محمد", total: "₪349", status: "pending" },
-    { id: "AB-XYZ124-DEF", customer: "سارة أحمد", total: "₪189", status: "processing" },
-    { id: "AB-XYZ125-GHI", customer: "محمد علي", total: "₪529", status: "shipped" },
-    { id: "AB-XYZ126-JKL", customer: "فاطمة حسن", total: "₪275", status: "delivered" },
-  ];
+  ]
 
   const statusColors: Record<string, string> = {
-    pending: "bg-yellow-100 text-yellow-800",
-    confirmed: "bg-blue-100 text-blue-800",
-    processing: "bg-purple-100 text-purple-800",
-    shipped: "bg-indigo-100 text-indigo-800",
-    delivered: "bg-green-100 text-green-800",
-    cancelled: "bg-red-100 text-red-800",
-  };
+    PENDING: 'bg-yellow-100 text-yellow-800',
+    CONFIRMED: 'bg-blue-100 text-blue-800',
+    PROCESSING: 'bg-purple-100 text-purple-800',
+    SHIPPED: 'bg-indigo-100 text-indigo-800',
+    DELIVERED: 'bg-green-100 text-green-800',
+    CANCELLED: 'bg-red-100 text-red-800',
+  }
+
+  const recentTitle =
+    locale === 'ar' ? 'الطلبات الأخيرة' : locale === 'he' ? 'הזמנות אחרונות' : 'Recent Orders'
+  const topTitle =
+    locale === 'ar'
+      ? 'المنتجات الأكثر مبيعاً'
+      : locale === 'he'
+        ? 'המוצרים הנמכרים ביותר'
+        : 'Top Selling Products'
+  const salesLabel = (n: number) =>
+    locale === 'ar' ? `${n} عملية بيع` : locale === 'he' ? `${n} מכירות` : `${n} sales`
 
   return (
     <AdminPageGate locale={locale} route="dashboard">
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">{t("dashboard")}</h1>
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold">{t('dashboard')}</h1>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat, index) => {
-          const Icon = stat.icon;
-          const TrendIcon = stat.trend === "up" ? ArrowUpRight : ArrowDownRight;
-          const trendColor = stat.trend === "up" ? "text-green-600" : "text-red-600";
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {stats.map((stat, index) => {
+            const Icon = stat.icon
+            return (
+              <Card key={index}>
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-500">{stat.title}</p>
+                      <p className="mt-1 text-2xl font-bold">{stat.value}</p>
+                    </div>
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
+                      <Icon className="h-6 w-6 text-gray-600" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })}
+        </div>
 
-          return (
-            <Card key={index}>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-500">{stat.title}</p>
-                    <p className="mt-1 text-2xl font-bold">{stat.value}</p>
-                  </div>
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
-                    <Icon className="h-6 w-6 text-gray-600" />
-                  </div>
-                </div>
-                <div className={`mt-2 flex items-center text-sm ${trendColor}`}>
-                  <TrendIcon className="h-4 w-4" />
-                  <span>{stat.change}</span>
-                  <span className="ms-1 text-gray-500">
-                    {locale === "ar"
-                      ? "من الشهر الماضي"
-                      : locale === "he"
-                      ? "מהחודש שעבר"
-                      : "from last month"}
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              {locale === "ar"
-                ? "الطلبات الأخيرة"
-                : locale === "he"
-                ? "הזמנות אחרונות"
-                : "Recent Orders"}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {recentOrders.map((order) => (
-                <div
-                  key={order.id}
-                  className="flex items-center justify-between rounded-lg border border-gray-200 p-4"
-                >
-                  <div>
-                    <p className="font-medium">{order.id}</p>
-                    <p className="text-sm text-gray-500">{order.customer}</p>
-                  </div>
-                  <div className="text-end">
-                    <p className="font-bold">{order.total}</p>
-                    <span
-                      className={`inline-block rounded-full px-2 py-0.5 text-xs ${
-                        statusColors[order.status]
-                      }`}
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>{recentTitle}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {data.recentOrders.length === 0 ? (
+                  <p className="text-sm text-gray-500">
+                    {locale === 'ar' ? 'لا طلبات بعد' : locale === 'he' ? 'אין הזמנות עדיין' : 'No orders yet'}
+                  </p>
+                ) : (
+                  data.recentOrders.map((order) => (
+                    <Link
+                      key={order.id}
+                      href={`/${locale}/admin/orders/${order.id}`}
+                      className="flex items-center justify-between rounded-lg border border-gray-200 p-4 hover:bg-gray-50"
                     >
-                      {order.status}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                      <div>
+                        <p className="font-medium">{order.orderNumber}</p>
+                        <p className="text-sm text-gray-500">{order.customerName || '—'}</p>
+                      </div>
+                      <div className="text-end">
+                        <p className="font-bold">{formatPrice(Number(order.total), locale)}</p>
+                        <span
+                          className={`inline-block rounded-full px-2 py-0.5 text-xs ${
+                            statusColors[order.status] ?? 'bg-gray-100 text-gray-800'
+                          }`}
+                        >
+                          {order.status}
+                        </span>
+                      </div>
+                    </Link>
+                  ))
+                )}
+              </div>
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              {locale === "ar"
-                ? "المنتجات الأكثر مبيعاً"
-                : locale === "he"
-                ? "המוצרים הנמכרים ביותר"
-                : "Top Selling Products"}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {[1, 2, 3, 4].map((i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-4 rounded-lg border border-gray-200 p-4"
-                >
-                  <div className="h-12 w-12 rounded bg-gray-100" />
-                  <div className="flex-1">
-                    <p className="font-medium">Product Name {i}</p>
-                    <p className="text-sm text-gray-500">
-                      {locale === "ar"
-                        ? `${50 - i * 10} عملية بيع`
-                        : locale === "he"
-                        ? `${50 - i * 10} מכירות`
-                        : `${50 - i * 10} sales`}
-                    </p>
-                  </div>
-                  <p className="font-bold">₪{149 + i * 50}</p>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>{topTitle}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {data.topProducts.length === 0 ? (
+                  <p className="text-sm text-gray-500">
+                    {locale === 'ar'
+                      ? 'لا بيانات مبيعات بعد'
+                      : locale === 'he'
+                        ? 'אין נתוני מכירות עדיין'
+                        : 'No sales data yet'}
+                  </p>
+                ) : (
+                  data.topProducts.map((product) => (
+                    <div
+                      key={product.id}
+                      className="flex items-center gap-4 rounded-lg border border-gray-200 p-4"
+                    >
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded bg-gray-100">
+                        {product.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={product.imageUrl}
+                            alt=""
+                            className="h-full w-full object-cover"
+                          />
+                        ) : null}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium truncate">{product.name}</p>
+                        <p className="text-sm text-gray-500">{salesLabel(product.sales)}</p>
+                      </div>
+                      <p className="font-bold">{formatPrice(product.price, locale)}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
-    </div>
     </AdminPageGate>
-  );
+  )
 }

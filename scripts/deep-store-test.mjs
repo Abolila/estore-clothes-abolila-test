@@ -56,13 +56,76 @@ const { res: loginBad } = await api('/api/auth/login', {
 if (loginBad.status === 401) pass('Admin login denied (bad password)', '401')
 else fail('Admin login denied', `HTTP ${loginBad.status}`)
 
-const { res: loginOk, json: loginJson } = await api('/api/auth/login', {
+const loginAllowed = await (async () => {
+  const res = await fetch(`${base}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'admin@abolila-store.com', password: 'admin123456' }),
+  })
+  const text = await res.text()
+  let json = null
+  try {
+    json = JSON.parse(text)
+  } catch {}
+  return { res, json, cookie: res.headers.get('set-cookie') || '' }
+})()
+if (loginAllowed.res.ok && loginAllowed.json?.user) {
+  pass('Admin login allowed', loginAllowed.json.user.email)
+} else {
+  fail('Admin login allowed', loginAllowed.json?.error || loginAllowed.res.status)
+}
+
+const authCookie = loginAllowed.cookie.split(';')[0] || ''
+const authHeaders = authCookie ? { Cookie: authCookie } : {}
+
+const { res: badCoupon } = await api('/api/coupons/validate', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ email: 'admin@abolila-store.com', password: 'admin123456' }),
+  body: JSON.stringify({ code: 'NOTREAL', subtotal: 50 }),
 })
-if (loginOk.ok && loginJson?.user) pass('Admin login allowed', loginJson.user.email)
-else fail('Admin login allowed', loginJson?.error || loginOk.status)
+if (!badCoupon.ok) pass('Coupon invalid code rejected', String(badCoupon.status))
+else fail('Coupon invalid code rejected', 'unexpected valid')
+
+const { res: zonesRes, json: zonesJson } = await api('/api/store/delivery-zones')
+if (zonesRes.ok && (zonesJson?.zones?.length ?? 0) >= 1) {
+  pass('Delivery zones API', `${zonesJson.zones.length} zones`)
+  const zoneId = zonesJson.zones[0].id
+  const { res: quoteRes, json: quoteJson } = await api('/api/store/delivery-quote', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ zoneId, cityName: 'Ramallah', addressLine: 'Main St 1' }),
+  })
+  if (quoteRes.ok && quoteJson?.fee != null) pass('Delivery quote', `fee=${quoteJson.fee}`)
+  else fail('Delivery quote', quoteJson?.error || quoteRes.status)
+} else {
+  fail('Delivery zones API', zonesJson?.error || zonesRes.status)
+}
+
+const { res: settRes, json: settJson } = await api('/api/settlements', { headers: authHeaders })
+if (settRes.ok && Array.isArray(settJson?.settlements)) pass('Settlements list (auth)', 'empty ok')
+else fail('Settlements list', settJson?.error || settRes.status)
+
+const { res: settPost } = await api('/api/settlements', {
+  method: 'POST',
+  headers: { ...authHeaders, 'Content-Type': 'application/json' },
+  body: '{}',
+})
+if (settPost.status === 501) pass('Settlements POST stub', '501 as expected')
+else fail('Settlements POST stub', `HTTP ${settPost.status}`)
+
+const { res: settingsRes, json: settingsJson } = await api('/api/store/settings/public')
+if (settingsRes.ok && settingsJson?.freeShippingThreshold != null) {
+  pass('Public store settings', `freeShipping=${settingsJson.freeShippingThreshold}`)
+} else {
+  fail('Public store settings', settingsJson?.error || settingsRes.status)
+}
+
+const { res: campRes, json: campJson } = await api('/api/admin/campaigns', { headers: authHeaders })
+if (campRes.ok && Array.isArray(campJson?.campaigns)) {
+  pass('Admin campaigns API', `${campJson.campaigns.length} campaigns`)
+} else {
+  fail('Admin campaigns API', campJson?.error || campRes.status)
+}
 
 const slugRes = await api('/api/products/slug/classic-white-tshirt?locale=en')
 const product = slugRes.json
@@ -92,11 +155,51 @@ if (variant?.id) {
     )
     if (trackOk.ok && trackJson?.order) pass('Tracking valid order', orderJson.orderNumber)
     else fail('Tracking valid order', trackJson?.error || trackOk.status)
+    const { res: wrongPhone } = await api(
+      `/api/orders/track?orderNumber=${encodeURIComponent(orderJson.orderNumber)}&phone=0500000000`,
+    )
+    if (wrongPhone.status === 404) pass('Tracking wrong phone', '404')
+    else fail('Tracking wrong phone', `HTTP ${wrongPhone.status}`)
   } else {
     fail('Guest checkout API', orderJson?.error || orderRes.status)
   }
 } else {
   fail('Guest checkout API', 'no in-stock variant')
+}
+
+const linen = await api('/api/products/slug/mens-linen-shirt?locale=en')
+const oosVariant = linen.json?.variants?.find((v) => v.stock === 0)
+if (oosVariant?.id) {
+  const { res: oosOrder } = await api('/api/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      locale: 'en',
+      phone: '0599111222',
+      customerName: 'OOS Test',
+      items: [{ variantId: oosVariant.id, quantity: 1 }],
+      shippingAddress: { city: 'Ramallah', street: 'Test' },
+    }),
+  })
+  if (!oosOrder.ok) pass('Out-of-stock checkout blocked', String(oosOrder.status))
+  else fail('Out-of-stock checkout blocked', 'order created unexpectedly')
+} else {
+  pass('Out-of-stock checkout blocked', 'skipped — no OOS variant in seed')
+}
+
+if (variant?.id) {
+  const { res: discRes, json: discJson } = await api('/api/store/checkout/discounts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      locale: 'en',
+      items: [{ variantId: variant.id, quantity: 2, price: Number(product?.price ?? 99) }],
+      couponCode: 'WELCOME10',
+    }),
+  })
+  if (discRes.ok && Array.isArray(discJson?.discounts)) {
+    pass('Checkout discounts API', `${discJson.discounts.length} discount lines`)
+  } else fail('Checkout discounts API', discJson?.error || discRes.status)
 }
 
 const browser = await chromium.launch({ headless: true })
