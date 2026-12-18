@@ -98,6 +98,23 @@ def main() -> int:
     print(f"  output={out.size} {out.mode}")
     status = registry.offline_status()
     print(f"  offline_status={status}")
+
+    # Real-ESRGAN path when weights are present (still offline / no network).
+    from services.upscaling import UpscalingService
+
+    up = UpscalingService(registry=registry)
+    active = registry.active_upscale_model()
+    print(f"  active_upscale={active.id} backend={active.backend}")
+    with _BlockPoochAndUrlopen():
+        upscaled = up.upscale(img.convert("RGB"), scale=2, sharpen=False)
+    expected = (img.width * 2, img.height * 2)
+    if upscaled.size != expected:
+        print(f"FAIL: upscale size {upscaled.size} != {expected}", file=sys.stderr)
+        return 1
+    if active.backend == "onnx":
+        print(f"OK offline smoke: Real-ESRGAN upscale via {active.id}")
+    else:
+        print(f"OK offline smoke: Pillow upscale (no Real-ESRGAN ONNX active)")
     return 0
 
 

@@ -111,8 +111,16 @@ class ModelRegistry:
             "models_dir": str(models_dir()),
         }
 
+    # Prefer photo/anime Real-ESRGAN when present; Pillow last.
+    _UPSCALE_PREFERENCE = (
+        "realesrgan-x4plus-anime",
+        "realesrgan-x4plus",
+        "realesr-animevideov3",
+        "pillow-lanczos",
+    )
+
     def _resolve_active_to_available(self) -> None:
-        """Fall back to builtins when the active ONNX file is missing."""
+        """Fall back when the active file is missing; prefer Real-ESRGAN when present."""
         for cap in CAPABILITIES:
             model = self.get_model(self.active.get(cap, ""))
             if model is None or not self.is_usable(model):
@@ -121,8 +129,13 @@ class ModelRegistry:
                     self.active[cap] = fallback.id
 
     def _default_for(self, capability: str) -> Optional[ModelDefinition]:
+        if capability == "upscale":
+            for model_id in self._UPSCALE_PREFERENCE:
+                m = self.get_model(model_id)
+                if m is not None and self.is_usable(m):
+                    return m
         for m in self.models:
-            if m.capability == capability and m.builtin:
+            if m.capability == capability and m.builtin and self.is_usable(m):
                 return m
         for m in self.models:
             if m.capability == capability and self.is_usable(m):

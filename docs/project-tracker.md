@@ -4,6 +4,15 @@ Updated: 18 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## AS-39 (18 Dec 2026) — Missing local model weights ⏳ PR open
+
+- **PR #40** → `cursor/missing-local-models-6a6b` @ `cad4dd7` (mergeable/clean; this agent’s GitHub token is **read-only** — needs owner/Cursor merge)
+- Download: `pnpm image-ai:models -- --all` (pinned URLs + sha256 in `apps/image-ai/models/manifest.json`). ONNX stay gitignored.
+- Weights: `u2net`, `realesrgan-x4plus-anime` (default active), `realesrgan-x4plus`, `realesr-animevideov3`.
+- Enhance/upscale/enhanced-variation use Real-ESRGAN when present; rembg offline-only (`IMAGE_AI_OFFLINE=1`). Docker/Codespaces bake `--all`.
+- Verified: offline smoke, `/health`, remove-bg/enhance/upscale API, `pnpm build` + `pnpm test:store`.
+- After merge: tag **`stable-2026-12-18.17`**; republish `abolila-store` (may need owner confirm).
+
 ## AS-35 (18 Dec 2026) — Homepage campaigns showcase ✅ merged
 
 - **PR #36** merged → `main` @ `6ca4984` / tag **`stable-2026-12-18.15`** (no required CI checks; local `pnpm build` + `pnpm test:store` green)
@@ -64,6 +73,8 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 
 ## Release tags
 
+- `stable-2026-12-18.17` — AS-39 missing local Real-ESRGAN + u2net weights wired (pending merge)
+- `stable-2026-12-18.16` — (prior stable on main)
 - `stable-2026-12-18.14` — AS-36 local free AI models offline (PR #35)
 - `stable-2026-12-18.13` — publish-safety / real photos follow-ups (see prior PRs)
 - `stable-2026-12-18.12` — (prior stable on main)

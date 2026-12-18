@@ -26,9 +26,10 @@
       "purpose": "upscaling",
       "engine": "pillow",
       "file": null,
-      "active": true,
+      "active": false,
       "cpuOnly": true,
-      "required": false
+      "required": false,
+      "notes": "Fallback when Real-ESRGAN ONNX is absent"
     },
     {
       "id": "pillow-enhance",
@@ -47,7 +48,7 @@
       "engine": "onnx",
       "file": "realesrgan-x4plus-anime.onnx",
       "path": "apps/image-ai/models/realesrgan-x4plus-anime.onnx",
-      "active": false,
+      "active": true,
       "cpuOnly": true,
       "required": false,
       "updateId": "realesrgan-x4plus-anime",
@@ -65,6 +66,19 @@
       "required": false,
       "updateId": "realesrgan-x4plus",
       "checksumSha256": "97eda28e523aeeb1fdc966c18f4fee1c4f36cfb2756f7922c2592a64ac483860"
+    },
+    {
+      "id": "realesr-animevideov3",
+      "name": "Real-ESRGAN anime video v3",
+      "purpose": "upscaling",
+      "engine": "onnx",
+      "file": "realesr-animevideov3.onnx",
+      "path": "apps/image-ai/models/realesr-animevideov3.onnx",
+      "active": false,
+      "cpuOnly": true,
+      "required": false,
+      "updateId": "realesr-animevideov3",
+      "checksumSha256": "58425bdf2a28df7109aeefdc94d1b7366eac85414f6cd6f2fba41259f9d3307f"
     }
   ],
   "variationPresets": [

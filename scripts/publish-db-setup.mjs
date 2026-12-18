@@ -1,6 +1,6 @@
 /**
  * Grok Build publish: apply schema when DATABASE_URL is set.
- * Never wipes production data: no --accept-data-loss, no destructive full seed.
+ * Never wipes production data: no data-loss flags, no destructive full seed.
  * Catalog/images refresh via idempotent db:seed:demo (upserts only).
  */
 import { execSync } from "node:child_process";

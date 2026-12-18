@@ -40,9 +40,9 @@ services:
       U2NET_HOME: /app/models
       REMBG_HOME: /app/models
       IMAGE_AI_MODELS_DIR: /app/models
-    # Weights are baked at image build (u2net). To drop in Real-ESRGAN without rebuild:
+    # Weights are baked at image build (u2net + Real-ESRGAN via --all).
+    # Optional host mount after `pnpm image-ai:models -- --all`:
     #   volumes: ["./apps/image-ai/models:/app/models"]
-    # after `pnpm image-ai:models` so the host dir already contains u2net.onnx.
     healthcheck:
       test:
         [
