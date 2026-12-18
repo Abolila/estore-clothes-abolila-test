@@ -17,8 +17,8 @@ const categories = ['men', 'women', 'kids', 'shoes', 'accessories']
 const customerPaths = (loc) => [
   `/${loc}`,
   `/${loc}/products`,
-  `/${loc}/products/classic-white-tshirt`,
-  `/${loc}/products/mens-linen-shirt`,
+  `/${loc}/products/demo-men-tshirt-001`,
+  `/${loc}/products/demo-men-trousers-017`,
   `/${loc}/cart`,
   `/${loc}/checkout`,
   `/${loc}/order-tracking`,

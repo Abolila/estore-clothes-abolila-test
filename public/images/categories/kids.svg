@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 509" preserveAspectRatio="xMidYMid slice" role="img" aria-label="kids">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f7f7"/><stop offset="1" stop-color="#d4d4d4"/></linearGradient></defs>
-<rect width="400" height="509" fill="url(#g)"/>
-<ellipse cx="200" cy="400" rx="110" ry="12" fill="#111" opacity=".12"/>
-<g transform="translate(60 120) scale(1.33)"><path d="M88 50 L108 40 Q120 52 132 40 L152 50 L170 78 L152 88 L148 80 L148 160 L92 160 L92 80 L88 88 L70 78 Z" fill="#ffffff" stroke="#111" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Kids"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#111"/></linearGradient></defs><rect width="400" height="500" fill="url(#g)"/><ellipse cx="200" cy="455" rx="120" ry="12" fill="#111" opacity=".14"/><g stroke="#111111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M110 120 L160 85 Q200 120 240 85 L290 120 L352 305 L312 320 L280 210 L280 410 L120 410 L120 210 L88 320 L48 305 Z" fill="#E8E8E8"/><path d="M150 90 Q200 10 250 90 Q200 135 150 90Z" fill="#E8E8E8" stroke="#111111" stroke-width="4"/><path d="M200 130 V410" stroke="#111111" stroke-opacity=".4" stroke-width="3"/><path d="M135 330 H265" stroke="#111111" stroke-opacity=".25" stroke-width="3"/></g></svg>

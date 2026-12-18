@@ -44,10 +44,12 @@ try {
       cwd: process.cwd(),
     }).trim();
     const n = Number(count);
-    if (!Number.isFinite(n) || n === 0) {
+    // Seed when empty OR still on the old tiny demo catalog (< 100).
+    const MIN_CATALOG = 100;
+    if (!Number.isFinite(n) || n < MIN_CATALOG) {
       needsSeed = true;
       console.log(
-        `publish-db-setup: products count=${count || "0"} — seeding demo catalog`,
+        `publish-db-setup: products count=${count || "0"} (< ${MIN_CATALOG}) — seeding demo catalog`,
       );
     } else {
       console.log(`publish-db-setup: products count=${n} — skip seed`);
@@ -68,8 +70,23 @@ try {
 }
 
 if (needsSeed) {
-  console.log("publish-db-setup: running prisma db seed");
-  execSync("npx prisma db seed", { stdio: "inherit" });
+  console.log("publish-db-setup: running prisma db seed (ALLOW_DEMO_SEED=true)");
+  execSync("npx prisma db seed", {
+    stdio: "inherit",
+    env: { ...process.env, ALLOW_DEMO_SEED: "true" },
+  });
+  // Demo catalog + SVG image paths; images themselves ship in the build (public/).
+  try {
+    execSync("pnpm db:seed:demo", {
+      stdio: "inherit",
+      env: { ...process.env, ALLOW_DEMO_SEED: "true" },
+    });
+  } catch (err) {
+    console.warn(
+      "publish-db-setup: db:seed:demo failed (non-fatal if seed.ts already filled catalog)",
+      String(err?.message || err).slice(0, 200),
+    );
+  }
 } else {
   console.log(
     "publish-db-setup: skipped prisma db seed (catalog already present; set ALLOW_DEMO_SEED=true to force)",

@@ -46,6 +46,7 @@ async function catalog() {
     const data = {
       price: p.price, comparePrice: p.comparePrice ?? null, categoryId: catId[p.category], status: "ACTIVE" as const,
       featured: !!p.featured, outfitSlot: p.outfitSlot ?? null, gender: p.gender,
+      styleTags: JSON.stringify(p.styleTags), occasionTags: JSON.stringify(p.occasionTags),
     };
     const prod = await prisma.product.upsert({ where: { slug: p.slug }, update: data, create: { slug: p.slug, ...data } });
     for (const loc of brand.locales)
@@ -58,7 +59,7 @@ async function catalog() {
     for (const c of p.colors) for (const size of p.sizes) {
       const sku = `${skuPart(p.slug)}-${skuPart(c.name)}-${skuPart(size)}`;
       await prisma.productVariant.upsert({
-        where: { sku }, update: { color: c.name, colorHex: c.hex, size, images: imgs },
+        where: { sku }, update: { color: c.name, colorHex: c.hex, size, images: imgs, stock: p.stockPerVariant },
         create: { productId: prod.id, sku, size, color: c.name, colorHex: c.hex, stock: p.stockPerVariant, images: imgs },
       });
     }
@@ -66,8 +67,18 @@ async function catalog() {
     await prisma.productImage.createMany({
       data: imgs.map((url, i) => ({ productId: prod.id, url, alt: p.name.en, position: i, sortOrder: i })),
     });
+    const attrs: Record<string, string> = {
+      style: p.style, material: p.material, fit: p.fit, season: p.season, pattern: p.pattern,
+    };
+    for (const [fieldKey, value] of Object.entries(attrs)) {
+      await prisma.productAttributeValue.upsert({
+        where: { productId_fieldKey: { productId: prod.id, fieldKey } },
+        update: { value },
+        create: { productId: prod.id, fieldKey, value },
+      });
+    }
   }
-  console.log(`✓ products (${demoProducts.length}) with variants + images`);
+  console.log(`✓ products (${demoProducts.length}) with variants + images + attributes`);
 }
 
 async function delivery() {

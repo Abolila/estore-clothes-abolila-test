@@ -131,18 +131,58 @@
     }
   },
   "filters": {
+    "title": "Filters",
     "category": "Category",
+    "gender": "Gender",
     "price": "Price",
     "priceRange": "Price Range",
+    "minPrice": "Min",
+    "maxPrice": "Max",
     "size": "Size",
     "color": "Color",
+    "styleLabel": "Style",
+    "materialLabel": "Material",
+    "fitLabel": "Fit",
+    "seasonLabel": "Season",
     "availability": "Availability",
     "inStockOnly": "In Stock Only",
+    "onSale": "On sale",
+    "activeFilters": "Active filters",
     "sortBy": "Sort By",
     "sortNewest": "Newest",
     "sortPriceLow": "Price: Low to High",
     "sortPriceHigh": "Price: High to Low",
-    "sortPopular": "Most Popular"
+    "sortPopular": "Best sellers",
+    "resultsCount": "{count} results",
+    "empty": "No products match these filters",
+    "emptyCatalog": "No products available right now. Please check back soon.",
+    "emptyCatalogHint": "The catalog may still be loading. Try again shortly.",
+    "style": {
+      "casual": "Casual",
+      "formal": "Formal",
+      "sport": "Sport",
+      "streetwear": "Streetwear",
+      "modest": "Modest",
+      "evening": "Evening"
+    },
+    "material": {
+      "cotton": "Cotton",
+      "linen": "Linen",
+      "denim": "Denim",
+      "wool": "Wool",
+      "leather": "Leather",
+      "synthetic": "Synthetic"
+    },
+    "fit": {
+      "slim": "Slim",
+      "regular": "Regular",
+      "relaxed": "Relaxed"
+    },
+    "season": {
+      "summer": "Summer",
+      "winter": "Winter",
+      "all": "All seasons"
+    }
   },
   "category": {
     "allProducts": "All Products",
@@ -388,7 +428,8 @@
     "shirts": "Shirts",
     "pants": "Pants",
     "dresses": "Dresses",
-    "accessories": "Accessories"
+    "accessories": "Accessories",
+    "unisex": "Unisex"
   },
   "orderTracking": {
     "title": "Track Order",
@@ -451,6 +492,9 @@
     "searchTitle": "Search Products",
     "searchHint": "Enter a search term to find products",
     "found": "Found {total} result(s) for \"{query}\"",
-    "noneFor": "No results found for \"{query}\""
+    "noneFor": "No results found for \"{query}\"",
+    "empty": "No products available right now. Please check back soon.",
+    "emptyHint": "The catalog may still be loading. Try again shortly.",
+    "resultsCount": "{count} results"
   }
 }

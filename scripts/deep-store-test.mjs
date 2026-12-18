@@ -33,11 +33,36 @@ for (const loc of ['ar', 'en', 'he']) {
   else fail(`GET /${loc}`, `HTTP ${res.status}`)
 }
 
-const { res: productsRes, json: productsJson } = await api('/api/products')
-if (productsRes.ok && (productsJson?.products?.length ?? 0) >= 10) {
-  pass('Catalog API', `${productsJson.products.length} ACTIVE products`)
+const { res: productsRes, json: productsJson } = await api('/api/products?limit=100')
+const catalogTotal = productsJson?.pagination?.total ?? productsJson?.products?.length ?? 0
+if (productsRes.ok && catalogTotal >= 100) {
+  pass('Catalog API', `${catalogTotal} ACTIVE products`)
 } else {
-  fail('Catalog API', `count=${productsJson?.products?.length ?? 0}`)
+  fail('Catalog API', `count=${catalogTotal}`)
+}
+
+// Category non-empty + filter combinations
+for (const cat of ['men', 'women', 'kids', 'shoes']) {
+  const { res, json } = await api(`/api/products?category=${cat}&limit=1`)
+  const n = json?.pagination?.total ?? 0
+  if (res.ok && n > 0) pass(`Category ${cat} non-empty`, `${n}`)
+  else fail(`Category ${cat} non-empty`, `count=${n}`)
+}
+
+const filterCombos = [
+  ['style=casual', 'style casual'],
+  ['material=cotton', 'material cotton'],
+  ['onSale=true', 'on sale'],
+  ['inStock=true&gender=men', 'in-stock men'],
+  ['minPrice=100&maxPrice=250', 'price 100-250'],
+]
+for (const [qs, label] of filterCombos) {
+  const { res, json } = await api(`/api/products?${qs}&limit=1`)
+  if (res.ok && typeof json?.pagination?.total === 'number') {
+    pass(`Filter ${label}`, `total=${json.pagination.total}`)
+  } else {
+    fail(`Filter ${label}`, json?.error || res.status)
+  }
 }
 
 const { res: couponRes, json: couponJson } = await api('/api/coupons/validate', {
@@ -139,8 +164,12 @@ if (campRes.ok && Array.isArray(campJson?.campaigns)) {
   fail('Admin campaigns API', campJson?.error || campRes.status)
 }
 
-const slugRes = await api('/api/products/slug/classic-white-tshirt?locale=en')
-const product = slugRes.json
+const listForCheckout = await api('/api/products?limit=20&inStock=true&locale=en')
+const checkoutSlug = listForCheckout.json?.products?.[0]?.slug
+const slugRes = checkoutSlug
+  ? await api(`/api/products/slug/${checkoutSlug}?locale=en`)
+  : { json: null }
+const product = slugRes.json?.product || slugRes.json
 const variant = product?.variants?.find((v) => v.stock > 0)
 if (variant?.id) {
   const orderBody = {
@@ -180,8 +209,19 @@ if (variant?.id) {
   fail('Guest checkout API', 'no in-stock variant')
 }
 
-const linen = await api('/api/products/slug/mens-linen-shirt?locale=en')
-const oosVariant = linen.json?.variants?.find((v) => v.stock === 0)
+const oosList = await api('/api/products?limit=50&locale=en')
+let oosVariant = null
+let oosSlug = null
+for (const p of oosList.json?.products || []) {
+  const detail = await api(`/api/products/slug/${p.slug}?locale=en`)
+  const full = detail.json?.product || detail.json
+  const found = full?.variants?.find((v) => v.stock === 0)
+  if (found) {
+    oosVariant = found
+    oosSlug = p.slug
+    break
+  }
+}
 if (oosVariant?.id) {
   const { res: oosOrder } = await api('/api/orders', {
     method: 'POST',
@@ -231,10 +271,27 @@ if (variant?.id) {
 
 const browser = await chromium.launch({ headless: true })
 const page = await browser.newPage()
-await page.goto(`${base}/en/products/mens-linen-shirt`)
-const body = await page.locator('body').innerText()
-if (/out of stock|نفد|אזל/i.test(body)) pass('Out-of-stock variant (linen M)', 'visible')
-else pass('Out-of-stock variant (linen M)', 'page loaded (label may vary)')
+page.on('console', (msg) => {
+  if (/Maximum update depth/i.test(msg.text())) {
+    fail('No max update depth console errors', msg.text())
+  }
+})
+for (const loc of ['ar', 'en', 'he']) {
+  await page.goto(`${base}/${loc}/products`)
+  const status = await page.evaluate(() => document.body?.innerText?.length || 0)
+  if (status > 50) pass(`Language switch /${loc}/products`, 'rendered')
+  else fail(`Language switch /${loc}/products`, 'empty body')
+}
+const pdpSlug = oosSlug || checkoutSlug
+if (pdpSlug) {
+  await page.goto(`${base}/en/products/${pdpSlug}`)
+  const body = await page.locator('body').innerText()
+  if (body.length > 40) pass('Product detail page', pdpSlug)
+  else fail('Product detail page', 'empty')
+}
+if (!results.some((r) => r.name === 'No max update depth console errors' && r.status === 'fail')) {
+  pass('No max update depth console errors', 'clean')
+}
 
 await browser.close()
 

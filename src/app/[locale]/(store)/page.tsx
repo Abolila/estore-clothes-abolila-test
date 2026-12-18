@@ -161,22 +161,25 @@ export default async function HomePage({ params }: HomePageProps) {
         </div>
       </section>
 
-      {/* Why us: calm, three columns */}
-      {featured.length > 0 && (
-        <section className="container-store py-[55px]">
-          <div className="mb-[34px] flex items-end justify-between gap-4">
-            <h2 className="text-fib-xl font-bold">{t("home.featuredTitle")}</h2>
-            <Link href={`/${locale}/products`} className="link-underline text-sm font-semibold">
-              {t("home.viewAll")}
-            </Link>
-          </div>
+      <section className="container-store py-[55px]">
+        <div className="mb-[34px] flex items-end justify-between gap-4">
+          <h2 className="text-fib-xl font-bold">{t("home.featuredTitle")}</h2>
+          <Link href={`/${locale}/products`} className="link-underline text-sm font-semibold">
+            {t("home.viewAll")}
+          </Link>
+        </div>
+        {featured.length > 0 ? (
           <div className="product-grid">
             {featured.map((product, index) => (
               <ProductCard key={product.id} product={product} locale={locale} animationDelay={index * 40} />
             ))}
           </div>
-        </section>
-      )}
+        ) : (
+          <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-6 py-12 text-center">
+            <p className="text-lg text-neutral-800">{t("home.welcomeDesc")}</p>
+          </div>
+        )}
+      </section>
 
       {/* Lookbook teaser */}
       <section className="bg-black text-white">

@@ -1,167 +1,202 @@
 /**
- * @fileoverview Single product API endpoints
- * 
  * GET /api/products/[id] - Get product details
  * PATCH /api/products/[id] - Update product
  * DELETE /api/products/[id] - Delete product
- * 
- * @module api/products/[id]
  */
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/db";
+import { requirePermission } from "@/lib/api-auth";
+import { serializeProduct } from "@/lib/product-filters";
 
-import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/db'
-import { requirePermission } from '@/lib/api-auth'
+type RouteCtx = { params: Promise<{ id: string }> };
 
-type RouteCtx = { params: Promise<{ id: string }> }
+const patchSchema = z.object({
+  price: z.number().min(0).optional(),
+  comparePrice: z.number().min(0).nullable().optional(),
+  categoryId: z.string().nullable().optional(),
+  status: z.enum(["ACTIVE", "DRAFT", "ARCHIVED"]).optional(),
+  featured: z.boolean().optional(),
+  gender: z.string().nullable().optional(),
+  outfitSlot: z.string().nullable().optional(),
+  style: z.string().optional(),
+  material: z.string().optional(),
+  fit: z.string().optional(),
+  season: z.string().optional(),
+  nameEn: z.string().optional(),
+  nameAr: z.string().optional(),
+  nameHe: z.string().optional(),
+  descriptionEn: z.string().optional(),
+  descriptionAr: z.string().optional(),
+  descriptionHe: z.string().optional(),
+});
 
-/**
- * GET /api/products/[id]
- * Get product details
- */
-export async function GET(request: NextRequest, context: RouteCtx) {
+export async function GET(_request: NextRequest, context: RouteCtx) {
   try {
-    const auth = await requirePermission('products.view')
-    if (auth instanceof NextResponse) return auth
+    const auth = await requirePermission("products.view");
+    if (auth instanceof NextResponse) return auth;
 
     const product = await prisma.product.findUnique({
       where: { id: (await context.params).id },
       include: {
         category: true,
-        images: { orderBy: { sortOrder: 'asc' } },
-        variants: { orderBy: { sku: 'asc' } },
+        images: { orderBy: { sortOrder: "asc" } },
+        variants: { orderBy: { sku: "asc" } },
+        translations: true,
+        attributeValues: true,
       },
-    })
+    });
 
     if (!product) {
-      return NextResponse.json({ error: 'Product not found' }, { status: 404 })
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ product })
+    return NextResponse.json({ product: serializeProduct(product) });
   } catch (error) {
-    console.error('Product GET error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    console.error("Product GET error:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
 
-/**
- * PATCH /api/products/[id]
- * Update product
- */
 export async function PATCH(request: NextRequest, context: RouteCtx) {
   try {
-    const auth = await requirePermission('products.edit')
-    if (auth instanceof NextResponse) return auth
-    const { user } = auth
+    const auth = await requirePermission("products.edit");
+    if (auth instanceof NextResponse) return auth;
+    const { user } = auth;
+    const id = (await context.params).id;
+    const data = patchSchema.parse(await request.json());
 
-    const data = await request.json()
-
-    // Get current product for audit log
-    const currentProduct = await prisma.product.findUnique({
-      where: { id: (await context.params).id },
-    })
-
+    const currentProduct = await prisma.product.findUnique({ where: { id } });
     if (!currentProduct) {
-      return NextResponse.json({ error: 'Product not found' }, { status: 404 })
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
-    // Update product
     const product = await prisma.product.update({
-      where: { id: (await context.params).id },
+      where: { id },
       data: {
-        ...(data.nameAr !== undefined && { nameAr: data.nameAr }),
-        ...(data.nameEn !== undefined && { nameEn: data.nameEn }),
-        ...(data.nameHe !== undefined && { nameHe: data.nameHe }),
-        ...(data.descriptionAr !== undefined && { descriptionAr: data.descriptionAr }),
-        ...(data.descriptionEn !== undefined && { descriptionEn: data.descriptionEn }),
-        ...(data.descriptionHe !== undefined && { descriptionHe: data.descriptionHe }),
         ...(data.price !== undefined && { price: data.price }),
-        ...(data.compareAtPrice !== undefined && { compareAtPrice: data.compareAtPrice }),
-        ...(data.costPrice !== undefined && { costPrice: data.costPrice }),
+        ...(data.comparePrice !== undefined && { comparePrice: data.comparePrice }),
         ...(data.categoryId !== undefined && { categoryId: data.categoryId }),
         ...(data.status !== undefined && { status: data.status }),
-        ...(data.isFeatured !== undefined && { isFeatured: data.isFeatured }),
-        ...(data.tags !== undefined && { tags: data.tags }),
-        ...(data.slug !== undefined && { slug: data.slug }),
-        ...(data.metaTitleAr !== undefined && { metaTitleAr: data.metaTitleAr }),
-        ...(data.metaTitleEn !== undefined && { metaTitleEn: data.metaTitleEn }),
-        ...(data.metaTitleHe !== undefined && { metaTitleHe: data.metaTitleHe }),
-        ...(data.metaDescriptionAr !== undefined && { metaDescriptionAr: data.metaDescriptionAr }),
-        ...(data.metaDescriptionEn !== undefined && { metaDescriptionEn: data.metaDescriptionEn }),
-        ...(data.metaDescriptionHe !== undefined && { metaDescriptionHe: data.metaDescriptionHe }),
+        ...(data.featured !== undefined && { featured: data.featured }),
+        ...(data.gender !== undefined && { gender: data.gender }),
+        ...(data.outfitSlot !== undefined && { outfitSlot: data.outfitSlot }),
       },
       include: {
         category: true,
-        images: { orderBy: { sortOrder: 'asc' } },
+        images: { orderBy: { sortOrder: "asc" } },
         variants: true,
+        translations: true,
+        attributeValues: true,
       },
-    })
+    });
 
-    // Log the action
+    for (const loc of ["en", "ar", "he"] as const) {
+      const nameKey = `name${loc[0].toUpperCase()}${loc.slice(1)}` as
+        | "nameEn"
+        | "nameAr"
+        | "nameHe";
+      const descKey = `description${loc[0].toUpperCase()}${loc.slice(1)}` as
+        | "descriptionEn"
+        | "descriptionAr"
+        | "descriptionHe";
+      const name = data[nameKey];
+      const description = data[descKey];
+      if (name === undefined && description === undefined) continue;
+      const existing = await prisma.productTranslation.findUnique({
+        where: { productId_locale: { productId: id, locale: loc } },
+      });
+      if (existing) {
+        await prisma.productTranslation.update({
+          where: { id: existing.id },
+          data: {
+            ...(name !== undefined ? { name } : {}),
+            ...(description !== undefined ? { description } : {}),
+          },
+        });
+      } else if (name) {
+        await prisma.productTranslation.create({
+          data: {
+            productId: id,
+            locale: loc,
+            name,
+            description: description ?? "",
+          },
+        });
+      }
+    }
+
+    for (const key of ["style", "material", "fit", "season"] as const) {
+      const value = data[key];
+      if (!value) continue;
+      await prisma.productAttributeValue.upsert({
+        where: { productId_fieldKey: { productId: id, fieldKey: key } },
+        update: { value },
+        create: { productId: id, fieldKey: key, value },
+      });
+    }
+
     await prisma.auditLog.create({
       data: {
         userId: user.id,
-        action: 'UPDATE',
-        entityType: 'Product',
+        action: "UPDATE",
+        entityType: "Product",
         entityId: product.id,
-        changes: {
-          before: currentProduct,
-          after: product,
-        },
+        changes: { before: { id: currentProduct.id }, after: { id: product.id } },
       },
-    })
+    });
 
-    return NextResponse.json({ product })
+    const fresh = await prisma.product.findUnique({
+      where: { id },
+      include: {
+        category: true,
+        images: { orderBy: { sortOrder: "asc" } },
+        variants: true,
+        translations: true,
+        attributeValues: true,
+      },
+    });
+
+    return NextResponse.json({ product: serializeProduct(fresh!) });
   } catch (error) {
-    console.error('Product PATCH error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: "Validation failed", details: error.flatten() },
+        { status: 400 },
+      );
+    }
+    console.error("Product PATCH error:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
 
-/**
- * DELETE /api/products/[id]
- * Delete product
- */
-export async function DELETE(request: NextRequest, context: RouteCtx) {
+export async function DELETE(_request: NextRequest, context: RouteCtx) {
   try {
-    const auth = await requirePermission('products.delete')
-    if (auth instanceof NextResponse) return auth
-    const { user } = auth
+    const auth = await requirePermission("products.delete");
+    if (auth instanceof NextResponse) return auth;
+    const { user } = auth;
+    const id = (await context.params).id;
 
-    const product = await prisma.product.findUnique({
-      where: { id: (await context.params).id },
-    })
-
+    const product = await prisma.product.findUnique({ where: { id } });
     if (!product) {
-      return NextResponse.json({ error: 'Product not found' }, { status: 404 })
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
-    await prisma.product.delete({
-      where: { id: (await context.params).id },
-    })
+    await prisma.product.delete({ where: { id } });
 
-    // Log the action
     await prisma.auditLog.create({
       data: {
         userId: user.id,
-        action: 'DELETE',
-        entityType: 'Product',
-        entityId: (await context.params).id,
-        changes: { deleted: product },
+        action: "DELETE",
+        entityType: "Product",
+        entityId: id,
+        changes: { deleted: { slug: product.slug } },
       },
-    })
+    });
 
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Product DELETE error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    console.error("Product DELETE error:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -88,89 +88,213 @@ export const campaigns = [
   { slug: "spend-500-save-50", name: { ar: "وفّر 50₪ عند 500₪", en: "Spend 500 save 50", he: "הוציאו 500 וחסכו 50" } as L3, kind: "BULK_VALUE" as const, discountType: "FIXED_AMOUNT" as const, discountValue: 50, minOrderAmount: 500 },
 ];
 
-// ───────── Demo catalog (images are generated from `shape` + `colors` by scripts/generate-demo-images.ts) ─────────
-export type ShapeKey = "tshirt" | "shirt" | "hoodie" | "jacket" | "trousers" | "dress" | "skirt" | "sneaker" | "boot" | "cap" | "bag";
+// ───────── Demo catalog (generated; images from `pnpm images:demo`) ─────────
+export type ShapeKey =
+  | "tshirt" | "shirt" | "hoodie" | "jacket" | "trousers" | "jeans" | "shorts"
+  | "dress" | "skirt" | "abaya" | "sneaker" | "boot" | "sandal" | "loafer" | "cap" | "bag";
+export type StyleKey = "casual" | "formal" | "sport" | "streetwear" | "modest" | "evening";
+export type MaterialKey = "cotton" | "linen" | "denim" | "wool" | "leather" | "synthetic";
+export type FitKey = "slim" | "regular" | "relaxed";
+export type SeasonKey = "summer" | "winter" | "all";
+export type PatternKey = "plain" | "stripes" | "dots" | "texture";
+
 export type DemoProduct = {
   slug: string; category: string; shape: ShapeKey; gender: "men" | "women" | "kids" | "unisex";
   price: number; comparePrice?: number; featured?: boolean; outfitSlot?: string;
   name: L3; description: L3;
   colors: { name: string; hex: string }[]; sizes: string[]; stockPerVariant: number;
+  style: StyleKey; material: MaterialKey; fit: FitKey; season: SeasonKey; pattern: PatternKey;
+  styleTags: string[]; occasionTags: string[];
 };
 
-const SZ = ["S", "M", "L", "XL"], SZK = ["4Y", "6Y", "8Y", "10Y"], SZS = ["39", "41", "43", "45"], SZSW = ["36", "38", "40", "42"];
+/** Change this one number to grow/shrink the demo catalog. */
+export const DEMO_CATALOG_TARGET = 100;
+
+/** Demo image source: local SVG files under /images/products (url reserved for later). */
+export const imageSource: "local" | "url" = "local";
+
+export const filterFacets = {
+  styles: ["casual", "formal", "sport", "streetwear", "modest", "evening"] as StyleKey[],
+  materials: ["cotton", "linen", "denim", "wool", "leather", "synthetic"] as MaterialKey[],
+  fits: ["slim", "regular", "relaxed"] as FitKey[],
+  seasons: ["summer", "winter", "all"] as SeasonKey[],
+};
+
+const SZ = ["S", "M", "L", "XL"], SZK = ["4Y", "6Y", "8Y", "10Y"];
+const SZS = ["39", "40", "41", "42", "43", "44", "45"], SZSW = ["36", "37", "38", "39", "40", "41", "42"];
 const BLK = { name: "Black", hex: "#111111" }, WHT = { name: "White", hex: "#F5F5F5" }, GRY = { name: "Gray", hex: "#8A8A8A" };
 const SND = { name: "Sand", hex: "#CDBFA7" }, NVY = { name: "Navy", hex: "#22304A" }, OLV = { name: "Olive", hex: "#59603F" };
+const CHR = { name: "Charcoal", hex: "#3A3A3A" }, IVY = { name: "Ivory", hex: "#F2EDE4" };
+const COLOR_POOL = [BLK, WHT, GRY, SND, NVY, OLV, CHR, IVY];
 
-export const demoProducts: DemoProduct[] = [
-  { slug: "demo-classic-tee", category: "men", shape: "tshirt", gender: "men", price: 89, comparePrice: 119, featured: true, outfitSlot: "top",
-    name: { ar: "تيشيرت كلاسيك قطني", en: "Classic Cotton Tee", he: "חולצת כותנה קלאסית" },
-    description: { ar: "تيشيرت قطن ناعم بقصّة مريحة للاستعمال اليومي.", en: "Soft cotton tee with a relaxed everyday fit.", he: "חולצת כותנה רכה בגזרה נוחה ליום-יום." },
-    colors: [WHT, BLK, GRY], sizes: SZ, stockPerVariant: 12 },
-  { slug: "demo-oxford-shirt", category: "men", shape: "shirt", gender: "men", price: 159, outfitSlot: "top",
-    name: { ar: "قميص أكسفورد", en: "Oxford Shirt", he: "חולצת אוקספורד" },
-    description: { ar: "قميص رسمي خفيف بياقة كلاسيكية.", en: "Light formal shirt with a classic collar.", he: "חולצה אלגנטית קלה עם צווארון קלאסי." },
-    colors: [WHT, NVY], sizes: SZ, stockPerVariant: 8 },
-  { slug: "demo-hoodie", category: "men", shape: "hoodie", gender: "men", price: 189, comparePrice: 229, featured: true, outfitSlot: "top",
-    name: { ar: "هودي بسحّاب", en: "Zip Hoodie", he: "קפוצ'ון עם רוכסן" },
-    description: { ar: "هودي دافئ من القطن المبطّن.", en: "Warm hoodie in brushed cotton.", he: "קפוצ'ון חם מכותנה ממוברשת." },
-    colors: [BLK, GRY, OLV], sizes: SZ, stockPerVariant: 10 },
-  { slug: "demo-chino-trousers", category: "men", shape: "trousers", gender: "men", price: 179, outfitSlot: "bottom",
-    name: { ar: "بنطلون تشينو", en: "Chino Trousers", he: "מכנסי צ'ינו" },
-    description: { ar: "بنطلون عملي بقصّة مستقيمة.", en: "Practical straight-cut trousers.", he: "מכנסיים פרקטיים בגזרה ישרה." },
-    colors: [SND, NVY, BLK], sizes: SZ, stockPerVariant: 9 },
-  { slug: "demo-bomber-jacket", category: "men", shape: "jacket", gender: "men", price: 289, comparePrice: 349, outfitSlot: "outer",
-    name: { ar: "جاكيت بومبر", en: "Bomber Jacket", he: "מעיל בומבר" },
-    description: { ar: "جاكيت خفيف للمواسم الانتقالية.", en: "Lightweight jacket for in-between seasons.", he: "מעיל קל לעונות המעבר." },
-    colors: [BLK, OLV], sizes: SZ, stockPerVariant: 6 },
-  { slug: "demo-summer-dress", category: "women", shape: "dress", gender: "women", price: 219, comparePrice: 259, featured: true, outfitSlot: "dress",
-    name: { ar: "فستان صيفي", en: "Summer Dress", he: "שמלת קיץ" },
-    description: { ar: "فستان منسدل بقماش خفيف.", en: "Flowing dress in a breathable fabric.", he: "שמלה זורמת מבד נושם." },
-    colors: [WHT, SND, BLK], sizes: SZ, stockPerVariant: 8 },
-  { slug: "demo-pleated-skirt", category: "women", shape: "skirt", gender: "women", price: 139, outfitSlot: "bottom",
-    name: { ar: "تنّورة مطوية", en: "Pleated Skirt", he: "חצאית פליסה" },
-    description: { ar: "تنّورة ميدي بطيّات ناعمة.", en: "Midi skirt with soft pleats.", he: "חצאית מידי עם קפלים רכים." },
-    colors: [BLK, GRY, SND], sizes: SZ, stockPerVariant: 8 },
-  { slug: "demo-linen-blouse", category: "women", shape: "shirt", gender: "women", price: 149, outfitSlot: "top",
-    name: { ar: "بلوزة كتّان", en: "Linen Blouse", he: "חולצת פשתן" },
-    description: { ar: "بلوزة كتّان مريحة للصيف.", en: "Comfortable linen blouse for summer.", he: "חולצת פשתן נוחה לקיץ." },
-    colors: [WHT, SND], sizes: SZ, stockPerVariant: 8 },
-  { slug: "demo-wide-trousers", category: "women", shape: "trousers", gender: "women", price: 199, outfitSlot: "bottom",
-    name: { ar: "بنطلون واسع", en: "Wide-Leg Trousers", he: "מכנסיים רחבים" },
-    description: { ar: "بنطلون واسع بخصر مرتفع.", en: "High-waist wide-leg trousers.", he: "מכנסיים רחבים בגזרה גבוהה." },
-    colors: [BLK, NVY], sizes: SZ, stockPerVariant: 7 },
-  { slug: "demo-kids-tee", category: "kids", shape: "tshirt", gender: "kids", price: 55, featured: true,
-    name: { ar: "تيشيرت أطفال", en: "Kids Tee", he: "חולצת ילדים" },
-    description: { ar: "تيشيرت قطن للأطفال بألوان هادئة.", en: "Cotton kids tee in calm colors.", he: "חולצת כותנה לילדים בצבעים רגועים." },
-    colors: [WHT, GRY, NVY], sizes: SZK, stockPerVariant: 14 },
-  { slug: "demo-kids-hoodie", category: "kids", shape: "hoodie", gender: "kids", price: 119,
-    name: { ar: "هودي أطفال", en: "Kids Hoodie", he: "קפוצ'ון ילדים" },
-    description: { ar: "هودي ناعم ودافئ للأطفال.", en: "Soft, warm hoodie for kids.", he: "קפוצ'ון רך וחם לילדים." },
-    colors: [GRY, BLK], sizes: SZK, stockPerVariant: 10 },
-  { slug: "demo-kids-joggers", category: "kids", shape: "trousers", gender: "kids", price: 79,
-    name: { ar: "بنطلون رياضي أطفال", en: "Kids Joggers", he: "מכנסי ג'וגר ילדים" },
-    description: { ar: "بنطلون رياضي بمطّاط مريح.", en: "Joggers with a comfy elastic waist.", he: "מכנסי ג'וגר עם גומי נוח." },
-    colors: [BLK, GRY], sizes: SZK, stockPerVariant: 10 },
-  { slug: "demo-sneakers", category: "shoes", shape: "sneaker", gender: "unisex", price: 259, comparePrice: 299, featured: true, outfitSlot: "shoes",
-    name: { ar: "حذاء رياضي أبيض", en: "White Sneakers", he: "סניקרס לבנים" },
-    description: { ar: "حذاء رياضي بسيط بنعل مريح.", en: "Minimal sneakers with a cushioned sole.", he: "סניקרס מינימליסטיים עם סוליה נוחה." },
-    colors: [WHT, BLK], sizes: SZS, stockPerVariant: 6 },
-  { slug: "demo-leather-boots", category: "shoes", shape: "boot", gender: "men", price: 349, outfitSlot: "shoes",
-    name: { ar: "جزمة جلد", en: "Leather Boots", he: "מגפי עור" },
-    description: { ar: "جزمة جلد بنعل متين.", en: "Leather boots with a durable sole.", he: "מגפי עור עם סוליה עמידה." },
-    colors: [BLK, { name: "Brown", hex: "#4A3426" }], sizes: SZS, stockPerVariant: 5 },
-  { slug: "demo-women-sneakers", category: "shoes", shape: "sneaker", gender: "women", price: 239, outfitSlot: "shoes",
-    name: { ar: "حذاء رياضي نسائي", en: "Women's Sneakers", he: "סניקרס לנשים" },
-    description: { ar: "حذاء خفيف للاستعمال اليومي.", en: "Light everyday sneakers.", he: "סניקרס קלים ליום-יום." },
-    colors: [WHT, GRY], sizes: SZSW, stockPerVariant: 6 },
-  { slug: "demo-cap", category: "accessories", shape: "cap", gender: "unisex", price: 59,
-    name: { ar: "قبّعة قطنية", en: "Cotton Cap", he: "כובע כותנה" },
-    description: { ar: "قبّعة بإبزيم قابل للتعديل.", en: "Cap with an adjustable strap.", he: "כובע עם רצועה מתכווננת." },
-    colors: [BLK, SND], sizes: ["One size"], stockPerVariant: 20 },
-  { slug: "demo-tote-bag", category: "accessories", shape: "bag", gender: "unisex", price: 99,
-    name: { ar: "شنطة قماش", en: "Canvas Tote", he: "תיק בד" },
-    description: { ar: "شنطة قماش واسعة بمقبضين.", en: "Roomy canvas tote with two handles.", he: "תיק בד מרווח עם שתי ידיות." },
-    colors: [SND, BLK], sizes: ["One size"], stockPerVariant: 15 },
+type BaseRow = {
+  category: string; gender: DemoProduct["gender"]; shape: ShapeKey; slot?: string;
+  styles: StyleKey[]; materials: MaterialKey[]; fits: FitKey[]; seasons: SeasonKey[];
+  labels: L3[]; // name stems (en/ar/he)
+  basePrice: number; sizes: string[];
+};
+
+/** Small tables — products are the cartesian expansion of these rows × variants. */
+const CATALOG_BASES: BaseRow[] = [
+  { category: "men", gender: "men", shape: "tshirt", slot: "top", styles: ["casual", "streetwear", "sport"], materials: ["cotton", "synthetic"], fits: ["regular", "relaxed", "slim"], seasons: ["summer", "all"],
+    labels: [{ en: "Studio Tee", ar: "تيشيرت ستوديو", he: "חולצת סטודיו" }, { en: "Essential Tee", ar: "تيشيرت أساسي", he: "חולצת יסוד" }, { en: "Pima Tee", ar: "تيشيرت بيما", he: "חולצת פימה" }], basePrice: 79, sizes: SZ },
+  { category: "men", gender: "men", shape: "shirt", slot: "top", styles: ["formal", "casual"], materials: ["cotton", "linen"], fits: ["slim", "regular"], seasons: ["all", "summer"],
+    labels: [{ en: "Oxford Shirt", ar: "قميص أكسفورد", he: "חולצת אוקספורד" }, { en: "Linen Shirt", ar: "قميص كتّان", he: "חולצת פשתן" }], basePrice: 149, sizes: SZ },
+  { category: "men", gender: "men", shape: "hoodie", slot: "top", styles: ["streetwear", "sport", "casual"], materials: ["cotton", "synthetic"], fits: ["relaxed", "regular"], seasons: ["winter", "all"],
+    labels: [{ en: "Zip Hoodie", ar: "هودي بسحّاب", he: "קפוצ'ון רוכסן" }, { en: "Heavy Hoodie", ar: "هودي ثقيل", he: "קפוצ'ון כבד" }], basePrice: 179, sizes: SZ },
+  { category: "men", gender: "men", shape: "jacket", slot: "outer", styles: ["casual", "streetwear"], materials: ["synthetic", "wool"], fits: ["regular"], seasons: ["winter", "all"],
+    labels: [{ en: "Bomber Jacket", ar: "جاكيت بومبر", he: "מעיל בומבר" }, { en: "Field Jacket", ar: "جاكيت ميداني", he: "מעיל שדה" }], basePrice: 279, sizes: SZ },
+  { category: "men", gender: "men", shape: "trousers", slot: "bottom", styles: ["formal", "casual"], materials: ["cotton", "wool"], fits: ["slim", "regular", "relaxed"], seasons: ["all"],
+    labels: [{ en: "Chino Trousers", ar: "بنطلون تشينو", he: "מכנסי צ'ינו" }, { en: "Tapered Trousers", ar: "بنطلون مضيّق", he: "מכנסיים מחוטאים" }], basePrice: 169, sizes: SZ },
+  { category: "men", gender: "men", shape: "jeans", slot: "bottom", styles: ["casual", "streetwear"], materials: ["denim"], fits: ["slim", "regular", "relaxed"], seasons: ["all"],
+    labels: [{ en: "Straight Jeans", ar: "جينز مستقيم", he: "ג'ינס ישר" }, { en: "Relaxed Jeans", ar: "جينز مريح", he: "ג'ינס רפוי" }], basePrice: 199, sizes: SZ },
+  { category: "men", gender: "men", shape: "shorts", slot: "bottom", styles: ["casual", "sport"], materials: ["cotton", "linen"], fits: ["regular", "relaxed"], seasons: ["summer"],
+    labels: [{ en: "Chino Shorts", ar: "شورت تشينو", he: "שורט צ'ינו" }, { en: "Sport Shorts", ar: "شورت رياضي", he: "שורט ספורט" }], basePrice: 99, sizes: SZ },
+  { category: "women", gender: "women", shape: "dress", slot: "dress", styles: ["casual", "evening", "formal"], materials: ["cotton", "linen", "synthetic"], fits: ["regular", "relaxed"], seasons: ["summer", "all"],
+    labels: [{ en: "Summer Dress", ar: "فستان صيفي", he: "שמלת קיץ" }, { en: "Midi Dress", ar: "فستان ميدي", he: "שמלת מידי" }, { en: "Column Dress", ar: "فستان عمودي", he: "שמלה ישרה" }], basePrice: 209, sizes: SZ },
+  { category: "women", gender: "women", shape: "abaya", slot: "dress", styles: ["modest", "formal", "evening"], materials: ["synthetic", "wool", "cotton"], fits: ["relaxed", "regular"], seasons: ["all"],
+    labels: [{ en: "Classic Abaya", ar: "عباية كلاسيك", he: "עבאיה קלאסית" }, { en: "Evening Abaya", ar: "عباية سهرة", he: "עבאיה ערב" }], basePrice: 289, sizes: SZ },
+  { category: "women", gender: "women", shape: "skirt", slot: "bottom", styles: ["formal", "casual", "modest"], materials: ["cotton", "wool", "synthetic"], fits: ["regular", "slim"], seasons: ["all", "summer"],
+    labels: [{ en: "Pleated Skirt", ar: "تنّورة مطوية", he: "חצאית פליסה" }, { en: "A-Line Skirt", ar: "تنّورة A", he: "חצאית A" }], basePrice: 129, sizes: SZ },
+  { category: "women", gender: "women", shape: "shirt", slot: "top", styles: ["formal", "casual"], materials: ["linen", "cotton"], fits: ["regular", "relaxed"], seasons: ["summer", "all"],
+    labels: [{ en: "Linen Blouse", ar: "بلوزة كتّان", he: "חולצת פשתן" }, { en: "Crisp Shirt", ar: "قميص نسائي", he: "חולצה חדה" }], basePrice: 139, sizes: SZ },
+  { category: "women", gender: "women", shape: "trousers", slot: "bottom", styles: ["formal", "casual"], materials: ["cotton", "synthetic", "wool"], fits: ["slim", "relaxed", "regular"], seasons: ["all"],
+    labels: [{ en: "Wide-Leg Trousers", ar: "بنطلون واسع", he: "מכנסיים רחבים" }, { en: "Straight Trousers", ar: "بنطلون مستقيم", he: "מכנסיים ישרים" }], basePrice: 189, sizes: SZ },
+  { category: "women", gender: "women", shape: "jeans", slot: "bottom", styles: ["casual", "streetwear"], materials: ["denim"], fits: ["slim", "regular", "relaxed"], seasons: ["all"],
+    labels: [{ en: "High-Rise Jeans", ar: "جينز مرتفع", he: "ג'ינס גבוה" }, { en: "Mom Jeans", ar: "جينز موم", he: "ג'ינס מאם" }], basePrice: 189, sizes: SZ },
+  { category: "women", gender: "women", shape: "hoodie", slot: "top", styles: ["casual", "streetwear"], materials: ["cotton"], fits: ["relaxed"], seasons: ["winter", "all"],
+    labels: [{ en: "Soft Hoodie", ar: "هودي ناعم", he: "קפוצ'ון רך" }], basePrice: 169, sizes: SZ },
+  { category: "women", gender: "women", shape: "tshirt", slot: "top", styles: ["casual", "sport"], materials: ["cotton"], fits: ["regular", "relaxed"], seasons: ["summer", "all"],
+    labels: [{ en: "Everyday Tee", ar: "تيشيرت يومي", he: "חולצה יומית" }, { en: "Rib Tee", ar: "تيشيرت مضلّع", he: "חולצת ריב" }], basePrice: 75, sizes: SZ },
+  { category: "kids", gender: "kids", shape: "tshirt", styles: ["casual", "sport"], materials: ["cotton"], fits: ["regular"], seasons: ["summer", "all"],
+    labels: [{ en: "Kids Tee", ar: "تيشيرت أطفال", he: "חולצת ילדים" }, { en: "School Tee", ar: "تيشيرت مدرسي", he: "חולצת בית ספר" }, { en: "Soft Tee", ar: "تيشيرت ناعم", he: "חולצה רכה" }], basePrice: 49, sizes: SZK },
+  { category: "kids", gender: "kids", shape: "hoodie", styles: ["casual", "sport"], materials: ["cotton", "synthetic"], fits: ["regular", "relaxed"], seasons: ["winter", "all"],
+    labels: [{ en: "Kids Hoodie", ar: "هودي أطفال", he: "קפוצ'ון ילדים" }, { en: "Active Hoodie", ar: "هودي نشاط", he: "קפוצ'ון פעילות" }], basePrice: 99, sizes: SZK },
+  { category: "kids", gender: "kids", shape: "trousers", styles: ["casual", "sport"], materials: ["cotton"], fits: ["regular", "relaxed"], seasons: ["all"],
+    labels: [{ en: "Kids Joggers", ar: "بنطلون رياضي", he: "מכנסי ג'וגר" }, { en: "Kids Soft Pants", ar: "بنطلون ناعم", he: "מכנסיים רכים" }], basePrice: 69, sizes: SZK },
+  { category: "kids", gender: "kids", shape: "jacket", styles: ["casual", "sport"], materials: ["synthetic", "cotton"], fits: ["regular"], seasons: ["winter", "all"],
+    labels: [{ en: "Kids Jacket", ar: "جاكيت أطفال", he: "מעיל ילדים" }, { en: "Rain Jacket", ar: "جاكيت مطر", he: "מעיל גשם" }], basePrice: 119, sizes: SZK },
+  { category: "kids", gender: "kids", shape: "shorts", styles: ["casual", "sport"], materials: ["cotton"], fits: ["regular"], seasons: ["summer"],
+    labels: [{ en: "Kids Shorts", ar: "شورت أطفال", he: "שורט ילדים" }], basePrice: 55, sizes: SZK },
+  { category: "shoes", gender: "men", shape: "sneaker", slot: "shoes", styles: ["sport", "casual", "streetwear"], materials: ["leather", "synthetic"], fits: ["regular"], seasons: ["all"],
+    labels: [{ en: "Court Sneakers", ar: "حذاء كورت", he: "סניקרס קורט" }, { en: "Runner", ar: "حذاء جري", he: "ראנר" }], basePrice: 229, sizes: SZS },
+  { category: "shoes", gender: "women", shape: "sneaker", slot: "shoes", styles: ["sport", "casual"], materials: ["synthetic", "leather"], fits: ["regular"], seasons: ["all"],
+    labels: [{ en: "Women's Sneakers", ar: "حذاء نسائي", he: "סניקרס לנשים" }, { en: "Knit Trainer", ar: "حذاء محاك", he: "טריינר סרוג" }], basePrice: 219, sizes: SZSW },
+  { category: "shoes", gender: "kids", shape: "sneaker", slot: "shoes", styles: ["sport", "casual"], materials: ["synthetic"], fits: ["regular"], seasons: ["all"],
+    labels: [{ en: "Kids Sneakers", ar: "حذاء أطفال", he: "סניקרס ילדים" }], basePrice: 149, sizes: ["28", "30", "32", "34", "36"] },
+  { category: "shoes", gender: "men", shape: "boot", slot: "shoes", styles: ["formal", "casual"], materials: ["leather"], fits: ["regular"], seasons: ["winter", "all"],
+    labels: [{ en: "Leather Boots", ar: "جزمة جلد", he: "מגפי עור" }, { en: "Chelsea Boots", ar: "جزمة تشيلسي", he: "מגפי צ'לסי" }], basePrice: 329, sizes: SZS },
+  { category: "shoes", gender: "women", shape: "boot", slot: "shoes", styles: ["casual", "evening"], materials: ["leather"], fits: ["regular"], seasons: ["winter", "all"],
+    labels: [{ en: "Ankle Boots", ar: "جزمة كاحل", he: "מגפון" }], basePrice: 299, sizes: SZSW },
+  { category: "shoes", gender: "women", shape: "sandal", slot: "shoes", styles: ["casual", "evening"], materials: ["leather", "synthetic"], fits: ["regular"], seasons: ["summer"],
+    labels: [{ en: "Flat Sandals", ar: "صندل مسطّح", he: "סנדלים שטוחים" }, { en: "Strap Sandals", ar: "صندل بشرائط", he: "סנדלי רצועות" }], basePrice: 159, sizes: SZSW },
+  { category: "shoes", gender: "men", shape: "loafer", slot: "shoes", styles: ["formal", "casual"], materials: ["leather"], fits: ["regular", "slim"], seasons: ["all"],
+    labels: [{ en: "Penny Loafers", ar: "لوفر بنّي", he: "לופרים" }, { en: "Soft Loafers", ar: "لوفر ناعم", he: "לופרים רכים" }], basePrice: 279, sizes: SZS },
+  { category: "accessories", gender: "unisex", shape: "cap", styles: ["casual", "sport", "streetwear"], materials: ["cotton", "wool"], fits: ["regular"], seasons: ["all", "summer"],
+    labels: [{ en: "Studio Cap", ar: "قبّعة ستوديو", he: "כובע סטודיו" }, { en: "Wool Cap", ar: "قبّعة صوف", he: "כובע צמר" }], basePrice: 59, sizes: ["One size"] },
+  { category: "accessories", gender: "unisex", shape: "bag", styles: ["casual", "formal"], materials: ["leather", "synthetic", "cotton"], fits: ["regular"], seasons: ["all"],
+    labels: [{ en: "Canvas Tote", ar: "شنطة قماش", he: "תיק בד" }, { en: "Day Pack", ar: "حقيبة يومية", he: "תיק יום" }], basePrice: 99, sizes: ["One size"] },
 ];
+
+const PATTERNS: PatternKey[] = ["plain", "stripes", "dots", "texture"];
+
+/** Target mix ≈ men 28 / women 28 / kids 18 / shoes 18 / accessories 8 (sums to 100). */
+const CATEGORY_QUOTAS: Record<string, number> = {
+  men: 28,
+  women: 28,
+  kids: 18,
+  shoes: 18,
+  accessories: 8,
+};
+
+function expandBase(base: BaseRow, limit: number, startIndex: number): DemoProduct[] {
+  const combos: { style: StyleKey; material: MaterialKey; fit: FitKey }[] = [];
+  for (const style of base.styles)
+    for (const material of base.materials)
+      for (const fit of base.fits) combos.push({ style, material, fit });
+  const out: DemoProduct[] = [];
+  for (let i = 0; i < limit; i++) {
+    const { style, material, fit } = combos[i % combos.length];
+    const season = base.seasons[i % base.seasons.length];
+    const pattern = PATTERNS[i % PATTERNS.length];
+    const label = base.labels[i % base.labels.length];
+    const n = startIndex + i + 1;
+    const c0 = COLOR_POOL[n % COLOR_POOL.length];
+    const c1 = COLOR_POOL[(n + 2) % COLOR_POOL.length];
+    const c2 = COLOR_POOL[(n + 4) % COLOR_POOL.length];
+    const price = base.basePrice + (i % 5) * 12 + (n % 7) * 3;
+    const onSale = n % 4 === 0;
+    const featured = n % 10 === 0;
+    const stock = n % 17 === 0 ? 0 : n % 11 === 0 ? 2 : 6 + (n % 9);
+    out.push({
+      slug: `demo-${base.category}-${base.shape}-${String(n).padStart(3, "0")}`,
+      category: base.category,
+      shape: base.shape,
+      gender: base.gender,
+      price,
+      comparePrice: onSale ? Math.round(price * 1.22) : undefined,
+      featured,
+      outfitSlot: base.slot,
+      name: {
+        en: `${label.en} ${style}`,
+        ar: `${label.ar} ${style}`,
+        he: `${label.he} ${style}`,
+      },
+      description: {
+        en: `${label.en} in ${material}, ${fit} fit — ${season} ${style} piece from AboLila.`,
+        ar: `${label.ar} من ${material} بقصّة ${fit} — قطعة ${style} لموسم ${season} من أبوليلى.`,
+        he: `${label.he} מ${material}, גזרת ${fit} — פריט ${style} לעונת ${season} מבית אבוליילי.`,
+      },
+      colors: [c0, c1, ...(base.shape === "cap" || base.shape === "bag" ? [] : [c2])].slice(0, 3),
+      sizes: base.sizes,
+      stockPerVariant: stock,
+      style,
+      material,
+      fit,
+      season,
+      pattern,
+      styleTags: [style, material],
+      occasionTags: [season, style === "formal" || style === "evening" ? "evening" : "everyday"],
+    });
+  }
+  return out;
+}
+
+function buildDemoProducts(target = DEMO_CATALOG_TARGET): DemoProduct[] {
+  const byCat = new Map<string, BaseRow[]>();
+  for (const b of CATALOG_BASES) {
+    const list = byCat.get(b.category) ?? [];
+    list.push(b);
+    byCat.set(b.category, list);
+  }
+  const out: DemoProduct[] = [];
+  let global = 0;
+  for (const [cat, bases] of byCat) {
+    const quota = Math.min(CATEGORY_QUOTAS[cat] ?? 10, Math.max(0, target - out.length));
+    if (quota <= 0) break;
+    const perBase = Math.max(1, Math.floor(quota / bases.length));
+    let remaining = quota;
+    bases.forEach((base, bi) => {
+      const take = bi === bases.length - 1 ? remaining : Math.min(perBase, remaining);
+      if (take <= 0) return;
+      const chunk = expandBase(base, take, global);
+      global += chunk.length;
+      remaining -= chunk.length;
+      out.push(...chunk);
+    });
+  }
+  // Top up to exact target by cycling leftover bases
+  let bi = 0;
+  while (out.length < target) {
+    const base = CATALOG_BASES[bi % CATALOG_BASES.length];
+    bi++;
+    out.push(...expandBase(base, 1, global));
+    global += 1;
+  }
+  return out.slice(0, target);
+}
+
+export const demoProducts: DemoProduct[] = buildDemoProducts();
 
 // ───────── Demo customers / orders / returns / media / social (all optional, seeded only with ALLOW_DEMO_SEED) ─────────
 export const demoCustomers = [
@@ -178,14 +302,20 @@ export const demoCustomers = [
   { email: "customer2@example.test", name: "Omar Demo", phone: "+970599222222", zone: "jerusalem", city: "Jerusalem", street: "Salah Eddin 5" },
   { email: "customer3@example.test", name: "Noa Demo", phone: "+972501333333", zone: "israel", city: "Haifa", street: "Herzl 20" },
 ];
-/** Each demo order = customer index, zone, [productSlug, qty][], final status. */
+/** Pick stable demo slugs from the generated catalog (no hardcoded legacy slugs). */
+const demoSlug = (cat: string, shape: string, fallbackIndex = 0) =>
+  demoProducts.find((p) => p.category === cat && p.shape === shape)?.slug ??
+  demoProducts[fallbackIndex]?.slug ??
+  "demo-men-tshirt-001";
+
+/** Each demo order = customer index, [productSlug, qty][], final status. */
 export const demoOrders: { customer: number; items: [string, number][]; status: "PENDING" | "CONFIRMED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED" | "RETURNED"; courier?: number; cashCollected?: boolean }[] = [
-  { customer: 0, items: [["demo-classic-tee", 2], ["demo-chino-trousers", 1]], status: "DELIVERED", courier: 0, cashCollected: true },
-  { customer: 1, items: [["demo-summer-dress", 1]], status: "OUT_FOR_DELIVERY", courier: 1 },
-  { customer: 2, items: [["demo-sneakers", 1], ["demo-cap", 1]], status: "PREPARING" },
-  { customer: 0, items: [["demo-kids-tee", 3]], status: "PENDING" },
-  { customer: 1, items: [["demo-bomber-jacket", 1]], status: "CANCELLED" },
-  { customer: 2, items: [["demo-hoodie", 1]], status: "RETURNED", courier: 2, cashCollected: true },
+  { customer: 0, items: [[demoSlug("men", "tshirt"), 2], [demoSlug("men", "trousers"), 1]], status: "DELIVERED", courier: 0, cashCollected: true },
+  { customer: 1, items: [[demoSlug("women", "dress"), 1]], status: "OUT_FOR_DELIVERY", courier: 1 },
+  { customer: 2, items: [[demoSlug("shoes", "sneaker"), 1], [demoSlug("accessories", "cap"), 1]], status: "PREPARING" },
+  { customer: 0, items: [[demoSlug("kids", "tshirt"), 3]], status: "PENDING" },
+  { customer: 1, items: [[demoSlug("men", "jacket"), 1]], status: "CANCELLED" },
+  { customer: 2, items: [[demoSlug("men", "hoodie"), 1]], status: "RETURNED", courier: 2, cashCollected: true },
 ];
 export const demoReturn = { orderIndex: 5, reason: "Wrong size / ما بناسب المقاس", status: "PENDING" };
 

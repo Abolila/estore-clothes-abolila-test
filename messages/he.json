@@ -131,18 +131,58 @@
     }
   },
   "filters": {
+    "title": "סינון",
     "category": "קטגוריה",
+    "gender": "מגדר",
     "price": "מחיר",
     "priceRange": "טווח מחירים",
+    "minPrice": "מינ׳",
+    "maxPrice": "מקס׳",
     "size": "מידה",
     "color": "צבע",
+    "styleLabel": "סגנון",
+    "materialLabel": "חומר",
+    "fitLabel": "גזרה",
+    "seasonLabel": "עונה",
     "availability": "זמינות",
     "inStockOnly": "במלאי בלבד",
-    "sortBy": "מיין לפי",
-    "sortNewest": "החדש ביותר",
-    "sortPriceLow": "מחיר: מהנמוך לגבוה",
-    "sortPriceHigh": "מחיר: מהגבוה לנמוך",
-    "sortPopular": "הפופולרי ביותר"
+    "onSale": "במבצע",
+    "activeFilters": "מסננים פעילים",
+    "sortBy": "מיון לפי",
+    "sortNewest": "החדשים",
+    "sortPriceLow": "מחיר: נמוך לגבוה",
+    "sortPriceHigh": "מחיר: גבוה לנמוך",
+    "sortPopular": "הנמכרים ביותר",
+    "resultsCount": "{count} תוצאות",
+    "empty": "אין מוצרים שתואמים למסננים האלה",
+    "emptyCatalog": "אין מוצרים כרגע. נסו שוב בקרוב.",
+    "emptyCatalogHint": "ייתכן שהקטלוג עדיין נטען. נסו שוב בעוד רגע.",
+    "style": {
+      "casual": "קז׳ואל",
+      "formal": "רשמי",
+      "sport": "ספורט",
+      "streetwear": "סטריטוור",
+      "modest": "צנוע",
+      "evening": "ערב"
+    },
+    "material": {
+      "cotton": "כותנה",
+      "linen": "פשתן",
+      "denim": "דנים",
+      "wool": "צמר",
+      "leather": "עור",
+      "synthetic": "סינתטי"
+    },
+    "fit": {
+      "slim": "סלים",
+      "regular": "רגיל",
+      "relaxed": "רפוי"
+    },
+    "season": {
+      "summer": "קיץ",
+      "winter": "חורף",
+      "all": "כל העונות"
+    }
   },
   "category": {
     "allProducts": "כל המוצרים",
@@ -388,7 +428,8 @@
     "shirts": "חולצות",
     "pants": "מכנסיים",
     "dresses": "שמלות",
-    "accessories": "אביזרים"
+    "accessories": "אביזרים",
+    "unisex": "יוניסקס"
   },
   "orderTracking": {
     "title": "מעקב הזמנה",
@@ -451,6 +492,9 @@
     "searchTitle": "חיפוש מוצרים",
     "searchHint": "הזינו מונח חיפוש למציאת מוצרים",
     "found": "נמצאו {total} תוצאות עבור \"{query}\"",
-    "noneFor": "לא נמצאו תוצאות עבור \"{query}\""
+    "noneFor": "לא נמצאו תוצאות עבור \"{query}\"",
+    "empty": "אין מוצרים כרגע. נסו שוב בקרוב.",
+    "emptyHint": "ייתכן שהקטלוג עדיין נטען. נסו שוב בעוד רגע.",
+    "resultsCount": "{count} תוצאות"
   }
 }
