@@ -20,7 +20,13 @@ interface ProductCardProps {
     comparePrice?: number | null;
     translations: { name: string; description?: string | null }[];
     images: { url: string; alt?: string | null }[];
-    variants: { stock: number; color?: string | null; colorHex?: string | null; size?: string | null }[];
+    variants: {
+      id?: string;
+      stock: number;
+      color?: string | null;
+      colorHex?: string | null;
+      size?: string | null;
+    }[];
   };
   locale: string;
   animationDelay?: number;
@@ -56,18 +62,23 @@ export default function ProductCard({ product, locale, animationDelay = 0 }: Pro
     new Set(product.variants.filter((v) => v.colorHex).map((v) => v.colorHex))
   ).slice(0, 4);
 
-  const defaultSize = product.variants.find((v) => v.stock > 0 && v.size)?.size ?? undefined;
+  const defaultVariant =
+    product.variants.find((v) => v.stock > 0) ?? product.variants[0];
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
-    if (isOutOfStock) return;
+    if (isOutOfStock || !defaultVariant?.id) return;
     addToCart({
+      variantId: defaultVariant.id,
       productId: product.id,
-      slug: product.slug,
+      productSlug: product.slug,
       name,
       price: product.price,
-      image: mainImage,
-      size: defaultSize,
+      image: mainImage ?? '',
+      size: defaultVariant.size ?? undefined,
+      color: defaultVariant.color ?? undefined,
+      colorHex: defaultVariant.colorHex ?? undefined,
+      maxStock: defaultVariant.stock,
     });
   };
 
@@ -92,7 +103,7 @@ export default function ProductCard({ product, locale, animationDelay = 0 }: Pro
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 className={cn(
-                  'object-cover transition-all duration-500',
+                  'pointer-events-none object-cover transition-all duration-500',
                   isHovered && hoverImage !== mainImage ? 'opacity-0' : 'opacity-100',
                   imageLoaded ? 'scale-100' : 'scale-105'
                 )}
@@ -107,7 +118,7 @@ export default function ProductCard({ product, locale, animationDelay = 0 }: Pro
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 className={cn(
-                  'object-cover transition-opacity duration-500',
+                  'pointer-events-none object-cover transition-opacity duration-500',
                   isHovered ? 'opacity-100' : 'opacity-0'
                 )}
               />

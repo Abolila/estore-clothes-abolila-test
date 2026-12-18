@@ -1,6 +1,22 @@
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
+const SALT_ROUNDS = 12;
+
+type LocaleTriple = { en: string; ar: string; he: string };
+
+function triTranslations(name: LocaleTriple, description: LocaleTriple) {
+  return [
+    { locale: 'en', name: name.en, description: description.en },
+    { locale: 'ar', name: name.ar, description: description.ar },
+    { locale: 'he', name: name.he, description: description.he },
+  ];
+}
+
+async function hashPassword(password: string) {
+  return bcrypt.hash(password, SALT_ROUNDS);
+}
 
 /**
  * Seed script for AboLila store
@@ -15,17 +31,33 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Seeding database...');
 
-  // Clear existing data
+  // Clear catalog & demo data (preserve structure for re-seed)
+  await prisma.orderDiscountLine.deleteMany();
+  await prisma.orderItem.deleteMany();
+  await prisma.order.deleteMany();
+  await prisma.couponUsage.deleteMany();
+  await prisma.activityLog.deleteMany();
+  await prisma.auditLog.deleteMany();
   await prisma.productAttributeValue.deleteMany();
   await prisma.productVariant.deleteMany();
   await prisma.productImage.deleteMany();
   await prisma.productTranslation.deleteMany();
   await prisma.product.deleteMany();
+  await prisma.coupon.deleteMany();
+  await prisma.autoDiscount.deleteMany();
+  await prisma.saleEvent.deleteMany();
+  await prisma.promotionCampaign.deleteMany();
+  await prisma.discountMatrixRule.deleteMany();
+  await prisma.deliveryAddressRule.deleteMany();
+  await prisma.deliveryCity.deleteMany();
+  await prisma.deliveryZone.deleteMany();
+  await prisma.giftOption.deleteMany();
   await prisma.attributeFieldTranslation.deleteMany();
   await prisma.attributeField.deleteMany();
   await prisma.attributeTemplate.deleteMany();
   await prisma.categoryTranslation.deleteMany();
   await prisma.category.deleteMany();
+  await prisma.translation.deleteMany();
 
   console.log('✓ Cleared existing data');
 
@@ -191,7 +223,7 @@ async function main() {
     price: number;
     comparePrice: number | null;
     featured: boolean;
-    translations: { locale: string; name: string; description: string }[];
+    translations: { locale: string; name: string; description?: string }[];
     images: string[];
     variants: { size: string; color: string; colorHex: string; stock: number; sku: string }[];
     outfitSlot?: string;
@@ -529,20 +561,35 @@ async function main() {
     },
   ];
 
+  function defaultDescription(name: string, locale: string): string {
+    if (locale === 'ar') {
+      return `${name} — قطعة من مجموعة أبوليلى. الدفع عند الاستلام فقط.`;
+    }
+    if (locale === 'he') {
+      return `${name} — פריט מקולקציית אבוליילי. תשלום במזומן במסירה בלבד.`;
+    }
+    return `${name}. From the AboLila collection. Cash on delivery only.`;
+  }
+
   for (const productData of products) {
-    const product = await prisma.product.create({
+    await prisma.product.create({
       data: {
         slug: productData.slug,
         categoryId: productData.categoryId,
         price: productData.price,
         comparePrice: productData.comparePrice,
+        status: 'ACTIVE',
         featured: productData.featured,
         outfitSlot: productData.outfitSlot ?? null,
         gender: productData.gender ?? null,
         styleTags: productData.styleTags ? JSON.stringify(productData.styleTags) : null,
         occasionTags: productData.occasionTags ? JSON.stringify(productData.occasionTags) : null,
         translations: {
-          create: productData.translations,
+          create: productData.translations.map((t) => ({
+            locale: t.locale,
+            name: t.name,
+            description: t.description ?? defaultDescription(t.name, t.locale),
+          })),
         },
         images: {
           create: productData.images.map((url, index) => ({
@@ -568,7 +615,271 @@ async function main() {
     console.log(`✓ Created product: ${productData.translations[0].name}`);
   }
 
+  // Extra demo SKU for catalog depth + out-of-stock variant
+  await prisma.product.create({
+    data: {
+      slug: 'mens-linen-shirt',
+      categoryId: menCat.id,
+      price: 109.99,
+      comparePrice: 139.99,
+      status: 'ACTIVE',
+      featured: false,
+      outfitSlot: 'shirt',
+      gender: 'men',
+      styleTags: JSON.stringify(['modern', 'classic']),
+      occasionTags: JSON.stringify(['casual', 'work']),
+      translations: {
+        create: triTranslations(
+          {
+            en: 'Linen Summer Shirt',
+            ar: 'قميص كتان صيفي',
+            he: 'חולצת פשתן לקיץ',
+          },
+          {
+            en: 'Breathable linen shirt for warm days. COD only.',
+            ar: 'قميص كتان خفيف للأيام الدافئة. الدفع عند الاستلام.',
+            he: 'חולצת פשתן אוורירית לימים חמים. תשלום במסירה.',
+          },
+        ),
+      },
+      images: {
+        create: [
+          {
+            url: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=800',
+            alt: 'Linen Summer Shirt',
+            position: 0,
+          },
+        ],
+      },
+      variants: {
+        create: [
+          { size: 'M', color: 'Sand', colorHex: '#C2B280', stock: 0, sku: 'MLS-M-SND' },
+          { size: 'L', color: 'Sand', colorHex: '#C2B280', stock: 7, sku: 'MLS-L-SND' },
+        ],
+      },
+      attributeValues: {
+        create: [
+          { fieldKey: 'material', value: 'Linen' },
+          { fieldKey: 'fit', value: 'Regular' },
+          { fieldKey: 'care', value: 'Line dry' },
+        ],
+      },
+    },
+  });
+  console.log('✓ Created product: Linen Summer Shirt');
+
   console.log('✓ Created products with variants and outfit metadata');
+
+  // Admin & staff (demo passwords — change before production)
+  console.log('Seeding admin users...');
+  const demoUsers: Array<{
+    email: string;
+    password: string;
+    name: string;
+    role: 'ADMIN' | 'STAFF';
+  }> = [
+    {
+      email: 'admin@abolila-store.com',
+      password: 'admin123456',
+      name: 'AboLila Admin',
+      role: 'ADMIN',
+    },
+  ];
+  for (const u of demoUsers) {
+    const password = await hashPassword(u.password);
+    await prisma.user.upsert({
+      where: { email: u.email },
+      update: { password, name: u.name, role: u.role },
+      create: { email: u.email, password, name: u.name, role: u.role },
+    });
+    console.log(`✓ User ${u.email} (${u.role}) — password: ${u.password}`);
+  }
+
+  // Legacy aliases used by some browser verify scripts
+  const legacyAdminHash = await hashPassword('admin123');
+  await prisma.user.upsert({
+    where: { email: 'admin@abolila.com' },
+    update: { password: legacyAdminHash, name: 'Admin', role: 'ADMIN' },
+    create: {
+      email: 'admin@abolila.com',
+      password: legacyAdminHash,
+      name: 'Admin',
+      role: 'ADMIN',
+    },
+  });
+  const staffHash = await hashPassword('staff123');
+  await prisma.user.upsert({
+    where: { email: 'staff@abolila.com' },
+    update: { password: staffHash, name: 'Staff', role: 'STAFF' },
+    create: {
+      email: 'staff@abolila.com',
+      password: staffHash,
+      name: 'Staff',
+      role: 'STAFF',
+    },
+  });
+  console.log('✓ Legacy admin@abolila.com / admin123 and staff@abolila.com / staff123');
+
+  console.log('Seeding delivery zones...');
+  const westBank = await prisma.deliveryZone.create({
+    data: {
+      slug: 'west-bank',
+      nameAr: 'الضفة الغربية',
+      nameEn: 'West Bank',
+      nameHe: 'הגדה המערבית',
+      baseRate: 25,
+      estimatedDays: 3,
+      isActive: true,
+      cities: {
+        create: [
+          { nameAr: 'رام الله', nameEn: 'Ramallah', nameHe: 'רמאללה', rate: 20, isActive: true },
+          { nameAr: 'نابلس', nameEn: 'Nablus', nameHe: 'שכם', rate: 25, isActive: true },
+        ],
+      },
+    },
+  });
+  await prisma.deliveryZone.create({
+    data: {
+      slug: 'jerusalem',
+      nameAr: 'القدس',
+      nameEn: 'Jerusalem',
+      nameHe: 'ירושלים',
+      baseRate: 30,
+      estimatedDays: 2,
+      isActive: true,
+      cities: {
+        create: [
+          { nameAr: 'القدس', nameEn: 'Jerusalem', nameHe: 'ירושלים', rate: 30, isActive: true },
+        ],
+      },
+    },
+  });
+  await prisma.deliveryZone.create({
+    data: {
+      slug: 'israel',
+      nameAr: 'مناطق أخرى',
+      nameEn: 'Other areas',
+      nameHe: 'אזורים נוספים',
+      baseRate: 35,
+      estimatedDays: 4,
+      isActive: true,
+    },
+  });
+  await prisma.deliveryAddressRule.create({
+    data: {
+      zoneId: westBank.id,
+      matchType: 'contains',
+      matchValue: 'شارع',
+      rate: 5,
+      isActive: true,
+    },
+  });
+  console.log('✓ Delivery zones, cities, and sample address rule');
+
+  console.log('Seeding coupons & campaigns...');
+  await prisma.coupon.create({
+    data: {
+      code: 'WELCOME10',
+      description: '10% off first demo order',
+      discountType: 'PERCENTAGE',
+      discountValue: 10,
+      minOrderAmount: 50,
+      maxDiscount: 40,
+      usageLimit: 500,
+      status: 'ACTIVE',
+      firstOrderOnly: false,
+    },
+  });
+  await prisma.autoDiscount.create({
+    data: {
+      name: 'Cart over ₪200',
+      description: '5% auto discount on qualifying carts',
+      discountType: 'PERCENTAGE',
+      discountValue: 5,
+      condition: 'min_subtotal',
+      conditionValue: 200,
+      isActive: true,
+      stackable: false,
+      priority: 1,
+    },
+  });
+  const now = new Date();
+  const in30 = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  await prisma.saleEvent.create({
+    data: {
+      slug: 'winter-demo',
+      nameAr: 'تخفيضات الشتاء',
+      nameEn: 'Winter demo sale',
+      nameHe: 'מבצע חורף להדגמה',
+      descAr: 'خصم موسمي على منتجات مختارة',
+      descEn: 'Seasonal markdown on selected items',
+      descHe: 'הנחה עונתית על פריטים נבחרים',
+      discountPct: 15,
+      isActive: true,
+      startsAt: now,
+      endsAt: in30,
+      categoryIds: [menCat.id],
+      productIds: [],
+    },
+  });
+  await prisma.promotionCampaign.create({
+    data: {
+      slug: 'cart-boost-demo',
+      nameAr: 'حملة السلة',
+      nameEn: 'Cart boost (demo)',
+      nameHe: 'בונוס עגלה (דמו)',
+      kind: 'GENERAL',
+      discountType: 'PERCENTAGE',
+      discountValue: 8,
+      minOrderAmount: 150,
+      isActive: true,
+      startsAt: now,
+      endsAt: in30,
+      stackGroup: 'campaign',
+      stackable: true,
+      priority: 2,
+    },
+  });
+  const matrixRules = [
+    { sourceGroup: 'coupon', targetGroup: 'campaign', allowStack: true },
+    { sourceGroup: 'coupon', targetGroup: 'auto', allowStack: false },
+    { sourceGroup: 'campaign', targetGroup: 'campaign', allowStack: true },
+    { sourceGroup: 'campaign', targetGroup: 'auto', allowStack: true },
+    { sourceGroup: 'auto', targetGroup: 'auto', allowStack: false },
+    { sourceGroup: 'sale', targetGroup: 'campaign', allowStack: true },
+    { sourceGroup: 'sale', targetGroup: 'coupon', allowStack: false },
+  ];
+  for (const rule of matrixRules) {
+    await prisma.discountMatrixRule.create({ data: rule });
+  }
+  await prisma.giftOption.create({
+    data: {
+      nameAr: 'تغليف هدية',
+      nameEn: 'Gift wrap',
+      nameHe: 'עטיפת מתנה',
+      price: 15,
+      description: 'Demo gift wrap option',
+      isActive: true,
+    },
+  });
+  console.log('✓ Coupons, auto discount, sale event, campaign, matrix, gift wrap');
+
+  const storeSettings: Array<{ key: string; value: string }> = [
+    { key: 'store_name', value: 'أبوليلى' },
+    { key: 'currency', value: 'ILS' },
+    { key: 'currency_symbol', value: '₪' },
+    { key: 'allow_guest_checkout', value: 'true' },
+    { key: 'require_phone', value: 'true' },
+    { key: 'free_shipping_threshold', value: '350' },
+  ];
+  for (const s of storeSettings) {
+    await prisma.storeSetting.upsert({
+      where: { key: s.key },
+      update: { value: s.value },
+      create: s,
+    });
+  }
+  console.log('✓ Store settings');
 
   // Seed UI translations from JSON files
   console.log('Seeding UI translations...');
@@ -607,11 +918,11 @@ async function main() {
   }
 
   console.log('\n✅ Database seeded successfully!');
-  console.log('   - 5 categories');
-  console.log('   - 10 products with variants');
-  console.log('   - 3 size charts');
-  console.log('   - UI translations for 3 locales');
-  console.log('\nRun `npm run dev` to start the application.');
+  console.log('   - 5 categories, 11 ACTIVE products with images & variants');
+  console.log('   - Delivery zones, coupons, campaigns, gift wrap');
+  console.log('   - Admin: admin@abolila-store.com / admin123456');
+  console.log('   - UI translations for ar, en, he');
+  console.log('\nRun `pnpm dev` then open http://localhost:3000/ar');
 }
 
 main()

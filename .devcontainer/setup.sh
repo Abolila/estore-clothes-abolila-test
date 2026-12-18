@@ -26,6 +26,6 @@ docker compose up -d --wait db
 
 pnpm exec prisma generate
 pnpm exec prisma db push
-pnpm exec tsx prisma/seed-demo.ts
+pnpm exec prisma db seed
 
 echo "Setup complete. Run: pnpm dev"

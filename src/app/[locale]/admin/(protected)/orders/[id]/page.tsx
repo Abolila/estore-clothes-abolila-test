@@ -13,7 +13,6 @@
  */
 
 import { notFound } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
 import { prisma } from '@/lib/db'
 import { formatPrice, formatDate, ORDER_STATUSES } from '@/lib/utils'
 import { Card, CardHeader, CardTitle, CardContent, Badge, Button } from '@/components/admin/ui'
@@ -35,6 +34,77 @@ import {
 
 interface OrderDetailPageProps {
   params: Promise<{ locale: string; id: string }>
+}
+
+function orderLabels(locale: string) {
+  if (locale === 'ar') {
+    return {
+      printReceipt: 'طباعة إيصال',
+      printCourierLabel: 'ملصق شحن',
+      printSlip: 'إيصال التجهيز',
+      items: 'المنتجات',
+      subtotal: 'المجموع',
+      shipping: 'التوصيل',
+      discount: 'خصم',
+      total: 'الإجمالي',
+      timeline: 'الجدول الزمني',
+      customer: 'العميل',
+      notes: 'ملاحظات',
+    }
+  }
+  if (locale === 'he') {
+    return {
+      printReceipt: 'הדפס קבלה',
+      printCourierLabel: 'מדבקת משלוח',
+      printSlip: 'תלוש הכנה',
+      items: 'פריטים',
+      subtotal: 'סכום ביניים',
+      shipping: 'משלוח',
+      discount: 'הנחה',
+      total: 'סה״כ',
+      timeline: 'ציר זמן',
+      customer: 'לקוח',
+      notes: 'הערות',
+    }
+  }
+  return {
+    printReceipt: 'Print receipt',
+    printCourierLabel: 'Courier label',
+    printSlip: 'Preparation slip',
+    items: 'Items',
+    subtotal: 'Subtotal',
+    shipping: 'Delivery',
+    discount: 'Discount',
+    total: 'Total',
+    timeline: 'Timeline',
+    customer: 'Customer',
+    notes: 'Notes',
+  }
+}
+
+function formatShippingAddress(addr: unknown): string {
+  if (typeof addr === 'string') return addr
+  if (addr && typeof addr === 'object') {
+    const a = addr as Record<string, unknown>
+    return [a.street, a.city, a.area, a.zoneSlug].filter(Boolean).join(', ') || '—'
+  }
+  return '—'
+}
+
+function itemName(
+  item: {
+    variant?: {
+      size?: string | null
+      color?: string | null
+      product?: { translations?: { locale: string; name: string }[] }
+    }
+  },
+  locale: string,
+) {
+  const tr =
+    item.variant?.product?.translations?.find((x) => x.locale === locale) ||
+    item.variant?.product?.translations?.[0]
+  return tr?.name ?? 'Product'
 }
 
 async function getOrder(id: string) {
@@ -70,7 +140,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
     notFound()
   }
 
-  const t = await getTranslations('orders')
+  const t = orderLabels(locale)
 
   return (
     <div className="space-y-6">
@@ -101,17 +171,17 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
         <div className="flex flex-wrap items-center gap-2">
           <Link href={`/${locale}/admin/orders/${id}/print?doc=receipt`}>
             <Button variant="outline" leftIcon={<FileText className="h-4 w-4" />}>
-              {t('printReceipt')}
+              {t.printReceipt}
             </Button>
           </Link>
           <Link href={`/${locale}/admin/orders/${id}/print?doc=label`}>
             <Button variant="outline" leftIcon={<Truck className="h-4 w-4" />}>
-              {t('printCourierLabel')}
+              {t.printCourierLabel}
             </Button>
           </Link>
           <Link href={`/${locale}/admin/orders/${id}/print`}>
             <Button variant="outline" leftIcon={<Printer className="h-4 w-4" />}>
-              {t('printSlip')}
+              {t.printSlip}
             </Button>
           </Link>
         </div>
@@ -125,7 +195,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
         <div className="lg:col-span-2 space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>{t('items')}</CardTitle>
+              <CardTitle>{t.items}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
@@ -138,7 +208,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                       {item.variant?.product?.images[0] ? (
                         <Image
                           src={item.variant.product.images[0].url}
-                          alt={item.nameEn}
+                          alt={itemName(item, locale)}
                           width={64}
                           height={64}
                           className="h-full w-full object-cover"
@@ -150,11 +220,10 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                       )}
                     </div>
                     <div className="flex-1">
-                      <p className="font-medium">{item.nameEn}</p>
-                      <p className="text-sm text-muted-foreground">{item.nameAr}</p>
+                      <p className="font-medium">{itemName(item, locale)}</p>
                       <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                        {item.size && <span>Size: {item.size}</span>}
-                        {item.color && <span>Color: {item.color}</span>}
+                        {item.variant?.size && <span>Size: {item.variant.size}</span>}
+                        {item.variant?.color && <span>Color: {item.variant.color}</span>}
                       </div>
                     </div>
                     <div className="text-end">
@@ -171,21 +240,21 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                 {/* Totals */}
                 <div className="border-t pt-4 space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span>{t('subtotal')}</span>
+                    <span>{t.subtotal}</span>
                     <span>{formatPrice(order.subtotal, locale)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span>{t('shipping')}</span>
+                    <span>{t.shipping}</span>
                     <span>{formatPrice(Number(order.shipping), locale)}</span>
                   </div>
                   {order.discount > 0 && (
                     <div className="flex justify-between text-sm text-green-600">
-                      <span>{t('discount')}</span>
+                      <span>{t.discount}</span>
                       <span>-{formatPrice(order.discount, locale)}</span>
                     </div>
                   )}
                   <div className="flex justify-between border-t pt-2 text-lg font-bold">
-                    <span>{t('total')}</span>
+                    <span>{t.total}</span>
                     <span>{formatPrice(order.total, locale)}</span>
                   </div>
                 </div>
@@ -208,7 +277,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
 
           <Card>
             <CardHeader>
-              <CardTitle>{t('timeline')}</CardTitle>
+              <CardTitle>{t.timeline}</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
@@ -232,34 +301,28 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
           {/* Customer Info */}
           <Card>
             <CardHeader>
-              <CardTitle>{t('customer')}</CardTitle>
+              <CardTitle>{t.customer}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="font-medium">{order.customerName}</p>
+              <p className="font-medium">{order.customerName || order.customer?.name || '—'}</p>
               <div className="flex items-center gap-2 text-sm">
                 <Phone className="h-4 w-4 text-muted-foreground" />
-                <a href={`tel:${order.customerPhone}`} className="hover:text-primary">
-                  {order.customerPhone}
+                <a href={`tel:${order.phone}`} className="hover:text-primary">
+                  {order.phone}
                 </a>
               </div>
-              {order.customerPhoneSecondary && (
-                <div className="flex items-center gap-2 text-sm">
-                  <Phone className="h-4 w-4 text-muted-foreground" />
-                  <span>{order.customerPhoneSecondary}</span>
-                </div>
-              )}
-              {order.customerEmail && (
+              {order.customer?.email && (
                 <div className="flex items-center gap-2 text-sm">
                   <Mail className="h-4 w-4 text-muted-foreground" />
-                  <a href={`mailto:${order.customerEmail}`} className="hover:text-primary">
-                    {order.customerEmail}
+                  <a href={`mailto:${order.customer.email}`} className="hover:text-primary">
+                    {order.customer.email}
                   </a>
                 </div>
               )}
               <div className="flex items-start gap-2 text-sm">
                 <MapPin className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
                 <div>
-                  <p>{order.shippingAddress}</p>
+                  <p>{formatShippingAddress(order.shippingAddress)}</p>
                   {order.shippingArea && (
                     <p className="text-muted-foreground">{order.shippingArea}</p>
                   )}
@@ -267,9 +330,6 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                     {order.shippingCity}
                     {order.shippingZone && `, ${order.shippingZone}`}
                   </p>
-                  {order.deliveryInstructions && (
-                    <p className="mt-2 text-sm">{order.deliveryInstructions}</p>
-                  )}
                 </div>
               </div>
             </CardContent>
@@ -281,29 +341,15 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
               <CardTitle>Delivery</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {order.deliveryCompany && (
-                <div className="flex items-center gap-2 text-sm">
-                  <Truck className="h-4 w-4 text-muted-foreground" />
-                  <span>{order.deliveryCompany}</span>
-                </div>
-              )}
-              {order.trackingNumber && (
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="text-muted-foreground">Tracking:</span>
-                  <span className="font-mono">{order.trackingNumber}</span>
-                </div>
-              )}
-              {order.expectedDeliveryDate && (
-                <div className="flex items-center gap-2 text-sm">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
-                  <span>Expected: {formatDate(order.expectedDeliveryDate, locale)}</span>
-                </div>
-              )}
-              {order.sentToDeliveryAt && (
-                <div className="flex items-center gap-2 text-sm">
-                  <Clock className="h-4 w-4 text-muted-foreground" />
-                  <span>Sent: {formatDate(order.sentToDeliveryAt, locale)}</span>
-                </div>
+              <div className="flex items-center gap-2 text-sm">
+                <Truck className="h-4 w-4 text-muted-foreground" />
+                <span>
+                  {order.shippingZone ||
+                    (locale === 'ar' ? 'منطقة التوصيل' : locale === 'he' ? 'אזור משלוח' : 'Delivery zone')}
+                </span>
+              </div>
+              {order.deliveryFeeNote && (
+                <p className="text-sm text-muted-foreground">{order.deliveryFeeNote}</p>
               )}
             </CardContent>
           </Card>
@@ -318,54 +364,18 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                 <span className="text-muted-foreground">Method</span>
                 <span>{order.paymentMethod}</span>
               </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Status</span>
-                <Badge
-                  variant={order.paymentStatus === 'PAID' ? 'success' : 'warning'}
-                >
-                  {order.paymentStatus}
-                </Badge>
-              </div>
-              {order.cashCollection && (
-                <p className="text-sm text-green-700">
-                  Cash recorded: {formatPrice(order.cashCollection.amount, locale)} (
-                  {formatDate(order.cashCollection.collectedAt, locale)})
-                </p>
-              )}
-              {order.returnReason && (
-                <p className="text-sm">
-                  <span className="text-muted-foreground">{t('returnReason')}: </span>
-                  {order.returnReason}
-                </p>
-              )}
-              {order.failedDeliveryReason && (
-                <p className="text-sm">
-                  <span className="text-muted-foreground">{t('failedDeliveryReason')}: </span>
-                  {order.failedDeliveryReason}
-                </p>
-              )}
+              <Badge variant="success">COD</Badge>
             </CardContent>
           </Card>
 
           {/* Notes */}
-          {(order.notes || order.internalNotes) && (
+          {order.notes && (
             <Card>
               <CardHeader>
-                <CardTitle>{t('notes')}</CardTitle>
+                <CardTitle>{t.notes}</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
-                {order.notes && (
-                  <div>
-                    <p className="text-xs text-muted-foreground">Customer Note</p>
-                    <p className="text-sm">{order.notes}</p>
-                  </div>
-                )}
-                {order.internalNotes && (
-                  <div>
-                    <p className="text-xs text-muted-foreground">Internal Note</p>
-                    <p className="text-sm">{order.internalNotes}</p>
-                  </div>
-                )}
+              <CardContent>
+                <p className="text-sm">{order.notes}</p>
               </CardContent>
             </Card>
           )}

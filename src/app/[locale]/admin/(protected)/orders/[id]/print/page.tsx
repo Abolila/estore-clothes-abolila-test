@@ -18,8 +18,45 @@ import { CustomerReceipt } from './CustomerReceipt'
 import { CourierLabel } from './CourierLabel'
 
 interface PrintPageProps {
-  params: { locale: string; id: string }
-  searchParams: { format?: 'a5' | 'thermal'; doc?: 'slip' | 'receipt' | 'label' }
+  params: Promise<{ locale: string; id: string }>
+  searchParams: Promise<{ format?: 'a5' | 'thermal'; doc?: 'slip' | 'receipt' | 'label' }>
+}
+
+function formatShippingAddress(addr: unknown): string {
+  if (typeof addr === 'string') return addr
+  if (addr && typeof addr === 'object') {
+    const a = addr as Record<string, unknown>
+    return [a.street, a.city, a.area].filter(Boolean).join(', ') || '—'
+  }
+  return '—'
+}
+
+function toPrintOrder(order: NonNullable<Awaited<ReturnType<typeof getOrder>>>, locale: string) {
+  return {
+    id: order.id,
+    orderNumber: order.orderNumber,
+    customerName: order.customerName ?? '—',
+    customerPhone: order.phone,
+    shippingAddress: formatShippingAddress(order.shippingAddress),
+    shippingCity: order.shippingCity ?? '',
+    deliveryCompany: null as string | null,
+    total: Number(order.total),
+    paymentMethod: order.paymentMethod,
+    createdAt: order.createdAt,
+    items: order.items.map((item) => {
+      const tr =
+        item.variant?.product?.translations?.find((t) => t.locale === locale) ||
+        item.variant?.product?.translations?.[0]
+      const name = tr?.name ?? 'Product'
+      return {
+        nameEn: name,
+        nameAr: name,
+        size: item.variant?.size ?? null,
+        color: item.variant?.color ?? null,
+        quantity: item.quantity,
+      }
+    }),
+  }
 }
 
 async function getOrder(id: string) {
@@ -28,8 +65,11 @@ async function getOrder(id: string) {
     include: {
       items: {
         include: {
-          product: true,
-          variant: true,
+          variant: {
+            include: {
+              product: { include: { translations: true, images: true } },
+            },
+          },
         },
       },
     },
@@ -45,10 +85,9 @@ async function getStoreSettings() {
   return result
 }
 
-export default async function PrintPage({
-  params: { locale, id },
-  searchParams,
-}: PrintPageProps) {
+export default async function PrintPage({ params, searchParams }: PrintPageProps) {
+  const { locale, id } = await params
+  const sp = await searchParams
   const [order, storeSettings] = await Promise.all([
     getOrder(id),
     getStoreSettings(),
@@ -58,13 +97,14 @@ export default async function PrintPage({
     notFound()
   }
 
-  const format = searchParams.format || 'a5'
-  const doc = searchParams.doc || 'slip'
+  const format = sp.format || 'a5'
+  const doc = sp.doc || 'slip'
+  const printable = toPrintOrder(order, locale)
 
   if (doc === 'receipt') {
     return (
       <CustomerReceipt
-        order={order}
+        order={printable}
         storeSettings={storeSettings}
         format={format}
         locale={locale}
@@ -75,7 +115,7 @@ export default async function PrintPage({
   if (doc === 'label') {
     return (
       <CourierLabel
-        order={order}
+        order={printable}
         storeSettings={storeSettings}
         format={format}
         locale={locale}
@@ -85,7 +125,7 @@ export default async function PrintPage({
 
   return (
     <DeliverySlip
-      order={order}
+      order={printable}
       storeSettings={storeSettings}
       format={format}
       locale={locale}

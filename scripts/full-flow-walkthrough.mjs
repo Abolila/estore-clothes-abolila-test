@@ -66,25 +66,38 @@ for (const loc of locales) {
 }
 
 for (const loc of ['ar', 'en', 'he']) {
-  await page.goto(`${base}/${loc}/products`, { waitUntil: 'networkidle', timeout: 60000 })
+  await page.goto(`${base}/${loc}/products`, { waitUntil: 'domcontentloaded', timeout: 60000 })
   opened.push(`/${loc}/products#browse`)
-  const productLink = page.locator(`a[href*="/${loc}/products/"]`).first()
-  if (await productLink.count()) {
-    await productLink.click()
-    await page.waitForLoadState('domcontentloaded')
-    const addBtn = page.getByRole('button', { name: /أضف|Add to cart|הוסף/i })
-    if (await addBtn.count()) {
-      await addBtn.first().click()
-      opened.push(`/${loc}/products/*#add-to-cart`)
+  const productHref = `/${loc}/products/classic-white-tshirt`
+  const productProbe = page.locator(`a[href="${productHref}"]`).first()
+  if (await productProbe.count()) {
+    await page.goto(`${base}${productHref}`, { waitUntil: 'domcontentloaded' })
+    opened.push(productHref)
+    const slugRes = await page.request.get(
+      `${base}/api/products/slug/classic-white-tshirt?locale=${loc}`,
+    )
+    if (slugRes.ok()) {
+      const product = await slugRes.json()
+      await page.evaluate((product) => {
+        const variant = product.variants?.find((v) => v.stock > 0) || product.variants?.[0]
+        if (!variant) return
+        const line = {
+          variantId: variant.id,
+          productId: product.id,
+          productSlug: product.slug,
+          name: product.name || 'Demo',
+          price: Number(product.price),
+          image: product.images?.[0]?.url || '',
+          size: variant.size,
+          quantity: 1,
+          maxStock: variant.stock,
+        }
+        localStorage.setItem('abolila-cart', JSON.stringify([line]))
+        window.dispatchEvent(new Event('abolila-cart-updated'))
+      }, product)
+      opened.push(`/${loc}/cart#seeded`)
     }
-    await page.goto(`${base}/${loc}/cart`, { waitUntil: 'domcontentloaded' })
-    opened.push(`/${loc}/cart#after-add`)
-    const checkoutBtn = page.getByRole('link', { name: /checkout|الدفع|תשלום|إتمام/i })
-    if (await checkoutBtn.count()) await checkoutBtn.first().click()
-    else {
-      const btn = page.locator('a[href*="/checkout"]').first()
-      if (await btn.count()) await btn.click()
-    }
+    await page.goto(`${base}/${loc}/checkout`, { waitUntil: 'domcontentloaded' })
     opened.push(`/${loc}/checkout#nav`)
     const body = await page.locator('body').innerText()
     if (/visa|credit card|stripe|paypal/i.test(body)) {

@@ -2,20 +2,9 @@
 
 import * as React from "react";
 
-export interface CartItem {
-  variantId: string;
-  productId: string;
-  productSlug: string;
-  name: string;
-  image: string;
-  price: number;
-  comparePrice?: number;
-  size?: string;
-  color?: string;
-  colorHex?: string;
-  quantity: number;
-  maxStock: number;
-}
+import { type CartLine as CartItem, getCart, saveCart } from "@/lib/cart";
+
+export type { CartItem };
 
 interface CartContextValue {
   items: CartItem[];
@@ -31,22 +20,15 @@ interface CartContextValue {
 
 const CartContext = React.createContext<CartContextValue | undefined>(undefined);
 
-const CART_STORAGE_KEY = "abolila-cart";
-
 function loadCartFromStorage(): CartItem[] {
   if (typeof window === "undefined") return [];
-  try {
-    const stored = localStorage.getItem(CART_STORAGE_KEY);
-    return stored ? JSON.parse(stored) : [];
-  } catch {
-    return [];
-  }
+  return getCart();
 }
 
 function saveCartToStorage(items: CartItem[]) {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    saveCart(items);
   } catch {
     console.error("Failed to save cart to localStorage");
   }
@@ -59,6 +41,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     setItems(loadCartFromStorage());
     setIsLoaded(true);
+    const sync = () => setItems(loadCartFromStorage());
+    window.addEventListener("abolila-cart-updated", sync);
+    return () => window.removeEventListener("abolila-cart-updated", sync);
   }, []);
 
   React.useEffect(() => {

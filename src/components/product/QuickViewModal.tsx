@@ -17,6 +17,7 @@ interface QuickViewProduct {
   translations: { name: string; description?: string | null }[];
   images: { url: string; alt?: string | null }[];
   variants: {
+    id?: string;
     size?: string | null;
     color?: string | null;
     colorHex?: string | null;
@@ -52,13 +53,21 @@ export default function QuickViewModal({ open, onClose, product, locale }: Quick
 
   const handleAdd = () => {
     if (sizes.length && !selectedSize) return;
+    const variant =
+      product.variants.find((v) => v.size === selectedSize && v.stock > 0) ||
+      product.variants.find((v) => v.stock > 0);
+    if (!variant?.id) return;
     addToCart({
+      variantId: variant.id,
       productId: product.id,
-      slug: product.slug,
+      productSlug: product.slug,
       name,
       price: product.price,
-      image,
-      size: selectedSize ?? undefined,
+      image: image ?? '',
+      size: selectedSize ?? variant.size ?? undefined,
+      color: variant.color ?? undefined,
+      colorHex: variant.colorHex ?? undefined,
+      maxStock: variant.stock,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
