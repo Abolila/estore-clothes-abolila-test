@@ -1,14 +1,11 @@
 import { AdminPageGate } from '@/components/admin/AdminPageGate'
+import { CustomersClient } from './CustomersClient'
 
-export default function CustomersPage({
-  params: { locale },
-}: {
-  params: { locale: string }
-}) {
+export default async function CustomersPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
   return (
     <AdminPageGate locale={locale} route="customers">
-      <h1 className="text-2xl font-bold">Customers</h1>
-      <p className="text-muted-foreground">Customer list (coming soon).</p>
+      <CustomersClient locale={locale} />
     </AdminPageGate>
   )
 }

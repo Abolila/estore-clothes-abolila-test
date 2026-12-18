@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @fileoverview Order status update API endpoint
  * 
@@ -22,7 +21,12 @@ type RouteCtx = { params: Promise<{ id: string }> }
  * Valid status transitions
  */
 const STATUS_TRANSITIONS: Record<string, string[]> = {
+  // PENDING is the default status of every new order (NEW kept as an alias).
+  PENDING: ['CONFIRMED', 'CANCELLED'],
   NEW: ['CONFIRMED', 'CANCELLED'],
+  // Legacy statuses still present in older databases
+  PROCESSING: ['PREPARING', 'OUT_FOR_DELIVERY', 'CANCELLED'],
+  SHIPPED: ['DELIVERED', 'RETURNED', 'CANCELLED'],
   CONFIRMED: ['PREPARING', 'CANCELLED'],
   PREPARING: ['OUT_FOR_DELIVERY', 'CANCELLED'],
   OUT_FOR_DELIVERY: ['DELIVERED', 'CANCELLED', 'RETURNED'],
@@ -109,9 +113,9 @@ export async function PATCH(request: NextRequest, context: RouteCtx) {
     // If cancelled, restore stock
     if (status === 'CANCELLED') {
       for (const item of order.items) {
-        if (item.variantId) {
+        if (item.productVariantId) {
           await prisma.productVariant.update({
-            where: { id: item.variantId },
+            where: { id: item.productVariantId },
             data: {
               stock: { increment: item.quantity },
             },
@@ -119,7 +123,7 @@ export async function PATCH(request: NextRequest, context: RouteCtx) {
 
           await prisma.stockLog.create({
             data: {
-              variantId: item.variantId,
+              variantId: item.productVariantId,
               quantity: item.quantity,
               reason: 'RETURN',
               note: `Order ${order.orderNumber} cancelled`,
@@ -134,26 +138,23 @@ export async function PATCH(request: NextRequest, context: RouteCtx) {
       data: {
         userId: user.id,
         action: 'STATUS_CHANGE',
-        entity: 'Order',
+        entityType: 'Order',
         entityId: order.id,
-        oldValue: JSON.stringify({ status: currentOrder.status }),
-        newValue: JSON.stringify({ status }),
+        changes: { from: currentOrder.status, to: status, note: note ?? null },
       },
     })
 
-    // Log activity
-    await prisma.activityLog.create({
-      data: {
-        sessionId: 'admin',
-        action: status === 'CANCELLED' ? 'cancel_order' : 'status_change',
-        orderId: order.id,
-        metadata: JSON.stringify({
-          from: currentOrder.status,
-          to: status,
-          note,
-        }),
-      },
-    })
+    // Activity log only has a cancel_order action; other transitions are covered by the audit log above.
+    if (status === 'CANCELLED') {
+      await prisma.activityLog.create({
+        data: {
+          sessionId: 'admin',
+          action: 'cancel_order',
+          orderId: order.id,
+          metadata: { from: currentOrder.status, to: status, note: note ?? null },
+        },
+      })
+    }
 
     return NextResponse.json({ order })
   } catch (error) {

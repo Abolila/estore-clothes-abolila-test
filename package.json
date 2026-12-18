@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "eslint",
     "db:seed": "prisma db seed",
-    "test:store": "pnpm exec tsx scripts/permissions-unit.ts && node scripts/security-api-smoke.mjs && node scripts/ui-ux-smoke.mjs && node scripts/full-flow-walkthrough.mjs && node scripts/extended-screen-pass.mjs && node scripts/deep-store-test.mjs && node scripts/exhaustive-ui-api-pass.mjs"
+    "test:store": "pnpm exec tsx scripts/permissions-unit.ts && node scripts/security-api-smoke.mjs && node scripts/ui-ux-smoke.mjs && node scripts/full-flow-walkthrough.mjs && node scripts/extended-screen-pass.mjs && node scripts/deep-store-test.mjs && node scripts/exhaustive-ui-api-pass.mjs",
+    "images:demo": "tsx scripts/generate-demo-images.ts",
+    "db:seed:demo": "tsx prisma/seed-demo-data.ts"
   },
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.10.4",

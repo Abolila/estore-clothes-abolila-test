@@ -238,7 +238,7 @@ export default function OrderTrackingPage() {
                               className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
                                 isCompleted
                                   ? isCurrent
-                                    ? "bg-green-500 text-white ring-4 ring-green-100"
+                                    ? "bg-gray-700 text-white ring-4 ring-gray-200"
                                     : "bg-black text-white"
                                   : "bg-gray-200 text-gray-400"
                               }`}
@@ -267,7 +267,7 @@ export default function OrderTrackingPage() {
                               {getStatusLabel(step.status)}
                             </p>
                             {isCurrent && (
-                              <p className="text-sm text-green-600">
+                              <p className="text-sm text-gray-700">
                                 {locale === "ar"
                                   ? "الحالة الحالية"
                                   : locale === "he"

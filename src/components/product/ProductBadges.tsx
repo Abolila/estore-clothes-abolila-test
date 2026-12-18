@@ -58,7 +58,7 @@ export default function ProductBadges({
   // Sale badge (highest priority - shows first)
   if (badges.discountPercent && badges.discountPercent > 0) {
     activeBadges.push(
-      <span key="sale" className={cn(badgeBase, 'bg-red-500 text-white')}>
+      <span key="sale" className={cn(badgeBase, 'bg-black text-white')}>
         -{badges.discountPercent}%
       </span>
     );
@@ -76,8 +76,8 @@ export default function ProductBadges({
   // Best Seller badge
   if (badges.isBestSeller) {
     activeBadges.push(
-      <span key="bestseller" className={cn(badgeBase, 'bg-amber-500 text-white')}>
-        Best Seller
+      <span key="bestseller" className={cn(badgeBase, 'border border-black bg-white text-black')}>
+        {t('bestSeller')}
       </span>
     );
   }
@@ -85,8 +85,8 @@ export default function ProductBadges({
   // Limited Stock badge (when stock < 5)
   if (badges.stock !== undefined && badges.stock > 0 && badges.stock < 5) {
     activeBadges.push(
-      <span key="limited" className={cn(badgeBase, 'bg-orange-500 text-white')}>
-        Only {badges.stock} left
+      <span key="limited" className={cn(badgeBase, 'bg-gray-700 text-white')}>
+        {t('lowStock', { count: badges.stock })}
       </span>
     );
   }
@@ -94,7 +94,7 @@ export default function ProductBadges({
   // Out of Stock badge
   if (badges.stock === 0) {
     activeBadges.push(
-      <span key="outofstock" className={cn(badgeBase, 'bg-primary-500 text-white')}>
+      <span key="outofstock" className={cn(badgeBase, 'bg-gray-500 text-white')}>
         {t('outOfStock')}
       </span>
     );

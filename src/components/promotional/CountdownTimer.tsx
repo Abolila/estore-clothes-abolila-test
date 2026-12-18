@@ -180,7 +180,7 @@ export function DealOfTheDay({ product, endsAt, locale }: DealOfTheDayProps) {
     <section className="py-12 md:py-16 bg-primary-900 text-white">
       <div className="container mx-auto px-4">
         <div className="text-center mb-8">
-          <span className="inline-block px-3 py-1 bg-red-500 text-white text-sm font-medium rounded-full mb-4">
+          <span className="inline-block px-3 py-1 bg-black text-white text-sm font-medium rounded-full mb-4">
             🔥 Deal of the Day
           </span>
           <CountdownTimer
@@ -197,7 +197,7 @@ export function DealOfTheDay({ product, endsAt, locale }: DealOfTheDayProps) {
                 alt={product.name}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute top-4 left-4 px-3 py-1 bg-red-500 text-white text-lg font-bold rounded">
+              <div className="absolute top-4 left-4 px-3 py-1 bg-black text-white text-lg font-bold rounded">
                 -{discount}%
               </div>
             </div>

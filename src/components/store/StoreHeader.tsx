@@ -15,6 +15,7 @@ const navItems = [
   { key: "products", href: "/products" },
   { key: "orders", href: "/order-tracking" },
   { key: "outfitBuilder", href: "/outfit-builder" },
+  { key: "lookbook", href: "/lookbook" },
 ] as const;
 
 interface StoreHeaderProps {
@@ -30,7 +31,7 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur">
-      <div className="container-store flex h-16 items-center justify-between gap-4">
+      <div className="container-store flex h-16 items-center justify-between gap-2 sm:gap-4">
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
@@ -78,7 +79,7 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
             </Button>
           </Link>
           <LanguageSwitcher currentLocale={locale} />
-          <Link href={`/${locale}/wishlist`}>
+          <Link href={`/${locale}/wishlist`} className="hidden sm:block">
             <Button variant="ghost" size="icon" aria-label={tCommon("wishlistNav")}>
               <Heart className="h-5 w-5" />
             </Button>
@@ -86,7 +87,7 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
           <Link href={`/${locale}/cart`}>
             <CartBadge />
           </Link>
-          <Link href={`/${locale}/order-tracking`}>
+          <Link href={`/${locale}/order-tracking`} className="hidden sm:block">
             <Button variant="ghost" size="icon" aria-label={t("account")}>
               <User className="h-5 w-5" />
             </Button>
@@ -138,6 +139,27 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
                 className="rounded-lg px-4 py-3 text-lg transition-colors hover:bg-gray-100"
               >
                 {t("women")}
+              </Link>
+              <Link
+                href={`/${locale}/category/kids`}
+                onClick={() => setMobileOpen(false)}
+                className="rounded-lg px-4 py-3 text-lg transition-colors hover:bg-gray-100"
+              >
+                {t("kids")}
+              </Link>
+              <Link
+                href={`/${locale}/category/shoes`}
+                onClick={() => setMobileOpen(false)}
+                className="rounded-lg px-4 py-3 text-lg transition-colors hover:bg-gray-100"
+              >
+                {t("shoes")}
+              </Link>
+              <Link
+                href={`/${locale}/wishlist`}
+                onClick={() => setMobileOpen(false)}
+                className="rounded-lg px-4 py-3 text-lg transition-colors hover:bg-gray-100"
+              >
+                {tCommon("wishlistNav")}
               </Link>
             </nav>
           </div>

@@ -26,11 +26,11 @@ interface Message {
  */
 const FAQ_DATABASE: Record<string, { answer: string; quickReplies?: string[] }> = {
   'shipping': {
-    answer: 'We offer free shipping on orders over $50. Standard shipping takes 3-5 business days, and express shipping takes 1-2 business days.',
+    answer: 'We deliver to the West Bank, Jerusalem and inside Israel. The delivery fee and time depend on your region and are shown at checkout before you confirm. Orders above the free-shipping threshold ship free.',
     quickReplies: ['Track my order', 'Return policy', 'Contact support'],
   },
   'return': {
-    answer: 'You can return any item within 30 days of purchase. Items must be unworn with tags attached. Refunds are processed within 5-7 business days.',
+    answer: 'Please see our Returns page for the current return and exchange policy.',
     quickReplies: ['Start a return', 'Exchange item', 'Contact support'],
   },
   'size': {
@@ -38,15 +38,15 @@ const FAQ_DATABASE: Record<string, { answer: string; quickReplies?: string[] }> 
     quickReplies: ['Size chart', 'AI Size Advisor', 'Contact support'],
   },
   'payment': {
-    answer: 'We accept Visa, Mastercard, American Express, Apple Pay, and cash on delivery in select regions.',
+    answer: 'We accept cash on delivery only. You pay the courier in cash when your order arrives. We do not take cards or online payments.',
     quickReplies: ['Shipping info', 'Track order', 'Contact support'],
   },
   'track': {
-    answer: 'Please enter your order number and I\'ll help you track it. You can find your order number in your confirmation email.',
+    answer: 'Open the Order tracking page and enter your order number and the phone number you used at checkout.',
     quickReplies: ['Shipping info', 'Contact support'],
   },
   'contact': {
-    answer: 'You can reach our support team via WhatsApp at +971-XX-XXX-XXXX or email support@abolila.com. We\'re available 9 AM - 9 PM GST.',
+    answer: 'You can reach us from the Contact page.',
     quickReplies: ['Chat on WhatsApp', 'Shipping info', 'Size help'],
   },
 };

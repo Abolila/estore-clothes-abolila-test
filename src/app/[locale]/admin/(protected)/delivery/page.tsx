@@ -1,7 +1,12 @@
 import { AdminPageGate } from '@/components/admin/AdminPageGate'
 import { DeliveryBoard } from './DeliveryBoard'
 
-export default function DeliveryPage({ params: { locale } }: { params: { locale: string } }) {
+export default async function DeliveryPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}) {
+  const { locale } = await params;
   return (
     <AdminPageGate locale={locale} route="delivery">
       <div className="space-y-4">

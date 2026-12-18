@@ -4,13 +4,20 @@ Updated: 18 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## AS-27 (18 Dec 2026) — Claude live-store-fixes (PATH A)
+
+- Applied Claude git bundle → branch `claude/live-store-fixes` tip `477cf50`, merged `origin/main` AS-26 docs.
+- `prisma db push` + `pnpm db:seed` + `pnpm images:demo` + `ALLOW_DEMO_SEED=true pnpm db:seed:demo` — **pass**
+- `pnpm build` — **pass**; Tailwind `@tailwindcss/turbopack` retained
+- `pnpm test:store` — **pass** (updated settlements tests: real API returns 400 on empty body, not 501)
+- Now on branch: `src/config/store.config.ts`, Lookbook, media/social/returns/settlements/delivery-companies, schema sync
+- Remaining: Prompts 2–9 depth (E2E money walk extras, contrast/click scripts, `@ts-nocheck` debt, i18n cleanup, Meta tokens)
+- Owner still supplies real zone fees / social URLs / product photos; App Secrets for Meta if publishing
+
 ## AS-26 (18 Dec 2026) — build/test + store.config
 
-- Verified on `main` @ `1d8ebda`. No remote Claude branch (`claude/*` / lookbook / social / store.config).
-- `pnpm build` + `pnpm test:store`: **pass** (no Cursor code fixes required).
-- `src/config/store.config.ts`: **not on main yet**. Trial values remain scattered (zones seed ₪25/30/35, WhatsApp `+972-59-900-0000` + chat `971XXXXXXXX`, social `href=#`, Unsplash images). Owner must supply real business data — do not invent.
+- Verified on `main` @ `1d8ebda` at the time (later `38e3a8e` docs). Claude package was missing then; now applied in AS-27.
 - App secrets: `SEED_ADMIN_PASSWORD` + `IMAGE_AI_API_KEY` **bound**. Real product photos still pending.
-- Owner: Claude Settings → Capabilities must allow `binaries.prisma.sh` (Cursor cannot change Claude’s product settings).
 
 ## Codespaces / local dev
 
@@ -54,15 +61,22 @@ Automated helpers: `pnpm test:store` runs `permissions-unit.ts`, walkthrough, ex
 
 ## Still needs your numbers / assets
 
-- Prefer a single `src/config/store.config.ts` (Claude planned) once it lands — until then values are trial/scattered
-- Delivery fees by zone, city, and address rules (current trial: WB ₪25, Jerusalem ₪30, other ₪35)
-- Delivery company names and settlement rules (`delivery-companies` API still 501)
-- Tax rate (legacy seed had `17`; not in primary seed settings)
-- WhatsApp + social links + logo (messages use trial WhatsApp; social still `#`)
-- Real product photos (seed uses Unsplash; `IMAGE_AI_API_KEY` is bound for AI studio)
+- Replace trial values in `src/config/store.config.ts` (now on branch) with real zone fees, tax, courier names, WhatsApp, social URLs, logo
+- Real product photos (demo SVGs + Unsplash; `IMAGE_AI_API_KEY` bound for AI studio)
+- Meta Graph tokens for Facebook/Instagram publish (`FACEBOOK_*` / `INSTAGRAM_*` / page tokens — never commit)
 - Admin password via App Secret `SEED_ADMIN_PASSWORD` (never commit real passwords)
 
 ## Not in scope
 
 - Visa or any online payment
 - Paid APIs and online model calls
+
+## 2026-12-18 — Claude audit & fixes (branch `claude/live-store-fixes`)
+- Moved `category`, `search`, `wishlist`, `returns`, `outfit-builder`, `products/[slug]` into the `(store)` group so they get header/footer (they rendered as bare HTML).
+- Home rebuilt to the design-chat language: brand-first hero with 3 crossfading scenes, marquee, golden-ratio category tiles, why-us; new SVG assets in `public/images`; i18n'd (no inline locale ternaries).
+- Removed fake social proof (random viewers / sold counts / purchase popup). ChatWidget FAQ corrected (it advertised card payments).
+- Badges monochrome. Footer strings i18n'd.
+- Next 16: async `params` in 10 admin pages; `useParams` in admin login + new product page. Added missing `auth.loginTitle/loginSubtitle/invalidCredentials` and `common.changeLanguage` (ar/en/he).
+- Mobile header no longer overflows at 390px (en/he); wishlist/account moved into the drawer on small screens; language switcher opens on tap (was hover-only).
+- Docs added: `agent-runbook.md`, `design-system.md`, `screen-guide.md`, `enhancement-ideas.md`, `requirements-matrix.md`, `ai-media-prompts.md`, `phase-a-kit/`.
+- Follow-ups: see `docs/enhancement-ideas.md` Phase 1 and 4.

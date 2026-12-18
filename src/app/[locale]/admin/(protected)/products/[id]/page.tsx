@@ -7,15 +7,18 @@ import { Button } from '@/components/admin/ui'
 import { ProductImageStudio } from './ProductImageStudio'
 
 export default async function ProductEditPage({
-  params: { locale, id },
+  params,
 }: {
-  params: { locale: string; id: string }
+  params: Promise<{ locale: string; id: string }>
 }) {
+  const { locale, id } = await params
   const product = await prisma.product.findUnique({
     where: { id },
     include: {
       images: { orderBy: { sortOrder: 'asc' } },
       category: true,
+      translations: true,
+      variants: { select: { sku: true }, take: 1, orderBy: { sku: 'asc' } },
     },
   })
 
@@ -26,8 +29,8 @@ export default async function ProductEditPage({
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold">{product.nameEn}</h1>
-            <p className="text-muted-foreground">{product.sku}</p>
+            <h1 className="text-2xl font-bold">{product.translations.find((t) => t.locale === 'en')?.name ?? product.slug}</h1>
+            <p className="text-muted-foreground">{product.variants[0]?.sku ?? product.slug}</p>
           </div>
           <Link href={`/${locale}/admin/products`}>
             <Button variant="outline">Back to products</Button>

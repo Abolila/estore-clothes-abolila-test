@@ -1,3 +1,4 @@
+import { brand } from "@/config/store.config";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -53,6 +54,8 @@ export async function GET(request: NextRequest) {
       prisma.order.findMany({
         where,
         include: {
+          cashCollection: true,
+          deliveryCompanyRef: true,
           items: {
             include: {
               variant: {
@@ -224,9 +227,12 @@ export async function POST(request: NextRequest) {
     });
 
     const discount = discountCalc.totalDiscount;
-    const giftWrap = giftWrapCost || 0;
+    // Gift-wrap price is server-side config; the client only signals whether it wants wrapping.
+    const giftWrap = Number(giftWrapCost) > 0 ? brand.giftWrapPrice : 0;
     const shipping = discountCalc.finalShipping;
-    const total = discountCalc.finalSubtotal + shipping + giftWrap;
+    const taxRate = Number(quote.taxRate) || 0;
+    const taxAmount = Math.round(discountCalc.finalSubtotal * taxRate) / 100;
+    const total = Math.round((discountCalc.finalSubtotal + shipping + giftWrap + taxAmount) * 100) / 100;
 
     const couponLine = discountCalc.discounts.find((d) => d.type === "coupon");
     const persistedCouponCode = couponLine?.code ?? couponCode ?? null;
@@ -281,6 +287,8 @@ export async function POST(request: NextRequest) {
           discount,
           shipping,
           giftWrap,
+          taxAmount,
+          taxRate,
           total,
           shippingAddress,
           shippingCity:

@@ -205,8 +205,8 @@ export default function CartPage() {
                 </Button>
               </Link>
 
-              <div className="mt-4 rounded-lg bg-green-50 p-3 text-center">
-                <p className="text-sm font-medium text-green-800">
+              <div className="mt-4 rounded-lg bg-gray-100 p-3 text-center">
+                <p className="text-sm font-medium text-gray-900">
                   {locale === "ar"
                     ? "💵 الدفع عند الاستلام - بدون مخاطر!"
                     : locale === "he"

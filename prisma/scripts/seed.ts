@@ -271,7 +271,7 @@ async function main() {
   ];
 
   for (const setting of settings) {
-    await prisma.setting.upsert({
+    await prisma.settings.upsert({
       where: { key: setting.key },
       update: { value: setting.value },
       create: setting,
@@ -286,7 +286,7 @@ async function main() {
     categories: await prisma.category.count(),
     products: await prisma.product.count(),
     deliveryZones: await prisma.deliveryZone.count(),
-    settings: await prisma.setting.count(),
+    settings: await prisma.settings.count(),
   };
 
   console.log('═══════════════════════════════════════');

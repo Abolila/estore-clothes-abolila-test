@@ -39,7 +39,9 @@
     "confirm": "Confirm",
     "apply": "Apply",
     "remove": "Remove",
-    "optional": "Optional"
+    "optional": "Optional",
+    "bestSeller": "Best seller",
+    "changeLanguage": "Change language"
   },
   "nav": {
     "home": "Home",
@@ -60,7 +62,8 @@
     "account": "My Account",
     "login": "Login",
     "logout": "Logout",
-    "register": "Register"
+    "register": "Register",
+    "lookbook": "Lookbook"
   },
   "product": {
     "description": "Description",
@@ -168,8 +171,8 @@
     "kids": "Kids' Sizes"
   },
   "home": {
-    "heroEyebrow": "Editorial collection",
-    "heroSubtitle": "Monochrome essentials and premium pieces — cash on delivery across Palestine.",
+    "heroEyebrow": "Season collection",
+    "heroSubtitle": "Monochrome essentials and selected pieces — delivery to the West Bank, Jerusalem and inside Israel, cash on delivery.",
     "shopCollection": "Shop the collection",
     "newArrivals": "New Arrivals",
     "newArrivalsDesc": "Fresh drops from our latest edit.",
@@ -182,7 +185,18 @@
     "welcomeDesc": "Our store is being set up. Check back soon.",
     "codBannerTitle": "Cash on delivery",
     "codBannerText": "Pay when your order arrives. No cards, no hidden fees.",
-    "returnsLink": "Returns & exchanges"
+    "returnsLink": "Returns & exchanges",
+    "whyTitle": "Why AboLila?",
+    "whyQuality": "Carefully selected pieces",
+    "whyQualityDesc": "Clothing and shoes for men, women and kids, chosen for quality and comfort.",
+    "whyDelivery": "Delivery by your region",
+    "whyDeliveryDesc": "West Bank, Jerusalem and inside Israel. The fee and delivery time are shown before you confirm.",
+    "whyCod": "Cash on delivery",
+    "whyCodDesc": "Pay the courier in cash when your order arrives. No cards, no hidden fees.",
+    "featuredTitle": "Featured picks",
+    "lookbookTitle": "The Lookbook",
+    "lookbookDesc": "Looks and visuals from the season, from old-city arches to the studio.",
+    "lookbookCta": "View the Lookbook"
   },
   "discovery": {
     "recentlyViewed": "Recently Viewed"
@@ -231,7 +245,8 @@
     "couponApplied": "Coupon applied",
     "giftWrap": "Gift Wrap",
     "giftMessage": "Gift Message",
-    "addGiftMessage": "Add a gift message"
+    "addGiftMessage": "Add a gift message",
+    "tax": "Tax"
   },
   "checkout": {
     "title": "Checkout",
@@ -276,7 +291,14 @@
     "exchangesTitle": "Exchanges",
     "exchangesBody": "Prefer another size or color? Contact us on WhatsApp within 14 days. We send a replacement when stock allows; courier fees may apply for the second trip.",
     "contactTitle": "How to start a return",
-    "contactBody": "Message us on WhatsApp with your order phone number and photos of the item. We reply with pickup or drop-off instructions."
+    "contactBody": "Message us on WhatsApp with your order phone number and photos of the item. We reply with pickup or drop-off instructions.",
+    "formTitle": "Request a return",
+    "formOrderNumber": "Order number",
+    "formPhone": "Phone number used on the order",
+    "formReason": "Reason for the return",
+    "formSubmit": "Send request",
+    "formSuccess": "We received your return request and will contact you soon.",
+    "formError": "Could not send the request. Check the details and try again."
   },
   "contactPage": {
     "metaTitle": "Contact | AboLila",
@@ -349,7 +371,14 @@
     "contactUs": "Contact Us",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
-    "allRightsReserved": "All Rights Reserved"
+    "allRightsReserved": "All Rights Reserved",
+    "tagline": "AboLila clothing and footwear",
+    "codOnly": "Cash on delivery only",
+    "deliveryRegions": "West Bank · Jerusalem · Inside Israel",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "tiktok": "TikTok"
   },
   "categories": {
     "men": "Men",
@@ -384,7 +413,10 @@
     "name": "Name",
     "forgotPassword": "Forgot password?",
     "noAccount": "Don't have an account?",
-    "hasAccount": "Already have an account?"
+    "hasAccount": "Already have an account?",
+    "loginTitle": "Admin sign in",
+    "loginSubtitle": "Enter your email and password to open the dashboard",
+    "invalidCredentials": "Incorrect email or password"
   },
   "admin": {
     "dashboard": "Dashboard",
@@ -401,6 +433,14 @@
     "permissions": "Permissions",
     "reports": "Reports",
     "inventory": "Inventory",
-    "ai": "Local AI"
+    "ai": "Local AI",
+    "returns": "Returns",
+    "media": "Media & Social"
+  },
+  "lookbook": {
+    "title": "Lookbook",
+    "subtitle": "Looks of the season",
+    "empty": "No published visuals yet",
+    "video": "Video"
   }
 }

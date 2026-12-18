@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 509" preserveAspectRatio="xMidYMid slice" role="img" aria-label="women">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ededed"/><stop offset="1" stop-color="#bdbdbd"/></linearGradient></defs>
+<rect width="400" height="509" fill="url(#g)"/>
+<ellipse cx="200" cy="400" rx="110" ry="12" fill="#111" opacity=".12"/>
+<g transform="translate(60 120) scale(1.33)"><path d="M100 20 L140 20 L136 60 L176 190 L64 190 L104 60 Z" fill="#ffffff" stroke="#111" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>

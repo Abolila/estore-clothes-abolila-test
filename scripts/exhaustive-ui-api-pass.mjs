@@ -177,7 +177,10 @@ const settPost = await timedFetch('/api/settlements', {
   headers: { ...adminH, 'Content-Type': 'application/json' },
   body: '{}',
 })
-if (settPost.res?.status !== 501) note('settlements', `POST expected 501 got ${settPost.res?.status}`)
+// Real settlements API rejects empty body with 400 (no longer a 501 stub)
+if (settPost.res?.status !== 400) {
+  note('settlements', `POST empty body expected 400 got ${settPost.res?.status}`)
+}
 
 // --- Playwright UI ---
 const locales = ['ar', 'en', 'he']
@@ -321,11 +324,10 @@ console.log(
       issueCount: issues.length,
       issues,
       documentedStubs: [
-        'social href=# (no public URLs yet)',
-        'admin customers/inventory/reports coming soon copy',
-        'settlements POST 501',
-        'delivery-companies API 501',
         'image search coming soon in SmartSearch',
+        'TikTok publish unsupported (Meta only)',
+        'customer account address book / order history UI',
+        'invoice PDF not verified',
       ],
     },
     null,

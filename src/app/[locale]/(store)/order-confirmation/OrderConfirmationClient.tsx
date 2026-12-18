@@ -172,10 +172,10 @@ export default function OrderConfirmationClient() {
     <div className="container-store py-8 print:py-4">
       <div className="mx-auto max-w-2xl">
         <div className="mb-8 text-center print:mb-4">
-          <div className="mb-4 inline-flex h-20 w-20 items-center justify-center rounded-full bg-green-100 print:h-12 print:w-12">
-            <CheckCircle className="h-10 w-10 text-green-600 print:h-6 print:w-6" />
+          <div className="mb-4 inline-flex h-20 w-20 items-center justify-center rounded-full bg-gray-100 print:h-12 print:w-12">
+            <CheckCircle className="h-10 w-10 text-gray-700 print:h-6 print:w-6" />
           </div>
-          <h1 className="mb-2 text-fib-xl font-bold text-green-800">
+          <h1 className="mb-2 text-fib-xl font-bold text-gray-900">
             {t("checkout.orderSuccess")}
           </h1>
           <p className="text-gray-600">
@@ -196,7 +196,7 @@ export default function OrderConfirmationClient() {
                 </p>
                 <p className="text-xl font-bold">{order.orderNumber}</p>
               </div>
-              <div className="rounded-full bg-yellow-100 px-3 py-1 text-sm font-medium text-yellow-800">
+              <div className="rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-900">
                 {locale === "ar"
                   ? "قيد الانتظار"
                   : locale === "he"
@@ -306,8 +306,8 @@ export default function OrderConfirmationClient() {
               </div>
             </div>
 
-            <div className="mt-4 rounded-lg bg-green-50 p-3 text-center">
-              <p className="text-sm font-medium text-green-800">
+            <div className="mt-4 rounded-lg bg-gray-100 p-3 text-center">
+              <p className="text-sm font-medium text-gray-900">
                 {locale === "ar"
                   ? "💵 الدفع نقداً عند الاستلام"
                   : locale === "he"
@@ -326,7 +326,7 @@ export default function OrderConfirmationClient() {
             className="flex-1"
           >
             <Button variant="outline" className="w-full gap-2" size="lg">
-              <MessageCircle className="h-5 w-5 text-green-600" />
+              <MessageCircle className="h-5 w-5 text-gray-700" />
               {locale === "ar"
                 ? "تواصل عبر واتساب"
                 : locale === "he"

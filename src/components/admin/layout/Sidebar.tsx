@@ -26,8 +26,7 @@ import {
   PackageCheck,
   Truck,
   Wallet,
-  Building2,
-} from 'lucide-react'
+  Building2, Undo2, Images } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   canAccessAdminRoute,
@@ -67,6 +66,8 @@ export function Sidebar({
     { route: 'inventory' as const, href: `/${locale}/admin/inventory`, icon: Warehouse, labelKey: 'inventory' },
     { route: 'customers' as const, href: `/${locale}/admin/customers`, icon: Users, labelKey: 'customers' },
     { route: 'marketing' as const, href: `/${locale}/admin/marketing`, icon: Megaphone, labelKey: 'marketing' },
+    { route: 'returns' as const, href: `/${locale}/admin/returns`, icon: Undo2, labelKey: 'returns' },
+    { route: 'media' as const, href: `/${locale}/admin/media`, icon: Images, labelKey: 'media' },
     { route: 'reports' as const, href: `/${locale}/admin/reports`, icon: BarChart3, labelKey: 'reports' },
     { route: 'ai' as const, href: `/${locale}/admin/ai`, icon: Sparkles, labelKey: 'ai' },
     { route: 'settings' as const, href: `/${locale}/admin/settings`, icon: Settings, labelKey: 'settings' },

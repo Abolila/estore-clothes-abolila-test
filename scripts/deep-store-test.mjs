@@ -121,8 +121,9 @@ const { res: settPost } = await api('/api/settlements', {
   headers: { ...authHeaders, 'Content-Type': 'application/json' },
   body: '{}',
 })
-if (settPost.status === 501) pass('Settlements POST stub', '501 as expected')
-else fail('Settlements POST stub', `HTTP ${settPost.status}`)
+// Real settlements API: empty body fails zod validation (was a 501 stub before schema sync)
+if (settPost.status === 400) pass('Settlements POST validates body', '400 on empty payload')
+else fail('Settlements POST validates body', `HTTP ${settPost.status}`)
 
 const { res: settingsRes, json: settingsJson } = await api('/api/store/settings/public')
 if (settingsRes.ok && settingsJson?.freeShippingMinOrder != null) {
