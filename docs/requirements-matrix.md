@@ -10,7 +10,7 @@ Status: ✅ done · 🟡 partial · ⬜ not started · 🔎 needs DB-backed veri
 | 4 | Delivery order created | ✅🔎 | checkout → order → delivery board |
 | 5 | Admin: products, images, orders | ✅🔎 | admin pages |
 | 6 | Reports | 🟡🔎 | admin Reports page + /api/admin/reports (built, untested) |
-| 7 | AI image enhancement | 🟡 | needs `IMAGE_AI_API_KEY` |
+| 7 | AI image enhancement | 🟡 | local offline models (AS-36 / PR #35); needs `IMAGE_AI_URL` + `IMAGE_AI_API_KEY` |
 | 8 | ar / en / he + RTL | ✅ | 361 keys, parity checked |
 | 9 | Cart + invoice | ✅🔎 | |
 | 10 | Mobile, fast, secure | 🟡 | 390px overflow fixed; security suite in `test:store` |
