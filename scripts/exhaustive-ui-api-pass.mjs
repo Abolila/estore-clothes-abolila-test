@@ -3,6 +3,12 @@
  * Requires: pnpm start on :3000, playwright chromium, seeded DB.
  */
 import { chromium } from 'playwright'
+import {
+  getSeedAdminPassword,
+  getSeedStaffPassword,
+  SEED_ADMIN_EMAIL,
+  SEED_STAFF_EMAIL,
+} from './seed-admin-password.mjs'
 
 const base = process.env.BASE_URL || 'http://localhost:3000'
 const LOAD_MS = 15000
@@ -65,8 +71,8 @@ for (const path of publicGets) {
   else if (ms > API_MS) note('api-slow', `${path} ${ms}ms`)
 }
 
-const admin = await login('admin@abolila-store.com', 'admin123456')
-const staff = await login('staff@abolila.com', 'staff123')
+const admin = await login(SEED_ADMIN_EMAIL, getSeedAdminPassword())
+const staff = await login(SEED_STAFF_EMAIL, getSeedStaffPassword())
 const adminH = admin.cookie ? { Cookie: admin.cookie } : {}
 const staffH = staff.cookie ? { Cookie: staff.cookie } : {}
 
@@ -206,7 +212,7 @@ const adminPaths = (loc) => [
 const browser = await chromium.launch({ headless: true })
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } })
 await ctx.request.post(`${base}/api/auth/login`, {
-  data: { email: 'admin@abolila-store.com', password: 'admin123456' },
+  data: { email: SEED_ADMIN_EMAIL, password: getSeedAdminPassword() },
 })
 const page = await ctx.newPage()
 
@@ -297,7 +303,7 @@ for (const loc of locales) {
 // Staff UI: settlements should show access denied
 const staffCtx = await browser.newContext()
 await staffCtx.request.post(`${base}/api/auth/login`, {
-  data: { email: 'staff@abolila.com', password: 'staff123' },
+  data: { email: SEED_STAFF_EMAIL, password: getSeedStaffPassword() },
 })
 const staffPage = await staffCtx.newPage()
 await staffPage.goto(`${base}/en/admin/settlements`, { waitUntil: 'domcontentloaded' })

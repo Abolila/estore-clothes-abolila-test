@@ -37,7 +37,21 @@ export default function LoginPage({ params: { locale } }: LoginPageProps) {
   const searchParams = useSearchParams()
   const t = useTranslations('auth')
 
-  const redirectUrl = searchParams.get('redirect') || `/${locale}/admin`
+  const rawRedirect = searchParams.get('redirect')
+  const redirectUrl = (() => {
+    const fallback = `/${locale}/admin`
+    if (!rawRedirect) return fallback
+    // Block open redirects: only same-origin relative admin paths.
+    if (
+      !rawRedirect.startsWith('/') ||
+      rawRedirect.startsWith('//') ||
+      rawRedirect.includes('://') ||
+      !rawRedirect.startsWith(`/${locale}/admin`)
+    ) {
+      return fallback
+    }
+    return rawRedirect
+  })()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

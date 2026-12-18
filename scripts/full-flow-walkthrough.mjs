@@ -3,6 +3,12 @@
  * Requires: npx playwright, pnpm dev on :3000
  */
 import { chromium } from 'playwright'
+import {
+  getSeedAdminPassword,
+  getSeedStaffPassword,
+  SEED_ADMIN_EMAIL,
+  SEED_STAFF_EMAIL,
+} from './seed-admin-password.mjs'
 
 const base = process.env.BASE_URL || 'http://localhost:3000'
 const locales = ['ar', 'en', 'he']
@@ -40,7 +46,7 @@ async function adminLogin(page, locale = 'en') {
   await page.goto(`${base}/${locale}/admin/login`, { waitUntil: 'domcontentloaded' })
   opened.push(`/${locale}/admin/login`)
   const loginRes = await page.request.post(`${base}/api/auth/login`, {
-    data: { email: 'admin@abolila-store.com', password: 'admin123456' },
+    data: { email: SEED_ADMIN_EMAIL, password: getSeedAdminPassword() },
   })
   if (!loginRes.ok()) {
     note(`/${locale}/admin/login`, `API login HTTP ${loginRes.status()}`)

@@ -3,6 +3,12 @@
  * Run with pnpm start on :3000.
  */
 import { readFileSync } from 'node:fs'
+import {
+  getSeedAdminPassword,
+  getSeedStaffPassword,
+  SEED_ADMIN_EMAIL,
+  SEED_STAFF_EMAIL,
+} from './seed-admin-password.mjs'
 
 const base = process.env.BASE_URL || process.env.TEST_BASE_URL || 'http://127.0.0.1:3000'
 const failures = []
@@ -47,6 +53,29 @@ function staticChecks() {
   const discounts = readFileSync('src/app/api/store/checkout/discounts/route.ts', 'utf8')
   if (discounts.includes('body.orderCount')) {
     failures.push('static: checkout discounts must not trust body.orderCount')
+  }
+  if (discounts.includes('body.customerId')) {
+    failures.push('static: checkout discounts must not trust body.customerId')
+  }
+
+  const seedTs = readFileSync('prisma/seed.ts', 'utf8')
+  for (const bad of ['admin123456', 'admin123', 'staff123']) {
+    if (seedTs.includes(bad)) {
+      failures.push(`static: prisma/seed.ts must not ship password literal ${bad}`)
+    }
+  }
+  if (!seedTs.includes('getSeedAdminPassword')) {
+    failures.push('static: prisma/seed.ts must use getSeedAdminPassword()')
+  }
+
+  const loginPage = readFileSync('src/app/[locale]/admin/login/page.tsx', 'utf8')
+  if (!loginPage.includes('startsWith(`/${locale}/admin`)')) {
+    failures.push('static: admin login redirect must stay under /{locale}/admin')
+  }
+
+  const loginRoute = readFileSync('src/app/api/auth/login/route.ts', 'utf8')
+  if (!loginRoute.includes('checkLoginRateLimit')) {
+    failures.push('static: login route must rate-limit attempts')
   }
 }
 
@@ -101,7 +130,7 @@ if (trackNoPhone.status !== 400) {
 const loginRes = await fetch(`${base}/api/auth/login`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ email: 'admin@abolila-store.com', password: 'admin123456' }),
+  body: JSON.stringify({ email: SEED_ADMIN_EMAIL, password: getSeedAdminPassword() }),
 })
 const cookie = loginRes.headers.get('set-cookie')?.split(';')[0] || ''
 if (!loginRes.ok) failures.push(`admin login: ${loginRes.status}`)

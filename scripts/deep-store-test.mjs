@@ -3,6 +3,12 @@
  * node scripts/deep-store-test.mjs
  */
 import { chromium } from 'playwright'
+import {
+  getSeedAdminPassword,
+  getSeedStaffPassword,
+  SEED_ADMIN_EMAIL,
+  SEED_STAFF_EMAIL,
+} from './seed-admin-password.mjs'
 
 const base = process.env.BASE_URL || 'http://localhost:3000'
 const results = []
@@ -64,7 +70,7 @@ const loginAllowed = await (async () => {
   const res = await fetch(`${base}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'admin@abolila-store.com', password: 'admin123456' }),
+    body: JSON.stringify({ email: SEED_ADMIN_EMAIL, password: getSeedAdminPassword() }),
   })
   const text = await res.text()
   let json = null

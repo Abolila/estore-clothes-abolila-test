@@ -1,5 +1,11 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import {
+  getSeedAdminPassword,
+  getSeedStaffPassword,
+  SEED_ADMIN_EMAIL,
+  SEED_STAFF_EMAIL,
+} from '../src/lib/seed-admin-password';
 
 const prisma = new PrismaClient();
 const SALT_ROUNDS = 12;
@@ -679,55 +685,41 @@ async function main() {
 
   console.log('✓ Created products with variants and outfit metadata');
 
-  // Admin & staff (demo passwords — change before production)
+  // Admin & staff — passwords from env or DB-derived secret (never shipped literals / never logged)
   console.log('Seeding admin users...');
-  const demoUsers: Array<{
-    email: string;
-    password: string;
-    name: string;
-    role: 'ADMIN' | 'STAFF';
-  }> = [
-    {
-      email: 'admin@abolila-store.com',
-      password: 'admin123456',
+  const adminPasswordHash = await hashPassword(getSeedAdminPassword());
+  await prisma.user.upsert({
+    where: { email: SEED_ADMIN_EMAIL },
+    update: {
+      password: adminPasswordHash,
       name: 'AboLila Admin',
       role: 'ADMIN',
     },
-  ];
-  for (const u of demoUsers) {
-    const password = await hashPassword(u.password);
-    await prisma.user.upsert({
-      where: { email: u.email },
-      update: { password, name: u.name, role: u.role },
-      create: { email: u.email, password, name: u.name, role: u.role },
-    });
-    console.log(`✓ User ${u.email} (${u.role}) — password: ${u.password}`);
-  }
-
-  // Legacy aliases used by some browser verify scripts
-  const legacyAdminHash = await hashPassword('admin123');
-  await prisma.user.upsert({
-    where: { email: 'admin@abolila.com' },
-    update: { password: legacyAdminHash, name: 'Admin', role: 'ADMIN' },
     create: {
-      email: 'admin@abolila.com',
-      password: legacyAdminHash,
-      name: 'Admin',
+      email: SEED_ADMIN_EMAIL,
+      password: adminPasswordHash,
+      name: 'AboLila Admin',
       role: 'ADMIN',
     },
   });
-  const staffHash = await hashPassword('staff123');
+  console.log(`✓ User ${SEED_ADMIN_EMAIL} (ADMIN)`);
+
+  const staffPasswordHash = await hashPassword(getSeedStaffPassword());
   await prisma.user.upsert({
-    where: { email: 'staff@abolila.com' },
-    update: { password: staffHash, name: 'Staff', role: 'STAFF' },
+    where: { email: SEED_STAFF_EMAIL },
+    update: {
+      password: staffPasswordHash,
+      name: 'Staff',
+      role: 'STAFF',
+    },
     create: {
-      email: 'staff@abolila.com',
-      password: staffHash,
+      email: SEED_STAFF_EMAIL,
+      password: staffPasswordHash,
       name: 'Staff',
       role: 'STAFF',
     },
   });
-  console.log('✓ Legacy admin@abolila.com / admin123 and staff@abolila.com / staff123');
+  console.log(`✓ User ${SEED_STAFF_EMAIL} (STAFF)`);
 
   console.log('Seeding delivery zones...');
   const westBank = await prisma.deliveryZone.create({
@@ -929,7 +921,7 @@ async function main() {
   console.log('\n✅ Database seeded successfully!');
   console.log('   - 5 categories, 11 ACTIVE products with images & variants');
   console.log('   - Delivery zones, coupons, campaigns, gift wrap');
-  console.log('   - Admin: admin@abolila-store.com / admin123456');
+  console.log(`   - Admin email: ${SEED_ADMIN_EMAIL} (password from SEED_ADMIN_PASSWORD or DB-derived secret)`);
   console.log('   - UI translations for ar, en, he');
   console.log('\nRun `pnpm dev` then open http://localhost:3000/ar');
 }
