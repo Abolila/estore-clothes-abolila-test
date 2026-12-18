@@ -4,13 +4,13 @@ Updated: 18 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
-## AS-35 (18 Dec 2026) — Homepage campaigns showcase 🔄 PR #36
+## AS-35 (18 Dec 2026) — Homepage campaigns showcase ✅ merged
 
-- **PR #36** — `cursor/home-campaigns-showcase-e532`
+- **PR #36** merged → `main` @ `6ca4984` / tag **`stable-2026-12-18.15`** (no required CI checks; local `pnpm build` + `pnpm test:store` green)
 - Post-hero home: offers marquee, limited sale + countdown, active campaigns, coupon codes, marked-down deals (hero brand-first only)
 - Live promos from DB + `ensure-promos` on publish; seed/config expanded; i18n ar/en/he
-- Verified: `pnpm build` + `pnpm test:store` green
 - How to see: open `/en`, `/ar`, or `/he` and scroll past the hero
+- **Live republish:** may still need owner confirm in Grok Build Publish/Republish for `abolila-store`
 
 ## AS-36 (18 Dec 2026) — Local free AI models (offline) ✅ merged
 
