@@ -11,7 +11,7 @@ import ProductDetailClient from './ProductDetailClient';
 export const dynamic = 'force-dynamic';
 
 interface Props {
-  params: { locale: string; slug: string };
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 async function getProduct(slug: string, locale: string) {
@@ -50,7 +50,8 @@ async function getRelatedProducts(categoryId: string, currentId: string, locale:
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await getProduct(params.slug, params.locale);
+  const { locale, slug } = await params;
+  const product = await getProduct(slug, locale);
   
   if (!product) {
     return { title: 'Product Not Found' };
@@ -59,13 +60,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const translation = product.translations[0];
   const name = translation?.name || product.slug;
   const description = translation?.description || '';
-  const messages = await getSeoMessages(params.locale);
+  const messages = await getSeoMessages(locale);
 
   return productMetadata(name, description, messages, product.images[0]?.url);
 }
 
 export default async function ProductDetailPage({ params }: Props) {
-  const { locale, slug } = params;
+  const { locale, slug } = await params;
   
   const product = await getProduct(slug, locale);
 

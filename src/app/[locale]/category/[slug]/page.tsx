@@ -13,8 +13,8 @@ import { getSeoMessages, categoryMetadata } from '@/lib/seo';
 export const dynamic = 'force-dynamic';
 
 interface Props {
-  params: { locale: string; slug: string };
-  searchParams: { 
+  params: Promise<{ locale: string; slug: string }>;
+  searchParams: Promise<{
     page?: string;
     minPrice?: string;
     maxPrice?: string;
@@ -22,7 +22,7 @@ interface Props {
     color?: string;
     inStock?: string;
     sort?: string;
-  };
+  }>;
 }
 
 async function getCategory(slug: string, locale: string) {
@@ -52,7 +52,7 @@ async function getCategory(slug: string, locale: string) {
 async function getProducts(
   categorySlug: string, 
   locale: string, 
-  filters: Props['searchParams']
+  filters: Awaited<Props['searchParams']>
 ) {
   const page = Number(filters.page) || 1;
   const perPage = 12;
@@ -171,7 +171,8 @@ async function getFilterConfig(locale: string) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const category = await getCategory(params.slug, params.locale);
+  const { locale, slug } = await params;
+  const category = await getCategory(slug, locale);
 
   if (!category) {
     return { title: 'Category Not Found' };
@@ -179,13 +180,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const translation = category.translations[0];
   const name = translation?.name || category.slug;
-  const messages = await getSeoMessages(params.locale);
+  const messages = await getSeoMessages(locale);
 
-  return categoryMetadata(params.locale, name, messages);
+  return categoryMetadata(locale, name, messages);
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
-  const { locale, slug } = params;
+  const { locale, slug } = await params;
+  const resolvedSearchParams = await searchParams;
   
   const category = await getCategory(slug, locale);
 
@@ -194,7 +196,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   }
 
   const [{ products, total, page, totalPages }, filterConfig] = await Promise.all([
-    getProducts(slug, locale, searchParams),
+    getProducts(slug, locale, resolvedSearchParams),
     getFilterConfig(locale),
   ]);
 

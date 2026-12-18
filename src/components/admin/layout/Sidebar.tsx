@@ -54,7 +54,7 @@ export function Sidebar({
   const brandName = storeDisplayName(storeSettings, locale)
   const [collapsed, setCollapsed] = useState(false)
   const pathname = usePathname()
-  const t = useTranslations('nav')
+  const t = useTranslations('admin')
 
   const allNavItems = [
     { route: 'dashboard' as const, href: `/${locale}/admin`, icon: LayoutDashboard, labelKey: 'dashboard' },

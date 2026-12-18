@@ -131,10 +131,18 @@
     "dashboard": "לוח בקרה",
     "products": "מוצרים",
     "orders": "הזמנות",
+    "preparation": "הכנה",
+    "delivery": "משלוחים",
+    "settlements": "התחשבנויות",
+    "deliveryCompanies": "חברות משלוח",
     "customers": "לקוחות",
+    "marketing": "שיווק",
     "settings": "הגדרות",
+    "translations": "תרגומים",
+    "permissions": "הרשאות",
     "reports": "דוחות",
-    "inventory": "מלאי"
+    "inventory": "מלאי",
+    "ai": "בינה מלאכותית מקומית"
   },
   "footer": {
     "aboutUs": "אודותינו",

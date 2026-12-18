@@ -90,7 +90,7 @@ for (const loc of ['ar', 'en', 'he']) {
     if (/visa|credit card|stripe|paypal/i.test(body)) {
       note(`/${loc}/checkout`, 'non-COD payment mentioned')
     }
-    if (!/COD|cash|الدفع عند|מזומן|استلام/i.test(body)) {
+    if (!/COD|cash on delivery|الدفع عند|מזומן|استلام|Banknote/i.test(body)) {
       note(`/${loc}/checkout`, 'COD wording not obvious')
     }
   } else {

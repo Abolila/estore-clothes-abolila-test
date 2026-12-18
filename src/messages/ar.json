@@ -131,10 +131,18 @@
     "dashboard": "لوحة التحكم",
     "products": "المنتجات",
     "orders": "الطلبات",
+    "preparation": "التجهيز",
+    "delivery": "التوصيل",
+    "settlements": "التسويات",
+    "deliveryCompanies": "شركات التوصيل",
     "customers": "العملاء",
+    "marketing": "التسويق",
     "settings": "الإعدادات",
+    "translations": "الترجمات",
+    "permissions": "الصلاحيات",
     "reports": "التقارير",
-    "inventory": "المخزون"
+    "inventory": "المخزون",
+    "ai": "الذكاء الاصطناعي المحلي"
   },
   "footer": {
     "aboutUs": "من نحن",

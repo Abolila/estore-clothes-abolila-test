@@ -131,10 +131,18 @@
     "dashboard": "Dashboard",
     "products": "Products",
     "orders": "Orders",
+    "preparation": "Preparation",
+    "delivery": "Delivery",
+    "settlements": "Settlements",
+    "deliveryCompanies": "Delivery companies",
     "customers": "Customers",
+    "marketing": "Marketing",
     "settings": "Settings",
+    "translations": "Translations",
+    "permissions": "Permissions",
     "reports": "Reports",
-    "inventory": "Inventory"
+    "inventory": "Inventory",
+    "ai": "Local AI"
   },
   "footer": {
     "aboutUs": "About Us",

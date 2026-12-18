@@ -4,7 +4,7 @@ import OutfitBuilderClient from './OutfitBuilderClient';
 export const dynamic = 'force-dynamic';
 
 interface Props {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }
 
 const metaByLocale: Record<string, { title: string; description: string }> = {
@@ -25,14 +25,16 @@ const metaByLocale: Record<string, { title: string; description: string }> = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const meta = metaByLocale[params.locale] || metaByLocale.en;
+  const { locale } = await params;
+  const meta = metaByLocale[locale] || metaByLocale.en;
   return {
     title: `${meta.title} | AboLila`,
     description: meta.description,
   };
 }
 
-export default function OutfitBuilderPage({ params: { locale } }: Props) {
+export default async function OutfitBuilderPage({ params }: Props) {
+  const { locale } = await params;
   return (
     <div className="container mx-auto px-[13px] md:px-[21px] py-[34px]">
       <OutfitBuilderClient locale={locale} />

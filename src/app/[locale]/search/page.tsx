@@ -9,21 +9,23 @@ import SearchPageClient from './SearchPageClient';
 
 export const dynamic = 'force-dynamic';
 
+type SearchFilters = {
+  q?: string;
+  category?: string;
+  page?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  size?: string;
+  color?: string;
+};
+
 interface Props {
-  params: { locale: string };
-  searchParams: { 
-    q?: string;
-    category?: string;
-    page?: string;
-    minPrice?: string;
-    maxPrice?: string;
-    size?: string;
-    color?: string;
-  };
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<SearchFilters>;
 }
 
 
-async function searchProducts(query: string, locale: string, filters: Props['searchParams']) {
+async function searchProducts(query: string, locale: string, filters: SearchFilters) {
   const page = Number(filters.page) || 1;
   const perPage = 12;
   const skip = (page - 1) * perPage;
@@ -156,7 +158,8 @@ async function getFilterConfig(locale: string) {
 }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const query = searchParams.q || '';
+  const resolved = await searchParams;
+  const query = resolved.q || '';
   
   return {
     title: query ? `Search: ${query} | AboLila` : 'Search | AboLila',
@@ -165,8 +168,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function SearchPage({ params, searchParams }: Props) {
-  const { locale } = params;
-  const query = searchParams.q || '';
+  const { locale } = await params;
+  const resolvedSearchParams = await searchParams;
+  const query = resolvedSearchParams.q || '';
 
   if (!query) {
     return (
@@ -181,7 +185,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
   }
 
   const [{ products, total, page, totalPages }, filterConfig] = await Promise.all([
-    searchProducts(query, locale, searchParams),
+    searchProducts(query, locale, resolvedSearchParams),
     getFilterConfig(locale),
   ]);
 
