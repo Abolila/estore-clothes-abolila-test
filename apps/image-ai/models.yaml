@@ -5,8 +5,9 @@
 
 version: 2
 
+# Prefer Real-ESRGAN when the ONNX file is present; registry falls back to Pillow.
 active:
-  upscale: pillow-lanczos
+  upscale: realesrgan-x4plus-anime
   background: rembg-u2net
 
 models:
@@ -63,5 +64,6 @@ models:
     license: BSD-3-Clause
     scale: 4
     path: models/realesr-animevideov3.onnx
+    checksum_sha256: 58425bdf2a28df7109aeefdc94d1b7366eac85414f6cd6f2fba41259f9d3307f
     optional: true
     description_en: Anime video v3 upscaler for animated WebP/GIF frames exported as stills.

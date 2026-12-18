@@ -27,7 +27,7 @@
       "sha256": "7c09cfae2efab614232a99efa09b5e3baf6e7d2ac0522e864ada136ab5417cfc",
       "license": "BSD-3-Clause",
       "origin": "Tencent ARC Real-ESRGAN (ONNX export)",
-      "notes": "Optional. sha256 filled after first verified download by update_models.py --record."
+      "notes": "Optional anime/stylized 4× SR. Preferred default when present."
     },
     {
       "id": "realesrgan-x4plus",
@@ -40,7 +40,7 @@
       "sha256": "97eda28e523aeeb1fdc966c18f4fee1c4f36cfb2756f7922c2592a64ac483860",
       "license": "BSD-3-Clause",
       "origin": "Tencent ARC Real-ESRGAN (ONNX export)",
-      "notes": "Optional photo upscaler."
+      "notes": "Optional photo upscaler for fashion/product texture."
     },
     {
       "id": "realesr-animevideov3",
@@ -48,12 +48,12 @@
       "capability": "upscale",
       "required": false,
       "filename": "realesr-animevideov3.onnx",
-      "url": null,
-      "md5": null,
-      "sha256": null,
+      "url": "https://github.com/styler00dollar/VSGAN-tensorrt-docker/releases/download/models/realesr-animevideov3.onnx",
+      "md5": "f0d3304befb20675dcbb6a1a287f8918",
+      "sha256": "58425bdf2a28df7109aeefdc94d1b7366eac85414f6cd6f2fba41259f9d3307f",
       "license": "BSD-3-Clause",
-      "origin": "Tencent ARC Real-ESRGAN",
-      "notes": "Manual drop-in only (no canonical public ONNX URL). Place file and run: pnpm image-ai:models -- verify"
+      "origin": "Tencent ARC Real-ESRGAN (community ONNX)",
+      "notes": "Compact SRVGGNetCompact 4× for anime/WebP frames. Optional."
     }
   ]
 }

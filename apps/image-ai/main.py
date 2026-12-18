@@ -113,7 +113,8 @@ model_registry = get_model_registry()
 background_removal = BackgroundRemovalService()
 upscaling = UpscalingService(registry=model_registry)
 enhancement = EnhancementService()
-variations = VariationsService()
+# Variations share the same upscale path so Real-ESRGAN is used when active/present.
+variations = VariationsService(upscaling=upscaling)
 
 
 variation_sessions: Dict[str, Dict] = {}

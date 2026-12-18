@@ -28,24 +28,32 @@ class Variation:
 
 class VariationsService:
     """Service for generating multiple image variations for product photos."""
-    
-    def __init__(self):
+
+    def __init__(self, upscaling=None):
         self._bg_service = None
         self._enhancement_service = None
-    
+        self._upscaling = upscaling
+
     def _get_bg_service(self):
-        """Lazy load background removal service."""
+        """Lazy load background removal (local rembg / u2net only when offline)."""
         if self._bg_service is None:
             from .background_removal import BackgroundRemovalService
             self._bg_service = BackgroundRemovalService()
         return self._bg_service
-    
+
     def _get_enhancement_service(self):
         """Lazy load enhancement service."""
         if self._enhancement_service is None:
             from .enhancement import EnhancementService
             self._enhancement_service = EnhancementService()
         return self._enhancement_service
+
+    def _get_upscaling(self):
+        """Shared UpscalingService — uses active Real-ESRGAN when present."""
+        if self._upscaling is None:
+            from .upscaling import UpscalingService
+            self._upscaling = UpscalingService()
+        return self._upscaling
     
     def generate_variations(
         self,
@@ -139,11 +147,23 @@ class VariationsService:
         return result
     
     def _create_enhanced(self, image: Image.Image) -> Image.Image:
-        """Create enhanced version with better colors and sharpening."""
+        """Create enhanced version; Real-ESRGAN polish when that upscaler is active."""
         enhancement_service = self._get_enhancement_service()
-        
         result = enhancement_service.enhance_for_fashion(image)
-        
+
+        upscaling = self._get_upscaling()
+        registry = getattr(upscaling, "_registry", None)
+        if registry is not None:
+            try:
+                active = registry.active_upscale_model()
+            except Exception:
+                active = None
+            if active is not None and active.backend == "onnx" and registry.is_usable(active):
+                # 2× SR then back to original size — detail recovery without changing layout.
+                original_size = result.size
+                polished = upscaling.upscale(result, scale=2, sharpen=False)
+                result = polished.resize(original_size, Image.Resampling.LANCZOS)
+
         return result
     
     def _create_studio(self, image: Image.Image) -> Image.Image:

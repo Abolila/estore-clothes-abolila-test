@@ -108,14 +108,17 @@ def verify_model(model: Dict[str, Any], strict: bool = True) -> bool:
     return True
 
 
-def download_model(model: Dict[str, Any], record: bool = False) -> bool:
+def download_model(model: Dict[str, Any], record: bool = False, optional_skip: bool = False) -> bool:
     url = model.get("url")
     if not url:
-        print(
-            f"FAIL {model['id']}: no download URL — place {model['filename']} "
-            f"into {MODELS_DIR} manually",
-            file=sys.stderr,
+        msg = (
+            f"{model['id']}: no download URL — place {model['filename']} "
+            f"into {MODELS_DIR} manually"
         )
+        if optional_skip and not model.get("required"):
+            print(f"SKIP {msg}")
+            return True
+        print(f"FAIL {msg}", file=sys.stderr)
         return False
 
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
@@ -249,8 +252,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     ok = True
+    # --all: skip optional models that still lack a URL instead of failing the batch
+    skip_missing_url = bool(args.all) and not args.models
     for m in selected:
-        if not download_model(m, record=args.record):
+        if not download_model(m, record=args.record, optional_skip=skip_missing_url):
             ok = False
     return 0 if ok else 1
 

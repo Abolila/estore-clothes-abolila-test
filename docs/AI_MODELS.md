@@ -9,19 +9,16 @@ Weights are vendored under `apps/image-ai/models/` (gitignored ONNX files). Down
 ## Quick start (local / Codespaces)
 
 ```bash
-# From repo root — installs required u2net.onnx (~168 MB)
-pnpm image-ai:models
+# From repo root — required u2net + all free Real-ESRGAN ONNX (pinned URLs+sha256)
+pnpm image-ai:models -- --all
 pnpm image-ai:models:verify
-
-# Optional Real-ESRGAN ONNX (records checksums into manifest)
-pnpm image-ai:models -- realesrgan-x4plus-anime --record
-pnpm image-ai:models -- realesrgan-x4plus --record
+pnpm image-ai:smoke
 
 # Start the service
 cd apps/image-ai && IMAGE_AI_API_KEY=dev-key IMAGE_AI_OFFLINE=1 python main.py
 ```
 
-Or via Docker Compose (bakes u2net at image build):
+Or via Docker Compose (bakes u2net + Real-ESRGAN at image build):
 
 ```bash
 docker compose up -d --build image-ai
@@ -74,7 +71,7 @@ Admin **Local AI models** panel (`/admin/ai`) shows the same catalog + service o
 Also supported (same drop-in folder):
 
 - `realesrgan-x4plus.onnx` — general fashion/product photos
-- `realesr-animevideov3.onnx` — manual drop-in (no canonical public URL in the manifest)
+- `realesr-animevideov3.onnx` — compact anime-video v3 (pinned in `manifest.json`)
 
 We do **not** commit weight files to git (size). Use the script, Docker build stage, or git-LFS if your team prefers.
 
@@ -123,11 +120,13 @@ If `u2net.onnx` is missing while offline, `/health` reports `degraded` and remov
 
 ```yaml
 active:
-  upscale: pillow-lanczos
+  upscale: realesrgan-x4plus-anime   # falls back to Pillow if ONNX missing
   background: rembg-u2net
 ```
 
-Upscale works with zero optional Real-ESRGAN files. Background removal needs the one required local file: `models/u2net.onnx`.
+When Real-ESRGAN weights are present (`pnpm image-ai:models -- --all`), `/api/upscale`, `/api/enhance` (with `upscale=true`), and the **enhanced** variation use the active ONNX model. If the file is missing, the registry falls back to Pillow LANCZOS automatically.
+
+Background removal needs the one required local file: `models/u2net.onnx` (never downloaded at request time when `IMAGE_AI_OFFLINE=1`).
 
 ## Not in scope
 
