@@ -1,11 +1,23 @@
+import { isProductionRuntime } from './jwt-secret'
+
 const DEFAULT_TIMEOUT_MS = 4000
 
-export function getImageAiBaseUrl(): string {
-  return (
+export function getImageAiBaseUrl(): string | null {
+  const url = (
     process.env.IMAGE_AI_URL ||
     process.env.IMAGE_AI_SERVICE_URL ||
-    'http://localhost:8000'
-  )
+    ''
+  ).trim()
+  if (url) return url.replace(/\/$/, '')
+  if (isProductionRuntime()) return null
+  return 'http://localhost:8000'
+}
+
+/** Optional bearer token for the external image microservice. */
+export function imageAiAuthHeaders(): Record<string, string> {
+  const key = process.env.IMAGE_AI_API_KEY?.trim()
+  if (!key) return {}
+  return { Authorization: `Bearer ${key}` }
 }
 
 export interface ImageAiHealth {
@@ -17,12 +29,16 @@ export interface ImageAiHealth {
 
 export async function checkImageAiHealth(): Promise<ImageAiHealth> {
   const base = getImageAiBaseUrl()
+  if (!base) {
+    return { available: false, error: 'IMAGE_AI_URL not configured' }
+  }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS)
   try {
     const res = await fetch(`${base}/health`, {
       signal: controller.signal,
       cache: 'no-store',
+      headers: imageAiAuthHeaders(),
     })
     clearTimeout(timer)
     if (!res.ok) {
@@ -46,6 +62,13 @@ export async function fetchImageAiJson<T>(
   init?: RequestInit
 ): Promise<{ ok: boolean; data?: T; error?: string; available: boolean }> {
   const base = getImageAiBaseUrl()
+  if (!base) {
+    return {
+      ok: false,
+      available: false,
+      error: 'IMAGE_AI_URL not configured',
+    }
+  }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS)
   try {
@@ -53,6 +76,10 @@ export async function fetchImageAiJson<T>(
       ...init,
       signal: controller.signal,
       cache: 'no-store',
+      headers: {
+        ...imageAiAuthHeaders(),
+        ...(init?.headers as Record<string, string> | undefined),
+      },
     })
     clearTimeout(timer)
     if (!res.ok) {
@@ -79,10 +106,16 @@ export async function fetchImageAiBuffer(
   path: string
 ): Promise<{ ok: boolean; buffer?: Buffer; contentType?: string; error?: string }> {
   const base = getImageAiBaseUrl()
+  if (!base) {
+    return { ok: false, error: 'IMAGE_AI_URL not configured' }
+  }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 30000)
   try {
-    const res = await fetch(`${base}${path}`, { signal: controller.signal })
+    const res = await fetch(`${base}${path}`, {
+      signal: controller.signal,
+      headers: imageAiAuthHeaders(),
+    })
     clearTimeout(timer)
     if (!res.ok) {
       return { ok: false, error: `HTTP ${res.status}` }

@@ -83,6 +83,24 @@ const authOrders = await timedFetch('/api/orders?limit=2', { headers: adminH })
 if (!authOrders.res?.ok) note('api', `GET /api/orders auth ${authOrders.res?.status}`)
 
 stats.apisHit++
+const orderNumBlocked = await timedFetch('/api/orders?orderNumber=ABL-TEST', {
+  headers: adminH,
+})
+if (orderNumBlocked.res?.status !== 400) {
+  note('security', `orderNumber on GET /api/orders expected 400 got ${orderNumBlocked.res?.status}`)
+}
+
+stats.apisHit++
+const transPost = await timedFetch('/api/translations', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ key: 't', locale: 'en', value: 'x' }),
+})
+if (transPost.res?.status !== 401 && transPost.res?.status !== 403) {
+  note('security', `unauth translations POST expected 401/403 got ${transPost.res?.status}`)
+}
+
+stats.apisHit++
 const staffCampaigns = await timedFetch('/api/admin/campaigns', { headers: staffH })
 if (staffCampaigns.res?.status !== 403) {
   note('rbac', `staff GET campaigns expected 403 got ${staffCampaigns.res?.status}`)

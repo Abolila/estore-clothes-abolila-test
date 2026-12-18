@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { prisma } from "./prisma";
 import type { User, UserRole } from "@prisma/client";
 import { hasPermission, isAdminPanelRole, type Permission } from "./permissions";
+import { getJwtSecret } from "./jwt-secret";
 
 export interface AuthUser {
   id: string;
@@ -12,7 +13,6 @@ export interface AuthUser {
   role: string;
 }
 
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
 const TOKEN_EXPIRY = "7d";
 
 export interface JWTPayload {
@@ -33,12 +33,12 @@ export async function verifyPassword(
 }
 
 export function generateToken(payload: JWTPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: TOKEN_EXPIRY });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: TOKEN_EXPIRY });
 }
 
 export function verifyToken(token: string): JWTPayload | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as JWTPayload;
+    return jwt.verify(token, getJwtSecret()) as JWTPayload;
   } catch {
     return null;
   }

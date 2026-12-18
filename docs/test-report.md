@@ -3,7 +3,7 @@
 **Date:** 2026-12-18  
 **Baseline:** `main` @ `738f8ca` (`stable-2026-12-18.2`)  
 **Branch:** `cursor/exhaustive-deep-tests-2006`  
-**Release tag (after merge):** `stable-2026-12-18.3`  
+**Release tag:** `stable-2026-12-18.3` (+ publish security follow-up on `main`)  
 **Environment:** local PostgreSQL + `pnpm build` / `pnpm start` on port 3000  
 
 Brand: **أبوليلى** / **AboLila** / **אבוליילי**. Checkout: **cash on delivery only**.
@@ -13,6 +13,7 @@ Brand: **أبوليلى** / **AboLila** / **אבוליילי**. Checkout: **cash
 | Area | Result |
 |------|--------|
 | `permissions-unit.ts` (RBAC matrix) | **Pass** |
+| `security-api-smoke.mjs` (publish blockers) | **Pass** |
 | `full-flow-walkthrough.mjs` | **Pass** |
 | `extended-screen-pass.mjs` (129 routes × ar/en/he) | **Pass** |
 | `deep-store-test.mjs` (API + Playwright) | **Pass** |
@@ -124,13 +125,12 @@ Dashboard, products (+ new, `[id]`, prints), orders, delivery (+ manifest print)
 
 ## Fixes in this cycle
 
-1. **Security:** `GET /api/orders` requires `orders.view` (was public data leak).
-2. **Guest confirmation:** uses `/api/orders/track` with `phone` query param; checkout passes phone on redirect.
-3. **Phone:** `normalizePhone()` on order create + track; API rejects invalid phones.
-4. **Dead links:** New `/contact`, `/privacy`, `/terms`, `/shipping` pages (messages ar/en/he).
-5. **Account icon:** links to `/order-tracking` (no dead `/account`).
-6. **`GET /api/categories`:** `orderBy slug` (was invalid `createdAt`).
-7. **Tests:** `exhaustive-ui-api-pass.mjs`, `permissions-unit.ts`; deep-store API field fixes; extended pass +4 legal routes × 3 locales.
+1. **Publish security:** `GET /api/orders` auth-only, no `orderNumber`/`phone` on list API; JWT_SECRET fail-closed in production; RBAC on translation/product/attribute mutations; image-ai via admin + optional service key; no auto demo seed on publish unless `ALLOW_DEMO_SEED=true`.
+2. **Guest confirmation:** `/api/orders/track` + phone query; checkout passes phone on redirect.
+3. **Phone:** `normalizePhone()` on create/track; invalid → 400.
+4. **Dead links:** `/contact`, `/privacy`, `/terms`, `/shipping` (ar/en/he); account icon → order tracking.
+5. **Categories API:** `orderBy slug` fix.
+6. **Tests:** `security-api-smoke.mjs`, exhaustive pass, permissions unit.
 
 ---
 
