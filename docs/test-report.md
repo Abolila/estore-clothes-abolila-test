@@ -1,6 +1,41 @@
 # AboLila store — test report
 
 **Date:** 2026-12-18  
+**Branch:** `claude/live-store-fixes-v2` (AS-33 Claude package v2 — cart render-loop / dead clicks)  
+**Base:** `origin/main` @ `44c373f` (PR #26 + #27)  
+**Environment:** local PostgreSQL 16 + `pnpm build` / `pnpm start` on `127.0.0.1:3000`  
+
+Brand: **أبوليلى** / **AboLila** / **אבוליילי**. Checkout: **cash on delivery only**.
+
+## Summary (AS-33)
+
+| Area | Result |
+|------|--------|
+| `permissions-unit.ts` | **Pass** |
+| `security-api-smoke.mjs` | **Pass** |
+| `ui-ux-smoke.mjs` | **Pass** |
+| `full-flow-walkthrough.mjs` | **Pass** |
+| `extended-screen-pass.mjs` | **Pass** |
+| `deep-store-test.mjs` | **Pass** |
+| `exhaustive-ui-api-pass.mjs` | **Pass** |
+| `money-flow-e2e.mjs` | **Pass** |
+| `contrast-audit.mjs` | **Pass** (hard gate; soft notes remain) |
+| `click-everything.mjs` | **Pass** (0 issues) |
+| Tailwind `@tailwindcss/turbopack` | **Present** |
+
+## What this branch fixed
+
+- `CartProvider` infinite `abolila-cart-updated` → `setItems` loop froze hydration (nothing clickable).
+- Font `<link>` tags moved into locale layout `<head>`.
+- Store header: removed `backdrop-blur` that clipped the mobile drawer.
+
+---
+
+## Previous report
+
+# AboLila store — test report
+
+**Date:** 2026-12-18  
 **Branch:** `cursor/prompts-2-10-followup-58ba` (Prompts 2–7 follow-up after AS-27 PATH A)  
 **Prior merge:** PR #26 → `main` @ `fa9587f` / tag `stable-2026-12-18.7`  
 **Environment:** local PostgreSQL 16 + `pnpm build` / `pnpm start` on `127.0.0.1:3000`  

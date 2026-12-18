@@ -136,3 +136,8 @@ set real zone fees/tax/courier names in the admin (or src/config/store.config.ts
 - One config file replaces scattered hardcoded data (regions/tax, couriers, social, brand, hero, demo catalog).
 - Cursor keeps leading visual design; Claude supplies audits, scripts, schema/API/admin scaffolding, docs and review prompts.
 - When Cursor changes the schema or config, update `docs/status-checklist.md` and re-run `pnpm db:seed:demo`.
+
+## Critical bug fixed (Dec 18): dead links/buttons + language switch not working
+Root cause: `CartProvider` (src/lib/cart-context.tsx) listened to `abolila-cart-updated` and called `setItems(new array)`; its save effect calls `saveCart()` which dispatches the same event -> infinite loop ("Maximum update depth exceeded") -> hydration never finished -> nothing clickable.
+Fix: `sync` only updates state if stored cart differs. Also: font <link> tags moved from root fragment into <head> of [locale]/layout.tsx; mobile drawer was clipped by backdrop-blur on header (removed).
+Cursor: never call setState with a fresh object/array inside a listener for an event your own effect dispatches. After merging, verify in browser console: zero "Maximum update depth" errors.

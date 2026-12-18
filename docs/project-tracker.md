@@ -9,8 +9,14 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - **Drawer:** dark monochrome panel (`bg-neutral-950`) with **white** link text; rendered as a sibling of `<header>` (not a `fixed` child under `backdrop-blur`/`filter`) so it is not clipped to the 64px bar.
 - **Dead clicks root cause:** `CartProvider` infinite loop — `saveCart` dispatched `abolila-cart-updated` → unconditional `setItems` → save again → hydration freeze. Sync now updates only when stored cart differs.
 - Also: fonts moved into `[locale]/layout` `<head>`; header icon controls are plain `Link`s (no nested `<button>`); hero slides `pointer-events-none`.
+- Reconciled with **AS-33** (Claude v2 cart-loop / blur / fonts already on main): keeps loop fix + strengthens drawer UX.
 - Verified: `ui-ux-smoke`, `click-everything`, drawer AR white-on-black, desktop Products/Search/Cart navigate.
 - Evidence: `/opt/cursor/artifacts/nav-before-*` + `nav-after-*`; store media `media/navbar-drawer-fix/`.
+
+## AS-33 (18 Dec 2026) — Claude package v2 (dead clicks)
+
+- Merged PR #28: cart provider render-loop fix, fonts in `[locale]/layout` `<head>`, removed header `backdrop-blur`.
+- Drawer white-on-dark contrast completed in **AS-32**.
 
 ## AS-27 (18 Dec 2026) — Claude live-store-fixes + Prompts 2–7
 
