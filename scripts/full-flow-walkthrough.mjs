@@ -74,13 +74,14 @@ for (const loc of locales) {
 for (const loc of ['ar', 'en', 'he']) {
   await page.goto(`${base}/${loc}/products`, { waitUntil: 'domcontentloaded', timeout: 60000 })
   opened.push(`/${loc}/products#browse`)
-  const productHref = `/${loc}/products/classic-white-tshirt`
-  const productProbe = page.locator(`a[href="${productHref}"]`).first()
-  if (await productProbe.count()) {
+  const productLink = page.locator(`a[href^="/${loc}/products/"]`).first()
+  if (await productLink.count()) {
+    const productHref = await productLink.getAttribute('href')
+    const slug = productHref?.split('/').pop()
     await page.goto(`${base}${productHref}`, { waitUntil: 'domcontentloaded' })
     opened.push(productHref)
     const slugRes = await page.request.get(
-      `${base}/api/products/slug/classic-white-tshirt?locale=${loc}`,
+      `${base}/api/products/slug/${slug}?locale=${loc}`,
     )
     if (slugRes.ok()) {
       const product = await slugRes.json()

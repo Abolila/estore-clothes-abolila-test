@@ -1,110 +1,217 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Plus, Search, MoreHorizontal, Edit, Trash2, Eye } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Plus } from "lucide-react";
+import { prisma } from "@/lib/prisma";
 import { AdminPageGate } from "@/components/admin/AdminPageGate";
+import { ProductsTable } from "./ProductsTable";
+import { filterFacets } from "@/config/store.config";
 
 interface AdminProductsPageProps {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{
+    search?: string;
+    status?: string;
+    category?: string;
+    style?: string;
+    material?: string;
+    fit?: string;
+    season?: string;
+    page?: string;
+  }>;
 }
 
-export default async function AdminProductsPage({ params }: AdminProductsPageProps) {
+export default async function AdminProductsPage({
+  params,
+  searchParams,
+}: AdminProductsPageProps) {
   const { locale } = await params;
+  const sp = await searchParams;
   const t = await getTranslations("admin");
 
-  const products = [
-    { id: "1", name: "قميص أسود كلاسيك", sku: "SH-BLK-001", price: 149, stock: 25, status: "ACTIVE" },
-    { id: "2", name: "بنطال جينز أزرق", sku: "PN-BLU-001", price: 199, stock: 18, status: "ACTIVE" },
-    { id: "3", name: "فستان صيفي", sku: "DR-WHT-001", price: 249, stock: 0, status: "DRAFT" },
-    { id: "4", name: "حذاء رياضي", sku: "SH-SPT-001", price: 299, stock: 12, status: "ACTIVE" },
-    { id: "5", name: "جاكيت شتوي", sku: "JK-BLK-001", price: 449, stock: 8, status: "ARCHIVED" },
-  ];
+  const page = Math.max(1, Number(sp.page) || 1);
+  const perPage = 24;
+  const status = sp.status && sp.status !== "ALL" ? sp.status : undefined;
 
-  const statusBadge: Record<string, { variant: "default" | "secondary" | "outline"; label: string }> = {
-    ACTIVE: { variant: "default", label: locale === "ar" ? "نشط" : locale === "he" ? "פעיל" : "Active" },
-    DRAFT: { variant: "secondary", label: locale === "ar" ? "مسودة" : locale === "he" ? "טיוטה" : "Draft" },
-    ARCHIVED: { variant: "outline", label: locale === "ar" ? "مؤرشف" : locale === "he" ? "בארכיון" : "Archived" },
-  };
+  const where: Record<string, unknown> = {};
+  if (status) where.status = status;
+  if (sp.category) where.category = { slug: sp.category };
+  if (sp.search?.trim()) {
+    const term = sp.search.trim();
+    where.OR = [
+      { slug: { contains: term, mode: "insensitive" } },
+      { translations: { some: { name: { contains: term, mode: "insensitive" } } } },
+      { variants: { some: { sku: { contains: term, mode: "insensitive" } } } },
+    ];
+  }
+  const attrFilters = [
+    ["style", sp.style],
+    ["material", sp.material],
+    ["fit", sp.fit],
+    ["season", sp.season],
+  ].filter(([, v]) => v) as [string, string][];
+  if (attrFilters.length) {
+    where.AND = attrFilters.map(([fieldKey, value]) => ({
+      attributeValues: { some: { fieldKey, value } },
+    }));
+  }
+
+  const [rows, total, categories] = await Promise.all([
+    prisma.product.findMany({
+      where,
+      include: {
+        translations: true,
+        images: { orderBy: { position: "asc" }, take: 1 },
+        variants: { select: { stock: true, sku: true } },
+        category: { include: { translations: true } },
+        attributeValues: true,
+      },
+      orderBy: { updatedAt: "desc" },
+      skip: (page - 1) * perPage,
+      take: perPage,
+    }),
+    prisma.product.count({ where }),
+    prisma.category.findMany({
+      include: { translations: { where: { locale: "en" } } },
+      orderBy: { slug: "asc" },
+    }),
+  ]);
+
+  const products = rows.map((p) => ({
+    id: p.id,
+    sku: p.variants[0]?.sku ?? p.slug,
+    slug: p.slug,
+    nameAr: p.translations.find((t) => t.locale === "ar")?.name ?? p.slug,
+    nameEn: p.translations.find((t) => t.locale === "en")?.name ?? p.slug,
+    nameHe: p.translations.find((t) => t.locale === "he")?.name ?? p.slug,
+    price: Number(p.price),
+    status: p.status,
+    category: p.category
+      ? { nameEn: p.category.translations[0]?.name ?? p.category.slug }
+      : null,
+    images: p.images.map((i) => ({ url: i.url })),
+    variants: p.variants.map((v) => ({ stock: v.stock })),
+    style: p.attributeValues.find((a) => a.fieldKey === "style")?.value,
+    material: p.attributeValues.find((a) => a.fieldKey === "material")?.value,
+    fit: p.attributeValues.find((a) => a.fieldKey === "fit")?.value,
+    season: p.attributeValues.find((a) => a.fieldKey === "season")?.value,
+  }));
+
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp)) {
+    if (v && k !== "page") qs.set(k, v);
+  }
 
   return (
     <AdminPageGate locale={locale} route="products">
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">{t("products")}</h1>
-        <Button className="gap-2">
-          <Plus className="h-5 w-5" />
-          {locale === "ar" ? "إضافة منتج" : locale === "he" ? "הוסף מוצר" : "Add Product"}
-        </Button>
-      </div>
+      <div className="space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold">{t("products")}</h1>
+            <p className="text-sm text-muted-foreground">{total} products</p>
+          </div>
+          <Link
+            href={`/${locale}/admin/products/new`}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white"
+          >
+            <Plus className="h-5 w-5" />
+            Add Product
+          </Link>
+        </div>
 
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <CardTitle>{locale === "ar" ? "قائمة المنتجات" : locale === "he" ? "רשימת מוצרים" : "Product List"}</CardTitle>
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-              <Input placeholder={locale === "ar" ? "بحث..." : locale === "he" ? "חיפוש..." : "Search..."} className="ps-9" />
-            </div>
+        <form className="flex flex-wrap gap-3 rounded-lg border p-4" method="get">
+          <input
+            name="search"
+            defaultValue={sp.search || ""}
+            placeholder="Search name / SKU"
+            className="min-h-[44px] min-w-[180px] flex-1 rounded-lg border px-3"
+          />
+          <select
+            name="status"
+            defaultValue={sp.status || "ALL"}
+            className="min-h-[44px] rounded-lg border px-3"
+          >
+            <option value="ALL">All status</option>
+            <option value="ACTIVE">Active</option>
+            <option value="DRAFT">Draft</option>
+            <option value="ARCHIVED">Archived</option>
+          </select>
+          <select
+            name="category"
+            defaultValue={sp.category || ""}
+            className="min-h-[44px] rounded-lg border px-3"
+          >
+            <option value="">All categories</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.slug}>
+                {c.translations[0]?.name || c.slug}
+              </option>
+            ))}
+          </select>
+          <select name="style" defaultValue={sp.style || ""} className="min-h-[44px] rounded-lg border px-3">
+            <option value="">Style</option>
+            {filterFacets.styles.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+          <select name="material" defaultValue={sp.material || ""} className="min-h-[44px] rounded-lg border px-3">
+            <option value="">Material</option>
+            {filterFacets.materials.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+          <select name="fit" defaultValue={sp.fit || ""} className="min-h-[44px] rounded-lg border px-3">
+            <option value="">Fit</option>
+            {filterFacets.fits.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+          <select name="season" defaultValue={sp.season || ""} className="min-h-[44px] rounded-lg border px-3">
+            <option value="">Season</option>
+            {filterFacets.seasons.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+          <button type="submit" className="min-h-[44px] rounded-lg border px-4 font-medium hover:bg-neutral-50">
+            Filter
+          </button>
+        </form>
+
+        <ProductsTable
+          products={products}
+          categories={categories.map((c) => ({
+            id: c.id,
+            nameEn: c.translations[0]?.name || c.slug,
+          }))}
+          locale={locale}
+          currentStatus={sp.status || "ALL"}
+          searchQuery={sp.search || ""}
+          page={page}
+          totalPages={totalPages}
+          canDelete
+          canDuplicate
+        />
+
+        {totalPages > 1 && (
+          <div className="flex flex-wrap justify-center gap-2">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
+              const hrefQs = new URLSearchParams(qs);
+              if (p > 1) hrefQs.set("page", String(p));
+              return (
+                <Link
+                  key={p}
+                  href={`/${locale}/admin/products?${hrefQs}`}
+                  className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border px-3 ${
+                    p === page ? "bg-black text-white" : ""
+                  }`}
+                >
+                  {p}
+                </Link>
+              );
+            })}
           </div>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b text-start">
-                  <th className="pb-3 font-medium">{locale === "ar" ? "المنتج" : locale === "he" ? "מוצר" : "Product"}</th>
-                  <th className="pb-3 font-medium">SKU</th>
-                  <th className="pb-3 font-medium">{locale === "ar" ? "السعر" : locale === "he" ? "מחיר" : "Price"}</th>
-                  <th className="pb-3 font-medium">{locale === "ar" ? "المخزون" : locale === "he" ? "מלאי" : "Stock"}</th>
-                  <th className="pb-3 font-medium">{locale === "ar" ? "الحالة" : locale === "he" ? "סטטוס" : "Status"}</th>
-                  <th className="pb-3 font-medium"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {products.map((product) => (
-                  <tr key={product.id}>
-                    <td className="py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded bg-gray-100" />
-                        <span className="font-medium">{product.name}</span>
-                      </div>
-                    </td>
-                    <td className="py-4 text-gray-500">{product.sku}</td>
-                    <td className="py-4">₪{product.price}</td>
-                    <td className="py-4">
-                      <span className={product.stock === 0 ? "text-red-600" : ""}>
-                        {product.stock}
-                      </span>
-                    </td>
-                    <td className="py-4">
-                      <Badge variant={statusBadge[product.status].variant}>
-                        {statusBadge[product.status].label}
-                      </Badge>
-                    </td>
-                    <td className="py-4">
-                      <div className="flex items-center justify-end gap-2">
-                        <Button variant="ghost" size="icon">
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon">
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="text-red-600 hover:text-red-700">
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+        )}
+      </div>
     </AdminPageGate>
   );
 }

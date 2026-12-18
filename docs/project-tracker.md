@@ -4,6 +4,13 @@ Updated: 18 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## AS-34 (18 Dec 2026) — 100-product catalog + filters (in PR)
+
+- Branch `cursor/catalog-100`: config-driven `demoProducts` (`DEMO_CATALOG_TARGET=100`), SVG `pnpm images:demo` (3 images × product), storefront/API/admin filters (style/material/fit/season/sale/stock + URL state), empty-state (no 500) when DB unreachable, publish seed with `ALLOW_DEMO_SEED` when catalog empty.
+- Mix ≈ men 28 / women 28 / kids 18 / shoes 18 / accessories 8; attributes seeded on `ProductAttributeValue`.
+- `pnpm test:store` green locally (deep-store: catalog ≥100, categories non-empty, 5 filter combos, ar/en/he `/products`, no max-update-depth).
+- Still after merge: republish live + `ALLOW_DEMO_SEED` once if products=0; tag `stable-2026-12-18.N` on tested main.
+
 ## AS-32 (18 Dec 2026) — Navbar drawer contrast + dead clicks
 
 - **Drawer:** dark monochrome panel (`bg-neutral-950`) with **white** link text; rendered as a sibling of `<header>` (not a `fixed` child under `backdrop-blur`/`filter`) so it is not clipped to the 64px bar.
@@ -58,7 +65,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - Address-based delivery fees (zones, quote API, admin zones, invoice adjust on orders)
 - **Campaigns:** bulk/stack rules, discount matrix, multi-line checkout discounts, admin marketing UI; free shipping threshold from settings (default ₪200)
 - **Screen pass (Dec 2026):** wishlist, returns, category, search, product detail, outfit builder — Next.js async `params`; admin sidebar labels via `admin.*` messages
-- **Demo catalog seed:** 11 ACTIVE products, images, variants, ar/en/he, admins, zones, coupons/campaigns (`pnpm db:seed`)
+- **Demo catalog seed:** 100 ACTIVE products from `store.config` (generator), local SVG images via `pnpm images:demo`, variants + attributes, ar/en/he, admins, zones, coupons/campaigns (`pnpm db:seed` / `db:seed:demo`)
 - Cart storage unified (`abolila-cart`); checkout matches product quick-add
 - **Test report:** `docs/test-report.md` (Dec 2026 deep pass)
 - Admin login cookie fix; RBAC, AI models UI, settlements/delivery slices (partial stubs where noted)

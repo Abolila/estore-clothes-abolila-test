@@ -1,85 +1,66 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/api-auth";
+import {
+  buildProductOrderBy,
+  buildProductWhere,
+  parseProductListSearchParams,
+  serializeProduct,
+} from "@/lib/product-filters";
+import { productSchema } from "@/lib/validations";
+import { z } from "zod";
 
 export async function GET(request: NextRequest) {
   try {
-    const searchParams = request.nextUrl.searchParams;
-    const category = searchParams.get("category");
-    const search = searchParams.get("search");
-    const idsParam = searchParams.get("ids");
-    const locale = searchParams.get("locale") || "ar";
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "12");
-    const skip = (page - 1) * limit;
-    const ids = idsParam
-      ? idsParam.split(",").map((id) => id.trim()).filter(Boolean)
+    const parsed = parseProductListSearchParams(request.nextUrl.searchParams);
+    const where = buildProductWhere(parsed);
+    const orderBy = buildProductOrderBy(parsed.sort);
+    const skip = (parsed.page - 1) * parsed.limit;
+    const ids = parsed.ids
+      ? parsed.ids.split(",").map((id) => id.trim()).filter(Boolean)
       : [];
-
-    const where: Record<string, unknown> = {
-      status: "ACTIVE",
-    };
-
-    if (ids.length > 0) {
-      where.id = { in: ids };
-    }
-
-    if (category) {
-      where.category = {
-        slug: category,
-      };
-    }
-
-    if (search) {
-      where.translations = {
-        some: {
-          locale,
-          OR: [
-            { name: { contains: search, mode: "insensitive" } },
-            { description: { contains: search, mode: "insensitive" } },
-          ],
-        },
-      };
-    }
 
     const [products, total] = await Promise.all([
       prisma.product.findMany({
         where,
         include: {
-          translations: {
-            where: { locale },
-          },
+          translations: true,
           images: { orderBy: { position: "asc" }, take: 2 },
           variants: true,
           category: {
             include: {
-              translations: {
-                where: { locale },
-              },
+              translations: true,
             },
           },
+          attributeValues: true,
         },
         skip: ids.length > 0 ? 0 : skip,
-        take: ids.length > 0 ? ids.length : limit,
-        orderBy: { createdAt: "desc" },
+        take: ids.length > 0 ? ids.length : parsed.limit,
+        orderBy,
       }),
       prisma.product.count({ where }),
     ]);
 
     return NextResponse.json({
-      products,
+      products: products.map(serializeProduct),
       pagination: {
-        page,
-        limit,
+        page: parsed.page,
+        limit: parsed.limit,
         total,
-        totalPages: Math.ceil(total / limit),
+        totalPages: Math.ceil(total / parsed.limit),
       },
     });
   } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: "Invalid query", details: error.flatten() },
+        { status: 400 },
+      );
+    }
     console.error("Error fetching products:", error);
     return NextResponse.json(
-      { error: "Failed to fetch products" },
-      { status: 500 }
+      { error: "Failed to fetch products", products: [], pagination: { page: 1, limit: 12, total: 0, totalPages: 0 } },
+      { status: 200 },
     );
   }
 }
@@ -90,33 +71,89 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { slug, price, comparePrice, categoryId, translations, variants } = body;
+    const parsed = productSchema.extend({
+      style: z.string().optional(),
+      material: z.string().optional(),
+      fit: z.string().optional(),
+      season: z.string().optional(),
+      gender: z.string().optional(),
+      featured: z.boolean().optional(),
+      outfitSlot: z.string().optional(),
+    }).parse({
+      ...body,
+      price: typeof body.price === "string" ? Number(body.price) : body.price,
+    });
+
+    const slug =
+      parsed.slug ||
+      (parsed.nameEn || "product")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+
+    const attrs = [
+      ["style", body.style],
+      ["material", body.material],
+      ["fit", body.fit],
+      ["season", body.season],
+    ].filter(([, v]) => typeof v === "string" && v.length > 0) as [string, string][];
 
     const product = await prisma.product.create({
       data: {
         slug,
-        price,
-        comparePrice,
-        categoryId,
+        price: parsed.price,
+        comparePrice: parsed.compareAtPrice ?? null,
+        categoryId: parsed.categoryId ?? null,
+        status: parsed.status ?? "DRAFT",
+        featured: body.featured ?? parsed.isFeatured ?? false,
+        gender: body.gender ?? null,
+        outfitSlot: body.outfitSlot ?? null,
         translations: {
-          create: translations,
+          create: [
+            {
+              locale: "en",
+              name: parsed.nameEn,
+              description: parsed.descriptionEn ?? "",
+            },
+            {
+              locale: "ar",
+              name: parsed.nameAr,
+              description: parsed.descriptionAr ?? "",
+            },
+            {
+              locale: "he",
+              name: parsed.nameHe || parsed.nameEn,
+              description: parsed.descriptionHe ?? "",
+            },
+          ],
         },
-        variants: {
-          create: variants,
-        },
+        attributeValues:
+          attrs.length > 0
+            ? { create: attrs.map(([fieldKey, value]) => ({ fieldKey, value })) }
+            : undefined,
       },
       include: {
         translations: true,
         variants: true,
+        attributeValues: true,
       },
     });
 
-    return NextResponse.json(product, { status: 201 });
+    return NextResponse.json(
+      { product: serializeProduct(product) },
+      { status: 201 },
+    );
   } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: "Validation failed", details: error.flatten() },
+        { status: 400 },
+      );
+    }
     console.error("Error creating product:", error);
     return NextResponse.json(
       { error: "Failed to create product" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

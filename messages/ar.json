@@ -131,18 +131,58 @@
     }
   },
   "filters": {
-    "category": "الفئة",
+    "title": "التصفية",
+    "category": "التصنيف",
+    "gender": "الجنس",
     "price": "السعر",
     "priceRange": "نطاق السعر",
+    "minPrice": "الأدنى",
+    "maxPrice": "الأعلى",
     "size": "المقاس",
     "color": "اللون",
+    "styleLabel": "الستايل",
+    "materialLabel": "الخامة",
+    "fitLabel": "القصة",
+    "seasonLabel": "الموسم",
     "availability": "التوفر",
     "inStockOnly": "المتوفر فقط",
-    "sortBy": "الترتيب",
+    "onSale": "تخفيضات",
+    "activeFilters": "عوامل التصفية النشطة",
+    "sortBy": "ترتيب حسب",
     "sortNewest": "الأحدث",
-    "sortPriceLow": "السعر: من الأقل للأعلى",
-    "sortPriceHigh": "السعر: من الأعلى للأقل",
-    "sortPopular": "الأكثر شعبية"
+    "sortPriceLow": "السعر: من الأقل",
+    "sortPriceHigh": "السعر: من الأعلى",
+    "sortPopular": "الأكثر مبيعاً",
+    "resultsCount": "{count} نتيجة",
+    "empty": "لا توجد منتجات مطابقة لهذه التصفية",
+    "emptyCatalog": "لا توجد منتجات حالياً. عُد لاحقاً.",
+    "emptyCatalogHint": "قد يكون الكتالوج قيد التحميل. حاول بعد قليل.",
+    "style": {
+      "casual": "كاجوال",
+      "formal": "رسمي",
+      "sport": "رياضي",
+      "streetwear": "ستريت وير",
+      "modest": "محتشم",
+      "evening": "سهرة"
+    },
+    "material": {
+      "cotton": "قطن",
+      "linen": "كتّان",
+      "denim": "دينم",
+      "wool": "صوف",
+      "leather": "جلد",
+      "synthetic": "صناعي"
+    },
+    "fit": {
+      "slim": "ضيّق",
+      "regular": "عادي",
+      "relaxed": "مريح"
+    },
+    "season": {
+      "summer": "صيف",
+      "winter": "شتاء",
+      "all": "كل المواسم"
+    }
   },
   "category": {
     "allProducts": "جميع المنتجات",
@@ -388,7 +428,8 @@
     "shirts": "قمصان",
     "pants": "بناطيل",
     "dresses": "فساتين",
-    "accessories": "إكسسوارات"
+    "accessories": "إكسسوارات",
+    "unisex": "للجنسين"
   },
   "orderTracking": {
     "title": "تتبع الطلب",
@@ -451,6 +492,9 @@
     "searchTitle": "بحث عن المنتجات",
     "searchHint": "أدخل كلمة بحث للعثور على منتجات",
     "found": "وُجد {total} نتيجة لـ \"{query}\"",
-    "noneFor": "لا نتائج لـ \"{query}\""
+    "noneFor": "لا نتائج لـ \"{query}\"",
+    "empty": "لا توجد منتجات حالياً. عُد لاحقاً.",
+    "emptyHint": "قد يكون الكتالوج قيد التحميل. حاول بعد قليل.",
+    "resultsCount": "{count} نتيجة"
   }
 }

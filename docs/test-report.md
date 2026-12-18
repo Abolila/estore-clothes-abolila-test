@@ -1,6 +1,35 @@
 # AboLila store — test report
 
 **Date:** 2026-12-18  
+**Branch:** `cursor/catalog-100` (AS-34 — 100-product catalog + filters)  
+**Environment:** local PostgreSQL + `pnpm build` / `pnpm start` on `127.0.0.1:3000`  
+
+Brand: **أبوليلى** / **AboLila** / **אבוליילי**. Checkout: **cash on delivery only**.
+
+## Summary (AS-34 catalog)
+
+| Area | Result |
+|------|--------|
+| `pnpm exec tsc --noEmit` | **Pass** |
+| i18n key parity (ar/en/he) | **Pass** (428 keys) |
+| `pnpm build` | **Pass** |
+| `pnpm test:store` (all scripts) | **Pass** |
+| deep-store catalog ≥100 | **Pass** (100) |
+| categories non-empty | **Pass** (men/women/kids/shoes) |
+| 5 filter combinations | **Pass** |
+| `/products` ar/en/he | **Pass** |
+| No max update depth | **Pass** |
+| `click-everything.mjs` | **Pass** (0 issues) |
+
+Screenshots: `/opt/cursor/artifacts/catalog-100/` (home, products+filters, PDP, cart, checkout, admin dashboard/products × ar/en/he × desktop/mobile).
+
+Still after merge to main: live republish + seed if empty; tag `stable-2026-12-18.N`.
+
+---
+
+## Previous report (AS-33)
+
+**Date:** 2026-12-18  
 **Branch:** `claude/live-store-fixes-v2` (AS-33 Claude package v2 — cart render-loop / dead clicks)  
 **Base:** `origin/main` @ `44c373f` (PR #26 + #27)  
 **Environment:** local PostgreSQL 16 + `pnpm build` / `pnpm start` on `127.0.0.1:3000`  

@@ -34,6 +34,7 @@ export default function SortSelect({ defaultValue = 'newest', className }: SortS
       <option value="newest">{t('sortNewest')}</option>
       <option value="price-asc">{t('sortPriceLow')}</option>
       <option value="price-desc">{t('sortPriceHigh')}</option>
+      <option value="best-sellers">{t('sortPopular')}</option>
     </select>
   );
 }

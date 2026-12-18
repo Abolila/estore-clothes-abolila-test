@@ -56,6 +56,7 @@ interface ProductsTableProps {
 
 export function ProductsTable({
   products,
+  categories,
   locale,
   currentStatus,
   searchQuery,
@@ -66,6 +67,8 @@ export function ProductsTable({
 }: ProductsTableProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [search, setSearch] = useState(searchQuery)
+  const [bulkPrice, setBulkPrice] = useState('')
+  const [bulkCategoryId, setBulkCategoryId] = useState('')
   const [deleteModal, setDeleteModal] = useState<{ open: boolean; id?: string }>({
     open: false,
   })
@@ -168,6 +171,44 @@ export function ProductsTable({
     }
   }
 
+  const handleBulkPrice = async () => {
+    if (selectedIds.length === 0 || !bulkPrice) return
+    const price = Number(bulkPrice)
+    if (!Number.isFinite(price) || price < 0) return
+    try {
+      const response = await fetch('/api/products/bulk', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: selectedIds, price }),
+      })
+      if (response.ok) {
+        setSelectedIds([])
+        setBulkPrice('')
+        startTransition(() => router.refresh())
+      }
+    } catch (error) {
+      console.error('Bulk price failed:', error)
+    }
+  }
+
+  const handleBulkCategory = async () => {
+    if (selectedIds.length === 0 || !bulkCategoryId) return
+    try {
+      const response = await fetch('/api/products/bulk', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: selectedIds, categoryId: bulkCategoryId }),
+      })
+      if (response.ok) {
+        setSelectedIds([])
+        setBulkCategoryId('')
+        startTransition(() => router.refresh())
+      }
+    } catch (error) {
+      console.error('Bulk category failed:', error)
+    }
+  }
+
   const toggleSelectAll = () => {
     if (selectedIds.length === products.length) {
       setSelectedIds([])
@@ -213,8 +254,8 @@ export function ProductsTable({
       </div>
 
       {/* Bulk Actions */}
-      {selectedIds.length > 0 && canDelete && (
-        <div className="flex items-center gap-4 rounded-lg bg-muted p-3">
+      {selectedIds.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted p-3">
           <span className="text-sm font-medium">
             {selectedIds.length} selected
           </span>
@@ -223,22 +264,46 @@ export function ProductsTable({
             size="sm"
             onClick={() => handleBulkStatusChange('ACTIVE')}
           >
-            Set Active
+            Activate
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={() => handleBulkStatusChange('DRAFT')}
           >
-            Set Draft
+            Deactivate
           </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={handleBulkDelete}
-          >
-            Delete Selected
+          <Input
+            type="number"
+            placeholder="New price"
+            value={bulkPrice}
+            onChange={(e) => setBulkPrice(e.target.value)}
+            className="w-28"
+          />
+          <Button variant="outline" size="sm" onClick={handleBulkPrice}>
+            Set price
           </Button>
+          <Select
+            options={[
+              { value: '', label: 'Move category…' },
+              ...categories.map((c) => ({ value: c.id, label: c.nameEn })),
+            ]}
+            value={bulkCategoryId}
+            onChange={(e) => setBulkCategoryId(e.target.value)}
+            className="w-44"
+          />
+          <Button variant="outline" size="sm" onClick={handleBulkCategory}>
+            Move
+          </Button>
+          {canDelete && (
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleBulkDelete}
+            >
+              Delete Selected
+            </Button>
+          )}
         </div>
       )}
 

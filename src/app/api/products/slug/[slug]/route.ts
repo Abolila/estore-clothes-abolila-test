@@ -43,8 +43,8 @@ export async function GET(
       slug: product.slug,
       name: translation?.name || product.slug,
       description: translation?.description || "",
-      price: product.price,
-      comparePrice: product.comparePrice,
+      price: Number(product.price),
+      comparePrice: product.comparePrice != null ? Number(product.comparePrice) : null,
       images: product.images,
       variants: product.variants,
       category: product.category
