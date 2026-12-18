@@ -14,8 +14,10 @@ import {
 import { discountSourceGroup } from "@/lib/discount-line-map";
 import type { CartItem } from "@/lib/discounts";
 import { requirePermission } from "@/lib/api-auth";
+import { getCurrentUser } from "@/lib/auth";
 import { normalizePhone } from "@/lib/utils";
 import { resolveCustomerOrderStats } from "@/lib/customer-order-stats";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 type TransactionClient = Omit<
   typeof prisma,
@@ -105,9 +107,23 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const orderLimit = checkRateLimit(`orders:${ip}`, 20, 15 * 60 * 1000);
+    if (!orderLimit.allowed) {
+      return NextResponse.json(
+        { error: "Too many orders, try again later" },
+        {
+          status: 429,
+          headers: orderLimit.retryAfterSec
+            ? { "Retry-After": String(orderLimit.retryAfterSec) }
+            : undefined,
+        },
+      );
+    }
+
     const body = await request.json();
     const {
-      customerId,
       items,
       shippingAddress,
       phone: rawPhone,
@@ -130,9 +146,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const phoneLimit = checkRateLimit(`orders-phone:${phone}`, 10, 15 * 60 * 1000);
+    if (!phoneLimit.allowed) {
+      return NextResponse.json(
+        { error: "Too many orders for this phone, try again later" },
+        {
+          status: 429,
+          headers: phoneLimit.retryAfterSec
+            ? { "Retry-After": String(phoneLimit.retryAfterSec) }
+            : undefined,
+        },
+      );
+    }
+
     if (!items?.length) {
       return NextResponse.json({ error: "No items provided" }, { status: 400 });
     }
+
+    // Never trust client-supplied customerId (promo / identity abuse).
+    const sessionUser = await getCurrentUser();
+    const customerId = sessionUser?.id ?? null;
 
     const variantIds = items.map((item: { variantId: string }) => item.variantId);
     const variants = await prisma.productVariant.findMany({
@@ -206,7 +239,7 @@ export async function POST(request: NextRequest) {
     const ctx = await loadCheckoutDiscountContext(couponCode);
     const orderStats = await resolveCustomerOrderStats({
       sessionId: typeof body.sessionId === "string" ? body.sessionId : "guest",
-      customerId: customerId ?? null,
+      customerId,
       phone,
     });
     const discountCalc = calculateDiscountsWithCampaigns({

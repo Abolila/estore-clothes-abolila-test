@@ -58,6 +58,30 @@ function staticChecks() {
     failures.push('static: checkout discounts must not trust body.customerId')
   }
 
+  const ordersRoute = readFileSync('src/app/api/orders/route.ts', 'utf8')
+  if (!ordersRoute.includes('getCurrentUser()') || !ordersRoute.includes('checkRateLimit')) {
+    failures.push('static: POST /api/orders must use session customer + rate limit')
+  }
+  if (/=\s*body[\s\S]{0,200}customerId/.test(ordersRoute) || /customerId[\s\S]{0,80}=\s*body/.test(ordersRoute)) {
+    failures.push('static: POST /api/orders must not trust body.customerId')
+  }
+
+  const seedPw = readFileSync('src/lib/seed-admin-password.ts', 'utf8')
+  if (seedPw.includes('DATABASE_URL') || seedPw.includes('createHash') || seedPw.includes('sha256')) {
+    failures.push('static: seed-admin-password must not derive from DATABASE_URL')
+  }
+
+  const publishSetup = readFileSync('scripts/publish-db-setup.mjs', 'utf8')
+  if (publishSetup.includes('accept-data-loss')) {
+    failures.push('static: publish-db-setup must not use --accept-data-loss')
+  }
+  if (/\bprisma db seed\b/.test(publishSetup)) {
+    failures.push('static: publish-db-setup must not run destructive prisma db seed')
+  }
+  if (!publishSetup.includes('db:seed:demo')) {
+    failures.push('static: publish-db-setup must refresh via db:seed:demo')
+  }
+
   const seedTs = readFileSync('prisma/seed.ts', 'utf8')
   for (const bad of ['admin123456', 'admin123', 'staff123']) {
     if (seedTs.includes(bad)) {
