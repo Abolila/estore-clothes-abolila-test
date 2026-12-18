@@ -11,7 +11,7 @@ Legend: ✅ done + checked here · 🟡 done in code, NOT tested (needs DB: run 
 | 4 | Order → delivery request | 🟡 | `orders`, `store/checkout`, assign-courier, cash-collection, status |
 | 5 | Admin: add products, images, variants | 🟡 | products CRUD, duplicate, image select/variations |
 | 6 | Admin reports | ❌ | page = "coming soon" |
-| 7 | AI image enhancement | ◐ | adapter + `admin/ai/*`; needs `IMAGE_AI_API_KEY`/service URL; no approval queue |
+| 7 | AI image enhancement | ◐ | local offline rembg/Pillow ± Real-ESRGAN (`IMAGE_AI_OFFLINE=1`, `pnpm image-ai:models`); needs service URL + API key; no generative approval queue |
 | 8 | Arabic / English / Hebrew, RTL | ✅ | 361 keys parity; ~100 hardcoded `locale==="ar"` strings remain in code |
 | 9 | Cart + invoice | 🟡 | cart validate, order print page; invoice PDF not verified |
 | 10 | Mobile, fast, secure | ◐ | 390px overflow fixed (home/info pages); full mobile pass of DB pages not done; security suite exists, not run |
