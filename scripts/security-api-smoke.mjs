@@ -70,6 +70,9 @@ function staticChecks() {
   if (seedPw.includes('DATABASE_URL') || seedPw.includes('createHash') || seedPw.includes('sha256')) {
     failures.push('static: seed-admin-password must not derive from DATABASE_URL')
   }
+  if (!seedPw.includes('getSeedAdminPassword') || !seedPw.includes('SEED_ADMIN_PASSWORD')) {
+    failures.push('static: seed-admin-password must require SEED_ADMIN_PASSWORD for admin')
+  }
 
   const publishSetup = readFileSync('scripts/publish-db-setup.mjs', 'utf8')
   if (publishSetup.includes('accept-data-loss')) {

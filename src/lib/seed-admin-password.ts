@@ -2,6 +2,8 @@
  * Seed/admin passwords come only from App Secrets / env.
  * Never derive from DATABASE_URL (a DB leak must not unlock admin).
  */
+import { randomBytes } from "node:crypto";
+
 export const SEED_ADMIN_EMAIL = "admin@abolila-store.com";
 export const SEED_STAFF_EMAIL = "staff@abolila.com";
 
@@ -20,9 +22,16 @@ export function getSeedAdminPassword(): string {
   return requireEnvPassword("SEED_ADMIN_PASSWORD");
 }
 
-/** Limited staff password for RBAC smoke tests. Falls back to admin secret if unset. */
+/**
+ * Staff / demo-customer password for RBAC smoke + seed-demo.
+ * Prefers SEED_STAFF_PASSWORD, then SEED_ADMIN_PASSWORD.
+ * If neither is available (common on publish builds where App Secrets are
+ * runtime-only), returns an ephemeral random string — never DATABASE_URL-derived.
+ */
 export function getSeedStaffPassword(): string {
   const fromEnv = process.env.SEED_STAFF_PASSWORD?.trim() ?? "";
   if (fromEnv.length >= MIN_LEN) return fromEnv;
-  return getSeedAdminPassword();
+  const admin = process.env.SEED_ADMIN_PASSWORD?.trim() ?? "";
+  if (admin.length >= MIN_LEN) return admin;
+  return randomBytes(24).toString("hex");
 }
