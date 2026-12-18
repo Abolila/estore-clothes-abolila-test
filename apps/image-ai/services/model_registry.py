@@ -9,6 +9,8 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
+from services.local_paths import models_dir, offline_mode, u2net_onnx_path
+
 CAPABILITIES = ("upscale", "background")
 
 
@@ -26,10 +28,17 @@ class ModelDefinition:
     license: Optional[str] = None
     description_en: Optional[str] = None
     description_ar: Optional[str] = None
+    checksum_sha256: Optional[str] = None
 
     def resolve_path(self, base_dir: Path) -> Optional[Path]:
         if not self.path:
             return None
+        # Absolute / env-override friendly: rembg u2net uses models_dir()
+        if self.id == "rembg-u2net":
+            return u2net_onnx_path()
+        candidate = Path(self.path)
+        if candidate.is_absolute():
+            return candidate.resolve()
         return (base_dir / self.path).resolve()
 
 
@@ -89,11 +98,18 @@ class ModelRegistry:
                     license=raw.get("license"),
                     description_en=raw.get("description_en"),
                     description_ar=raw.get("description_ar"),
+                    checksum_sha256=raw.get("checksum_sha256") or raw.get("sha256"),
                 )
             )
 
         self._resolve_active_to_available()
-        return {"version": self.version, "active": self.active, "model_count": len(self.models)}
+        return {
+            "version": self.version,
+            "active": self.active,
+            "model_count": len(self.models),
+            "offline": offline_mode(),
+            "models_dir": str(models_dir()),
+        }
 
     def _resolve_active_to_available(self) -> None:
         """Fall back to builtins when the active ONNX file is missing."""
@@ -120,16 +136,25 @@ class ModelRegistry:
         return None
 
     def is_file_present(self, model: ModelDefinition) -> bool:
-        if model.builtin or model.backend in ("pillow", "rembg"):
+        # Pillow has no weight file.
+        if model.backend == "pillow":
+            return True
+        # rembg + onnx require a local file under models/ (or IMAGE_AI_MODELS_DIR).
+        if model.backend in ("rembg", "onnx"):
+            resolved = model.resolve_path(self.base_dir)
+            return resolved is not None and resolved.is_file()
+        if model.builtin:
             return True
         resolved = model.resolve_path(self.base_dir)
         return resolved is not None and resolved.is_file()
 
     def is_usable(self, model: ModelDefinition) -> bool:
+        if model.backend == "pillow" and model.builtin:
+            return True
+        if model.backend in ("onnx", "rembg"):
+            return self.is_file_present(model)
         if model.builtin:
             return True
-        if model.backend == "onnx":
-            return self.is_file_present(model)
         return False
 
     def activate(self, capability: str, model_id: str) -> Dict[str, Any]:
@@ -176,11 +201,21 @@ class ModelRegistry:
                     "file_present": self.is_file_present(m),
                     "usable": self.is_usable(m),
                     "active": self.active.get(m.capability) == m.id,
+                    "checksum_sha256": m.checksum_sha256,
                     "description_en": m.description_en,
                     "description_ar": m.description_ar,
                 }
             )
         return items
+
+    def offline_status(self) -> Dict[str, Any]:
+        rembg = self.get_model("rembg-u2net")
+        return {
+            "offline": offline_mode(),
+            "models_dir": str(models_dir()),
+            "u2net_present": rembg is not None and self.is_file_present(rembg),
+            "u2net_path": str(u2net_onnx_path()),
+        }
 
     def active_upscale_model(self) -> ModelDefinition:
         model_id = self.active.get("upscale", "pillow-lanczos")

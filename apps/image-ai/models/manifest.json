@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "description": "Local-only free model weights for apps/image-ai. Download at setup time only — never at inference.",
+  "models_dir": ".",
+  "models": [
+    {
+      "id": "rembg-u2net",
+      "name": "rembg U²-Net",
+      "capability": "background",
+      "required": true,
+      "filename": "u2net.onnx",
+      "url": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net.onnx",
+      "md5": "60024c5c889badc19c04ad937298a77b",
+      "sha256": "8d10d2f3bb75ae3b6d527c77944fc5e7dcd94b29809d47a739a7a728a912b491",
+      "license": "Apache-2.0 (U²-Net) via rembg packaging",
+      "origin": "xuebinqin/U-2-Net via danielgatis/rembg",
+      "notes": "Used by rembg via u2net_custom + local path. No runtime download."
+    },
+    {
+      "id": "realesrgan-x4plus-anime",
+      "name": "Real-ESRGAN x4plus anime",
+      "capability": "upscale",
+      "required": false,
+      "filename": "realesrgan-x4plus-anime.onnx",
+      "url": "https://github.com/frederik-uni/manga-image-translator-rust/releases/download/realesrgan/x4plus_anime_6B-f32.onnx",
+      "md5": "2471d758a4a4b444d7a92884f35b2c12",
+      "sha256": "7c09cfae2efab614232a99efa09b5e3baf6e7d2ac0522e864ada136ab5417cfc",
+      "license": "BSD-3-Clause",
+      "origin": "Tencent ARC Real-ESRGAN (ONNX export)",
+      "notes": "Optional. sha256 filled after first verified download by update_models.py --record."
+    },
+    {
+      "id": "realesrgan-x4plus",
+      "name": "Real-ESRGAN x4plus",
+      "capability": "upscale",
+      "required": false,
+      "filename": "realesrgan-x4plus.onnx",
+      "url": "https://github.com/frederik-uni/manga-image-translator-rust/releases/download/realesrgan/x4plus-f32.onnx",
+      "md5": "a21f2a83975a5082e7588bf9446ab55f",
+      "sha256": "97eda28e523aeeb1fdc966c18f4fee1c4f36cfb2756f7922c2592a64ac483860",
+      "license": "BSD-3-Clause",
+      "origin": "Tencent ARC Real-ESRGAN (ONNX export)",
+      "notes": "Optional photo upscaler."
+    },
+    {
+      "id": "realesr-animevideov3",
+      "name": "Real-ESRGAN anime video v3",
+      "capability": "upscale",
+      "required": false,
+      "filename": "realesr-animevideov3.onnx",
+      "url": null,
+      "md5": null,
+      "sha256": null,
+      "license": "BSD-3-Clause",
+      "origin": "Tencent ARC Real-ESRGAN",
+      "notes": "Manual drop-in only (no canonical public ONNX URL). Place file and run: pnpm image-ai:models -- verify"
+    }
+  ]
+}

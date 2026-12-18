@@ -12,17 +12,31 @@ interface ModelsResponse {
       purpose: string
       engine: string
       file: string | null
+      path?: string | null
       active: boolean
+      required?: boolean
+      updateId?: string
+      checksumSha256?: string
     }>
     activeConfigPath: string
     activeConfig: unknown
     variationPresets: string[]
+    updateCommand?: string
+    modelsDir?: string
+    docs?: string
+    offlineDefault?: boolean
   }
   service: {
     available: boolean
     status?: string
     version?: string
     error?: string
+    offline?: boolean
+    local_weights?: {
+      u2net_present?: boolean
+      u2net_path?: string
+      models_dir?: string
+    }
     remote?: unknown
   }
 }
@@ -70,13 +84,17 @@ export function AiModelsPanel() {
     return <p className="text-muted-foreground">Loading local AI models…</p>
   }
 
+  const updateCmd = data?.local.updateCommand || 'pnpm image-ai:models'
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Local AI models</h1>
           <p className="text-muted-foreground">
-            CPU-only models (no paid APIs). Works from local config when the image service is offline.
+            Free CPU models only — no paid cloud APIs. Weights live under{' '}
+            <code className="text-xs">{data?.local.modelsDir || 'apps/image-ai/models'}</code>.
+            Inference stays offline (`IMAGE_AI_OFFLINE=1`).
           </p>
         </div>
         <Button onClick={reload} isLoading={reloading}>
@@ -91,15 +109,31 @@ export function AiModelsPanel() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Image service</CardTitle>
-          <Badge variant={data?.service.available ? 'success' : 'warning'}>
-            {data?.service.available ? 'Online' : 'Offline'}
-          </Badge>
+          <div className="flex gap-2">
+            <Badge variant={data?.service.available ? 'success' : 'warning'}>
+              {data?.service.available ? 'Online' : 'Offline'}
+            </Badge>
+            {data?.service.available && (
+              <Badge variant={data.service.offline !== false ? 'success' : 'warning'}>
+                {data.service.offline !== false ? 'Local weights' : 'Network allowed'}
+              </Badge>
+            )}
+          </div>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground space-y-1">
           {data?.service.available ? (
             <>
               <p>Status: {data.service.status}</p>
               <p>Version: {data.service.version}</p>
+              {data.service.local_weights && (
+                <p>
+                  U²-Net:{' '}
+                  {data.service.local_weights.u2net_present ? 'present' : 'missing'}{' '}
+                  {data.service.local_weights.u2net_path
+                    ? `(${data.service.local_weights.u2net_path})`
+                    : ''}
+                </p>
+              )}
             </>
           ) : (
             <p>
@@ -107,6 +141,23 @@ export function AiModelsPanel() {
                 'Service unreachable — model list below still reflects local configuration.'}
             </p>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>How to update a model</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2 text-sm text-muted-foreground">
+          <p>
+            Download / refresh one model by id (setup time only — not during requests):
+          </p>
+          <pre className="overflow-x-auto rounded bg-muted p-3 text-xs text-foreground">
+            {`${updateCmd} -- rembg-u2net\n${updateCmd} -- realesrgan-x4plus-anime --record\n${updateCmd}:verify`}
+          </pre>
+          <p>
+            Docs: <code className="text-xs">{data?.local.docs || 'docs/AI_MODELS.md'}</code>
+          </p>
         </CardContent>
       </Card>
 
@@ -137,7 +188,14 @@ export function AiModelsPanel() {
                   <p className="text-xs text-muted-foreground">
                     {m.purpose} · {m.engine}
                     {m.file ? ` · ${m.file}` : ''}
+                    {m.required ? ' · required' : ''}
+                    {m.updateId ? ` · update: ${m.updateId}` : ''}
                   </p>
+                  {m.checksumSha256 && (
+                    <p className="text-xs text-muted-foreground font-mono break-all">
+                      sha256:{m.checksumSha256.slice(0, 16)}…
+                    </p>
+                  )}
                 </div>
                 <Badge variant={m.active ? 'success' : 'secondary'}>
                   {m.active ? 'Active' : 'Inactive'}

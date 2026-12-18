@@ -26,5 +26,35 @@ services:
     depends_on:
       - db
 
+  # CPU-only image AI — local ONNX/rembg weights; IMAGE_AI_OFFLINE=1 (no runtime downloads)
+  image-ai:
+    build: ./apps/image-ai
+    container_name: abolila-image-ai
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      IMAGE_AI_API_KEY: ${IMAGE_AI_API_KEY:-dev-local-image-ai-key}
+      IMAGE_AI_OFFLINE: "1"
+      CORS_ORIGINS: ${IMAGE_AI_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      U2NET_HOME: /app/models
+      REMBG_HOME: /app/models
+      IMAGE_AI_MODELS_DIR: /app/models
+    # Weights are baked at image build (u2net). To drop in Real-ESRGAN without rebuild:
+    #   volumes: ["./apps/image-ai/models:/app/models"]
+    # after `pnpm image-ai:models` so the host dir already contains u2net.onnx.
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import httpx; httpx.get('http://localhost:8000/health').raise_for_status()",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
 volumes:
   postgres_data:

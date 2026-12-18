@@ -16,6 +16,19 @@ Image processing service for e-commerce product photos. Built with FastAPI and P
 - Python 3.11+
 - No GPU required - works on any basic VPS
 
+## Offline / local weights
+
+Inference never downloads models when `IMAGE_AI_OFFLINE=1` (default).
+
+```bash
+# From repo root — required u2net (~168MB) + optional Real-ESRGAN
+pnpm image-ai:models
+pnpm image-ai:models:verify
+pnpm image-ai:smoke
+```
+
+See [docs/AI_MODELS.md](../../docs/AI_MODELS.md).
+
 ## Quick Start
 
 ### Installation
@@ -202,7 +215,10 @@ services:
 | `HOST` | Server host | `0.0.0.0` |
 | `PORT` | Server port | `8000` |
 | `RELOAD` | Enable auto-reload | `false` |
-| `CORS_ORIGINS` | Allowed CORS origins (comma-separated) | `*` |
+| `CORS_ORIGINS` | Allowed CORS origins (comma-separated) | localhost:3000 |
+| `IMAGE_AI_API_KEY` | Required for `/api/*` | (unset → 503) |
+| `IMAGE_AI_OFFLINE` | Block rembg/network weight fetches | `1` |
+| `IMAGE_AI_MODELS_DIR` | Vendored ONNX directory | `./models` |
 
 ## Libraries Used
 

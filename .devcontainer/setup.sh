@@ -30,4 +30,9 @@ pnpm exec prisma db seed
 pnpm images:demo
 ALLOW_DEMO_SEED=true pnpm db:seed:demo
 
+# Local free image-ai weights (u2net) — setup-time download only; inference stays offline
+pnpm image-ai:models || echo "WARN: image-ai model download skipped (network?); run pnpm image-ai:models later"
+
 echo "Setup complete. Run: pnpm dev"
+echo "Optional image AI: cd apps/image-ai && pip install -r requirements.txt && IMAGE_AI_API_KEY=dev-local-image-ai-key python main.py"
+echo "  or: docker compose up -d --build image-ai"

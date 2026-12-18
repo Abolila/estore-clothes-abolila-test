@@ -32,6 +32,7 @@ from services import (
     get_model_registry,
 )
 from services.background_removal import BackgroundType
+from services.local_paths import configure_rembg_home, offline_mode
 from services.upscaling import UpscaleMethod
 from services.enhancement import EnhancementSettings
 from utils import (
@@ -105,6 +106,9 @@ async def require_image_ai_api_key(request: Request, call_next):
     return await call_next(request)
 
 
+# Vendored models/ before rembg or registry touch the filesystem.
+configure_rembg_home()
+
 model_registry = get_model_registry()
 background_removal = BackgroundRemovalService()
 upscaling = UpscalingService(registry=model_registry)
@@ -161,22 +165,34 @@ class HealthResponse(BaseModel):
     version: str
     services: Dict[str, bool]
     active_models: Dict[str, str]
+    offline: bool = True
+    local_weights: Dict[str, object] = {}
 
 
 @app.get("/health", response_model=HealthResponse)
 async def health_check():
     """Health check endpoint for container orchestration."""
+    offline = offline_mode()
+    weights = model_registry.offline_status()
+    rembg_ready = bool(weights.get("u2net_present"))
+    # Degraded (not unhealthy) when offline and u2net missing — Pillow paths still work.
+    status = "healthy"
+    if offline and not rembg_ready:
+        status = "degraded"
+
     return HealthResponse(
-        status="healthy",
-        version="1.0.0",
+        status=status,
+        version="1.1.0",
         services={
-            "background_removal": True,
+            "background_removal": rembg_ready or not offline,
             "upscaling": True,
             "enhancement": True,
             "variations": True,
             "model_registry": True,
         },
         active_models=dict(model_registry.active),
+        offline=offline,
+        local_weights=weights,
     )
 
 
@@ -210,8 +226,9 @@ async def list_models():
     """
     List catalogued models for أبوليلى image AI.
 
-    Optional ONNX files under `apps/image-ai/models/` show `file_present: true`
-    when dropped in locally. The service starts even when they are absent.
+    ONNX / rembg weights under `apps/image-ai/models/` show `file_present: true`
+    when present locally. Inference never downloads missing files when
+    IMAGE_AI_OFFLINE=1 (default).
     """
     return ModelListResponse(
         version=model_registry.version,

@@ -5,14 +5,22 @@ export interface LocalImageAiConfig {
   version: number
   activeConfigFile: string
   serviceUrl: string
+  offlineDefault?: boolean
+  updateCommand?: string
+  modelsDir?: string
+  docs?: string
   models: Array<{
     id: string
     name: string
     purpose: string
     engine: string
     file: string | null
+    path?: string | null
     active: boolean
     cpuOnly: boolean
+    required?: boolean
+    updateId?: string
+    checksumSha256?: string
   }>
   variationPresets: string[]
 }
@@ -52,7 +60,9 @@ export async function reloadImageAiConfig(): Promise<LocalImageAiConfig> {
 }
 
 export function resolveActiveConfigPath(activeConfigFile: string): string {
-  return path.join(/* turbopackIgnore: true */ process.cwd(), 'config', path.basename(activeConfigFile))
+  // Prefer the path as stored in config (e.g. apps/image-ai/config/models.json).
+  const joined = path.join(/* turbopackIgnore: true */ process.cwd(), activeConfigFile)
+  return joined
 }
 
 export async function readActiveServiceConfig(activeConfigFile: string): Promise<unknown> {

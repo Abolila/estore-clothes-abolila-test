@@ -1,7 +1,22 @@
-# Optional ONNX drop-in models
+# Local model weights (offline inference)
 
-Place converted Real-ESRGAN ONNX weights here (filenames must match `models.yaml`).
+Place ONNX files here. Filenames must match `../models.yaml` and `manifest.json`.
 
-This directory is intentionally empty in git. The image-ai service runs without these files.
+| File | Model id | Required | How to get |
+|------|----------|----------|------------|
+| `u2net.onnx` | `rembg-u2net` | **yes** | `pnpm image-ai:models` |
+| `realesrgan-x4plus-anime.onnx` | `realesrgan-x4plus-anime` | no | `pnpm image-ai:models realesrgan-x4plus-anime --record` |
+| `realesrgan-x4plus.onnx` | `realesrgan-x4plus` | no | `pnpm image-ai:models realesrgan-x4plus --record` |
+| `realesr-animevideov3.onnx` | `realesr-animevideov3` | no | Manual drop-in |
 
-See [docs/AI_MODELS.md](../../../docs/AI_MODELS.md) for download, license, and activation steps.
+**Weights are gitignored** (`*.onnx`). Download at setup / Docker build only — never during HTTP request handling.
+
+```bash
+# From repo root
+pnpm image-ai:models          # required (u2net)
+pnpm image-ai:models:list
+pnpm image-ai:models:verify
+pnpm image-ai:models -- --all # optional Real-ESRGAN too
+```
+
+See [docs/AI_MODELS.md](../../../docs/AI_MODELS.md).

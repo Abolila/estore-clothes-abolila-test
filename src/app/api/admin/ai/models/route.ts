@@ -36,6 +36,10 @@ export async function GET() {
       ...local,
       activeConfigPath: resolveActiveConfigPath(local.activeConfigFile),
       activeConfig,
+      updateCommand: local.updateCommand ?? 'pnpm image-ai:models',
+      modelsDir: local.modelsDir ?? 'apps/image-ai/models',
+      docs: local.docs ?? 'docs/AI_MODELS.md',
+      offlineDefault: local.offlineDefault ?? true,
     },
     service: {
       ...health,
