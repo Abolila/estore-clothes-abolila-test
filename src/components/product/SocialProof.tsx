@@ -182,9 +182,7 @@ export function RecentPurchasePopup({ enabled = true }: RecentPurchasePopupProps
               <p className="text-xs text-primary-500 truncate">
                 Just purchased {purchase.product}
               </p>
-              <p className="text-xs text-primary-400">
-                {Math.floor(Math.random() * 5) + 1} minutes ago
-              </p>
+              <p className="text-xs text-primary-400">Just now</p>
             </div>
           </div>
           <button

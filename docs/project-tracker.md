@@ -19,6 +19,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - `stable-2026-12-18.3` — exhaustive UI/API pass, legal pages, orders API auth, phone normalize, categories API fix
 - `stable-2026-12-18.4` — Grok Build publish security (JWT, RBAC mutations, seed gate, security-api-smoke)
 - `stable-2026-12-18.5` — activity RBAC, orderCount server-side, image-ai API key, ui-ux-smoke (theme/console), i18n messages path
+- `stable-2026-12-18.6` — **live UI fix**: wire `@tailwindcss/turbopack` (unstyled “pure HTML”), brand header/nav, JWT auto-derive, empty-DB seed, product crash from recently-viewed API
 
 ## Done on `main`
 

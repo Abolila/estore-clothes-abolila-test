@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Menu, Transition } from '@headlessui/react';
 import { Fragment } from 'react';
 import { 
@@ -41,11 +41,13 @@ interface ShareProductProps {
  */
 export default function ShareProduct({ url, title, image, className }: ShareProductProps) {
   const [copied, setCopied] = useState(false);
+  const [fullUrl, setFullUrl] = useState(url);
+
+  useEffect(() => {
+    setFullUrl(`${window.location.origin}${url}`);
+  }, [url]);
 
   const shareText = `Check out ${title} at AboLila!`;
-  const fullUrl = typeof window !== 'undefined' 
-    ? `${window.location.origin}${url}` 
-    : url;
 
   const handleCopyLink = async () => {
     try {

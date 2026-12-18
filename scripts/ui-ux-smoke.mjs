@@ -116,12 +116,30 @@ for (const p of storePaths) {
 
   const contrast = await page.evaluate(() => {
     const body = document.body
-    const btn =
-      document.querySelector('header a[class*="bg-"], header button, main a[class*="bg-black"], main button[type="submit"]') ||
-      document.querySelector('button, a.button')
     const bodyFg = getComputedStyle(body).color
     const bodyBg = getComputedStyle(body).backgroundColor
-    let btnRatio = null
+
+    const isSolidBg = (bg) => {
+      if (!bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') return false
+      const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?/)
+      if (!m) return true
+      const a = m[4] === undefined ? 1 : Number(m[4])
+      return a >= 0.9
+    }
+
+    // Prefer solid primary CTAs; skip transparent header icon/ghost buttons.
+    const hasToken = (el, token) =>
+      String(el.className)
+        .split(/\s+/)
+        .includes(token)
+    const candidates = [
+      ...[...document.querySelectorAll('main a, main button')].filter(
+        (el) => hasToken(el, 'bg-black') || hasToken(el, 'bg-white') || el.getAttribute('type') === 'submit',
+      ),
+      ...document.querySelectorAll('main button, main a'),
+    ]
+    const btn = candidates.find((el) => isSolidBg(getComputedStyle(el).backgroundColor))
+
     if (btn) {
       const fg = getComputedStyle(btn).color
       const bg = getComputedStyle(btn).backgroundColor
@@ -157,7 +175,11 @@ for (const p of storePaths) {
       if (bg === 'rgba(0, 0, 0, 0)' && name === 'body') continue
       if (/invalid/i.test(bg)) bad.push(`${name} background invalid`)
     }
-    const sample = document.querySelector('.bg-primary, [class*="bg-black"]')
+    const sample = [...document.querySelectorAll('[class]')].find((el) => {
+      const tokens = String(el.className).split(/\s+/).filter(Boolean)
+      // Exact utility tokens only — ignore hover:bg-black / ring-black / bg-black/40.
+      return tokens.some((t) => t === 'bg-black' || t === 'bg-primary')
+    })
     if (sample) {
       const bg = getComputedStyle(sample).backgroundColor
       if (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') {

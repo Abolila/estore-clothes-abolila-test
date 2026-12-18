@@ -7,14 +7,22 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const category = searchParams.get("category");
     const search = searchParams.get("search");
+    const idsParam = searchParams.get("ids");
     const locale = searchParams.get("locale") || "ar";
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "12");
     const skip = (page - 1) * limit;
+    const ids = idsParam
+      ? idsParam.split(",").map((id) => id.trim()).filter(Boolean)
+      : [];
 
     const where: Record<string, unknown> = {
       status: "ACTIVE",
     };
+
+    if (ids.length > 0) {
+      where.id = { in: ids };
+    }
 
     if (category) {
       where.category = {
@@ -41,6 +49,7 @@ export async function GET(request: NextRequest) {
           translations: {
             where: { locale },
           },
+          images: { orderBy: { position: "asc" }, take: 2 },
           variants: true,
           category: {
             include: {
@@ -50,8 +59,8 @@ export async function GET(request: NextRequest) {
             },
           },
         },
-        skip,
-        take: limit,
+        skip: ids.length > 0 ? 0 : skip,
+        take: ids.length > 0 ? ids.length : limit,
         orderBy: { createdAt: "desc" },
       }),
       prisma.product.count({ where }),

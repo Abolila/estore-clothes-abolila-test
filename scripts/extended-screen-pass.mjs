@@ -77,7 +77,19 @@ for (const loc of locales) {
     const res = await page.goto(`${base}${p}`, { waitUntil: 'domcontentloaded', timeout: 60000 })
     const status = res?.status() ?? 0
     if (status >= 400) note(p, `HTTP ${status}`)
-    const dir = await page.locator('html').getAttribute('dir')
+    // Prefer documentElement — Playwright locator('html') can match Next error overlays.
+    await page
+      .waitForFunction(
+        (want) =>
+          document.documentElement.id !== '__next_error__' &&
+          document.documentElement.getAttribute('dir') === want,
+        wantDir,
+        { timeout: 8000 },
+      )
+      .catch(() => {})
+    const dir = await page.evaluate(() => document.documentElement.getAttribute('dir'))
+    const errOverlay = await page.evaluate(() => document.documentElement.id === '__next_error__')
+    if (errOverlay) note(p, 'Next.js error overlay (__next_error__)')
     if (dir !== wantDir) note(p, `dir=${dir} expected ${wantDir}`)
     const body = await page.locator('body').innerText()
     if (/AB-XYZ\d{3}/.test(body)) note(p, 'static demo order id AB-XYZ visible')

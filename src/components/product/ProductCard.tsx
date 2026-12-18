@@ -47,23 +47,26 @@ export default function ProductCard({ product, locale, animationDelay = 0 }: Pro
     return () => window.removeEventListener('abolila-wishlist-updated', sync);
   }, [product.id]);
 
-  const translation = product.translations[0];
+  const translations = product.translations ?? [];
+  const images = product.images ?? [];
+  const variants = product.variants ?? [];
+  const translation = translations[0];
   const name = translation?.name || 'Product';
-  const mainImage = product.images[0]?.url;
-  const hoverImage = product.images[1]?.url || mainImage;
+  const mainImage = images[0]?.url;
+  const hoverImage = images[1]?.url || mainImage;
 
-  const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0);
+  const totalStock = variants.reduce((sum, v) => sum + v.stock, 0);
   const isOutOfStock = totalStock === 0;
   const discount = product.comparePrice
     ? getDiscountPercent(product.price, product.comparePrice)
     : 0;
 
   const colors = Array.from(
-    new Set(product.variants.filter((v) => v.colorHex).map((v) => v.colorHex))
+    new Set(variants.filter((v) => v.colorHex).map((v) => v.colorHex))
   ).slice(0, 4);
 
   const defaultVariant =
-    product.variants.find((v) => v.stock > 0) ?? product.variants[0];
+    variants.find((v) => v.stock > 0) ?? variants[0];
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
