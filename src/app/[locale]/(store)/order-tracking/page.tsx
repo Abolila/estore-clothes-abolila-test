@@ -30,6 +30,8 @@ interface OrderDetails {
   phone: string;
   subtotal: number;
   shipping: number;
+  discount?: number;
+  taxAmount?: number;
   total: number;
   shippingAddress: {
     name: string;
@@ -327,8 +329,9 @@ export default function OrderTrackingPage() {
                         <br />
                         {order.shippingAddress.address}
                         <br />
-                        {order.shippingAddress.cityName},{" "}
-                        {order.shippingAddress.zoneName}
+                        {[order.shippingAddress.cityName, order.shippingAddress.zoneName]
+                          .filter(Boolean)
+                          .join(", ")}
                       </p>
                     </div>
                   </div>
@@ -386,10 +389,22 @@ export default function OrderTrackingPage() {
                       <span className="text-gray-500">{t("cart.subtotal")}</span>
                       <span>{formatPrice(Number(order.subtotal), locale)}</span>
                     </div>
+                    {Number(order.discount) > 0 && (
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-500">{t("cart.discount")}</span>
+                        <span>-{formatPrice(Number(order.discount), locale)}</span>
+                      </div>
+                    )}
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-500">{t("cart.shipping")}</span>
                       <span>{formatPrice(Number(order.shipping), locale)}</span>
                     </div>
+                    {Number(order.taxAmount) > 0 && (
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-500">{t("cart.tax")}</span>
+                        <span>{formatPrice(Number(order.taxAmount), locale)}</span>
+                      </div>
+                    )}
                     <div className="flex justify-between font-bold">
                       <span>{t("cart.total")}</span>
                       <span>{formatPrice(Number(order.total), locale)}</span>

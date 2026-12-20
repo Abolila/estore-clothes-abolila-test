@@ -292,7 +292,7 @@ export function formatDeliveryEstimate(
 // SMART CART SUGGESTIONS
 // ============================================================================
 
-const FREE_SHIPPING_THRESHOLD = 200;
+const FREE_SHIPPING_THRESHOLD = 350;
 const BULK_DISCOUNT_THRESHOLD = 3;
 const BULK_DISCOUNT_PERCENT = 10;
 const LOW_STOCK_WARNING_THRESHOLD = 3;

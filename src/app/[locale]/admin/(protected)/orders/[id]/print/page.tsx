@@ -41,6 +41,10 @@ function toPrintOrder(order: NonNullable<Awaited<ReturnType<typeof getOrder>>>, 
     shippingCity: order.shippingCity ?? '',
     deliveryCompany: null as string | null,
     total: Number(order.total),
+    subtotal: Number(order.subtotal),
+    shippingCost: Number(order.shipping),
+    tax: Number(order.taxAmount),
+    discount: Number(order.discount),
     paymentMethod: order.paymentMethod,
     createdAt: order.createdAt,
     items: order.items.map((item) => {
@@ -54,6 +58,7 @@ function toPrintOrder(order: NonNullable<Awaited<ReturnType<typeof getOrder>>>, 
         size: item.variant?.size ?? null,
         color: item.variant?.color ?? null,
         quantity: item.quantity,
+        price: Number(item.price),
       }
     }),
   }

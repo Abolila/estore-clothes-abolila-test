@@ -47,6 +47,7 @@ interface SearchResult {
   id: string
   title: string
   subtitle?: string
+  href: string
 }
 
 const LANGUAGES = [
@@ -92,21 +93,30 @@ export function Header({ locale, user, brandName, sidebarCollapsed, onMenuClick 
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Mock search - replace with actual API call
   useEffect(() => {
     if (searchQuery.length < 2) {
       setSearchResults([])
       return
     }
 
-    // Simulate search results
-    const mockResults: SearchResult[] = [
-      { type: 'product', id: '1', title: 'Product matching: ' + searchQuery, subtitle: 'SKU-001' },
-      { type: 'order', id: '2', title: 'Order #ORD-' + searchQuery.toUpperCase(), subtitle: 'Pending' },
-      { type: 'customer', id: '3', title: 'Customer: ' + searchQuery, subtitle: 'example@email.com' },
-    ]
-    setSearchResults(mockResults)
-  }, [searchQuery])
+    const handle = window.setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/admin/search?q=${encodeURIComponent(searchQuery)}&locale=${encodeURIComponent(locale)}`,
+        )
+        if (!res.ok) {
+          setSearchResults([])
+          return
+        }
+        const data = await res.json()
+        setSearchResults(Array.isArray(data.results) ? data.results : [])
+      } catch {
+        setSearchResults([])
+      }
+    }, 250)
+
+    return () => window.clearTimeout(handle)
+  }, [searchQuery, locale])
 
   const handleLanguageChange = (langCode: string) => {
     const newPath = pathname.replace(`/${locale}`, `/${langCode}`)
@@ -126,17 +136,7 @@ export function Header({ locale, user, brandName, sidebarCollapsed, onMenuClick 
   const handleSearchResultClick = (result: SearchResult) => {
     setShowSearch(false)
     setSearchQuery('')
-    switch (result.type) {
-      case 'product':
-        router.push(`/${locale}/admin/products/${result.id}`)
-        break
-      case 'order':
-        router.push(`/${locale}/admin/orders/${result.id}`)
-        break
-      case 'customer':
-        router.push(`/${locale}/admin/customers/${result.id}`)
-        break
-    }
+    router.push(result.href)
   }
 
   const getResultIcon = (type: SearchResult['type']) => {

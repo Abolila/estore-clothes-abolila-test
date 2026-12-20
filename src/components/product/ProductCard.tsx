@@ -18,7 +18,7 @@ interface ProductCardProps {
     slug: string;
     price: number;
     comparePrice?: number | null;
-    translations: { name: string; description?: string | null }[];
+    translations: { locale?: string; name: string; description?: string | null }[];
     images: { url: string; alt?: string | null }[];
     variants: {
       id?: string;
@@ -50,7 +50,9 @@ export default function ProductCard({ product, locale, animationDelay = 0 }: Pro
   const translations = product.translations ?? [];
   const images = product.images ?? [];
   const variants = product.variants ?? [];
-  const translation = translations[0];
+  const translation =
+    translations.find((t) => 'locale' in t && (t as { locale?: string }).locale === locale) ||
+    translations[0];
   const name = translation?.name || 'Product';
   const mainImage = images[0]?.url;
   const hoverImage = images[1]?.url || mainImage;

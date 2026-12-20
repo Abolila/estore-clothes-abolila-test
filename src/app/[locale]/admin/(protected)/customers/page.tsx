@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { AdminPageGate } from '@/components/admin/AdminPageGate'
 import { CustomersClient } from './CustomersClient'
 
@@ -5,7 +6,9 @@ export default async function CustomersPage({ params }: { params: Promise<{ loca
   const { locale } = await params
   return (
     <AdminPageGate locale={locale} route="customers">
-      <CustomersClient locale={locale} />
+      <Suspense fallback={null}>
+        <CustomersClient locale={locale} />
+      </Suspense>
     </AdminPageGate>
   )
 }

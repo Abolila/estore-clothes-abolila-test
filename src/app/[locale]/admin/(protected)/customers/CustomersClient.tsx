@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Badge, Card, CardContent, Input } from '@/components/admin/ui'
 import { formatPrice } from '@/lib/utils'
 import { adminCopy, placeLabel } from '@/lib/admin-copy'
@@ -9,7 +10,8 @@ type Customer = { phone: string; name: string | null; registered: boolean; order
 
 export function CustomersClient({ locale }: { locale: string }) {
   const copy = adminCopy(locale)
-  const [q, setQ] = useState('')
+  const searchParams = useSearchParams()
+  const [q, setQ] = useState(searchParams.get('q') ?? '')
   const [rows, setRows] = useState<Customer[]>([])
   const [error, setError] = useState('')
 

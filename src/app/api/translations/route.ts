@@ -26,8 +26,10 @@ export async function GET(request: NextRequest) {
     const format = searchParams.get('format') || 'flat';
     const keys = searchParams.get('keys');
 
-    // Return all unique keys
+    // Return all unique keys — admin translation manager only
     if (keys === 'all') {
+      const auth = await requirePermission('translations.view');
+      if (auth instanceof NextResponse) return auth;
       const allKeys = await getAllTranslationKeys();
       return NextResponse.json({ keys: allKeys });
     }

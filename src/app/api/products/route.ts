@@ -42,7 +42,25 @@ export async function GET(request: NextRequest) {
     ]);
 
     return NextResponse.json({
-      products: products.map(serializeProduct),
+      products: products.map((product) =>
+        serializeProduct({
+          ...product,
+          translations: [...product.translations].sort(
+            (a, b) =>
+              Number(b.locale === parsed.locale) - Number(a.locale === parsed.locale),
+          ),
+          category: product.category
+            ? {
+                ...product.category,
+                translations: [...product.category.translations].sort(
+                  (a, b) =>
+                    Number(b.locale === parsed.locale) -
+                    Number(a.locale === parsed.locale),
+                ),
+              }
+            : product.category,
+        }),
+      ),
       pagination: {
         page: parsed.page,
         limit: parsed.limit,

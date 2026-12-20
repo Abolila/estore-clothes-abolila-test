@@ -47,6 +47,7 @@ function orderLabels(locale: string) {
       subtotal: 'المجموع',
       shipping: 'التوصيل',
       discount: 'خصم',
+      tax: 'الضريبة',
       total: 'الإجمالي',
       timeline: 'الجدول الزمني',
       customer: 'العميل',
@@ -64,6 +65,7 @@ function orderLabels(locale: string) {
       subtotal: 'סכום ביניים',
       shipping: 'משלוח',
       discount: 'הנחה',
+      tax: 'מס',
       total: 'סה״כ',
       timeline: 'ציר זמן',
       customer: 'לקוח',
@@ -80,6 +82,7 @@ function orderLabels(locale: string) {
     subtotal: 'Subtotal',
     shipping: 'Delivery',
     discount: 'Discount',
+    tax: 'Tax',
     total: 'Total',
     timeline: 'Timeline',
     customer: 'Customer',
@@ -279,6 +282,12 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                       <span>-{formatPrice(order.discount, locale)}</span>
                     </div>
                   )}
+                  {Number(order.taxAmount) > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span>{t.tax}</span>
+                      <span>{formatPrice(order.taxAmount, locale)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between border-t pt-2 text-lg font-bold">
                     <span>{t.total}</span>
                     <span>{formatPrice(order.total, locale)}</span>
@@ -296,6 +305,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
               discount: Number(order.discount),
               shipping: Number(order.shipping),
               giftWrap: Number(order.giftWrap),
+              taxAmount: Number(order.taxAmount),
               total: Number(order.total),
               deliveryFeeNote: order.deliveryFeeNote,
             }}

@@ -27,6 +27,8 @@ interface OrderDetails {
   phone: string;
   subtotal: number;
   shipping: number;
+  discount?: number;
+  taxAmount?: number;
   total: number;
   shippingAddress: {
     name: string;
@@ -187,11 +189,7 @@ export default function OrderConfirmationClient() {
                 <p className="text-xl font-bold">{order.orderNumber}</p>
               </div>
               <div className="rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-900">
-                {locale === "ar"
-                  ? "قيد الانتظار"
-                  : locale === "he"
-                  ? "ממתין"
-                  : "Pending"}
+                {t(`orderTracking.status.${order.status.toLowerCase()}`)}
               </div>
             </div>
 
@@ -229,8 +227,9 @@ export default function OrderConfirmationClient() {
                     <br />
                     {order.shippingAddress.address}
                     <br />
-                    {order.shippingAddress.cityName},{" "}
-                    {order.shippingAddress.zoneName}
+                    {[order.shippingAddress.cityName, order.shippingAddress.zoneName]
+                      .filter(Boolean)
+                      .join(", ")}
                     {order.shippingAddress.notes && (
                       <>
                         <br />
@@ -286,10 +285,22 @@ export default function OrderConfirmationClient() {
                 <span className="text-gray-600">{t("cart.subtotal")}</span>
                 <span>{formatPrice(Number(order.subtotal), locale)}</span>
               </div>
+              {Number(order.discount) > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600">{t("cart.discount")}</span>
+                  <span>-{formatPrice(Number(order.discount), locale)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">{t("cart.shipping")}</span>
                 <span>{formatPrice(Number(order.shipping), locale)}</span>
               </div>
+              {Number(order.taxAmount) > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600">{t("cart.tax")}</span>
+                  <span>{formatPrice(Number(order.taxAmount), locale)}</span>
+                </div>
+              )}
               <div className="flex justify-between border-t pt-2 text-lg font-bold">
                 <span>{t("cart.total")}</span>
                 <span>{formatPrice(Number(order.total), locale)}</span>

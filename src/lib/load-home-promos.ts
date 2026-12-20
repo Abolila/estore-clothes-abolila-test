@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { brand, campaigns as configCampaigns, coupons as configCoupons, saleEvents as configSales } from "@/config/store.config";
 import { publishedProductWhere } from "@/lib/product-queries";
+import { getFreeShippingThreshold } from "@/lib/free-shipping";
 
 export type HomeSale = {
   slug: string;
@@ -106,7 +107,7 @@ export async function loadHomePromos(locale: string): Promise<HomePromosPayload>
   let freeShippingThreshold = brand.freeShippingThreshold;
 
   try {
-    const [saleRows, campaignRows, couponRows, dealRows, thresholdSetting] = await Promise.all([
+    const [saleRows, campaignRows, couponRows, dealRows, storedThreshold] = await Promise.all([
       prisma.saleEvent.findMany({
         where: { isActive: true },
         orderBy: { discountPct: "desc" },
@@ -132,7 +133,7 @@ export async function loadHomePromos(locale: string): Promise<HomePromosPayload>
         orderBy: { updatedAt: "desc" },
         take: 8,
       }),
-      prisma.storeSetting.findUnique({ where: { key: "free_shipping_threshold" } }),
+      getFreeShippingThreshold(),
     ]);
 
     sales = saleRows
@@ -190,9 +191,8 @@ export async function loadHomePromos(locale: string): Promise<HomePromosPayload>
         image: p.images[0]?.url ?? null,
       }));
 
-    if (thresholdSetting?.value) {
-      const n = Number(thresholdSetting.value);
-      if (Number.isFinite(n) && n > 0) freeShippingThreshold = n;
+    if (Number.isFinite(storedThreshold) && storedThreshold >= 0) {
+      freeShippingThreshold = storedThreshold;
     }
   } catch {
     // DB unreachable — fall back to config so the home still showcases offers.

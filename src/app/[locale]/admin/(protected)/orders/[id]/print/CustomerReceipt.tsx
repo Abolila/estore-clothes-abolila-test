@@ -112,6 +112,12 @@ export function CustomerReceipt({
                 <span>-{formatPrice(order.discount, locale)}</span>
               </div>
             )}
+            {order.tax > 0 && (
+              <div className="flex justify-between">
+                <span>Tax</span>
+                <span>{formatPrice(order.tax, locale)}</span>
+              </div>
+            )}
             <div className="flex justify-between border-t pt-2 text-lg font-bold">
               <span>Total (COD)</span>
               <span>{formatPrice(order.total, locale)}</span>
