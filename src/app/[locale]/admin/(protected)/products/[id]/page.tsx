@@ -5,6 +5,7 @@ import { AdminPageGate } from '@/components/admin/AdminPageGate'
 import { Button } from '@/components/admin/ui'
 import { ProductImageStudio } from './ProductImageStudio'
 import { ProductAttributesForm } from './ProductAttributesForm'
+import { pickLocale } from '@/lib/admin-copy'
 
 export default async function ProductEditPage({
   params,
@@ -34,14 +35,16 @@ export default async function ProductEditPage({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">
-              {product.translations.find((t) => t.locale === 'en')?.name ?? product.slug}
+              {product.translations.find((t) => t.locale === locale)?.name
+                ?? product.translations.find((t) => t.name)?.name
+                ?? product.slug}
             </h1>
             <p className="text-muted-foreground">
               {product.variants[0]?.sku ?? product.slug}
             </p>
           </div>
           <Link href={`/${locale}/admin/products`}>
-            <Button variant="outline">Back to products</Button>
+            <Button variant="outline">{pickLocale(locale, 'Back to products', 'العودة إلى المنتجات', 'חזרה למוצרים')}</Button>
           </Link>
         </div>
 

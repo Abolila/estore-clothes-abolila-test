@@ -3,6 +3,7 @@
 import { useRef } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { formatPrice } from '@/lib/utils'
+import { pickLocale } from '@/lib/admin-copy'
 import { Button } from '@/components/admin/ui'
 import { Printer, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
@@ -48,6 +49,7 @@ export function CustomerReceipt({
 }) {
   const printRef = useRef<HTMLDivElement>(null)
   const storeName = storeDisplayName(storeSettings, locale)
+  const L = (en: string, ar: string, he: string) => pickLocale(locale, en, ar, he)
 
   const boxClass =
     format === 'thermal'
@@ -56,24 +58,28 @@ export function CustomerReceipt({
 
   return (
     <>
-      <div className="no-print fixed inset-x-0 top-0 z-50 flex items-center justify-between bg-background p-4 shadow">
+      <div className="no-print sticky top-16 z-20 flex flex-wrap items-center justify-between gap-2 border-b bg-background px-3 py-2 shadow">
         <Link href={`/${locale}/admin/orders/${order.id}`}>
           <Button variant="ghost" leftIcon={<ArrowLeft className="h-4 w-4" />}>
-            Back
+            {L('Back', 'رجوع', 'חזרה')}
           </Button>
         </Link>
         <Button onClick={() => window.print()} leftIcon={<Printer className="h-4 w-4" />}>
-          Print receipt
+          {L('Print receipt', 'طباعة الإيصال', 'הדפסת קבלה')}
         </Button>
       </div>
-      <div className="flex justify-center pt-20">
+      <div className="flex justify-center px-3 pt-4 print:px-0 print:pt-0">
         <div ref={printRef} className={boxClass}>
-          <ReceiptHeader storeName={storeName} orderNumber={order.orderNumber} />
+          <ReceiptHeader
+            storeName={storeName}
+            orderNumber={order.orderNumber}
+            subtitle={L('Customer receipt', 'إيصال العميل', 'קבלת לקוח')}
+          />
           <p className="mt-2 text-center text-[11px] leading-snug">{codNotice(locale)}</p>
           <div className="mt-3 border-t pt-2 text-sm">
             <p className="font-bold">{order.customerName}</p>
-            <p>{order.customerPhone}</p>
-            {order.customerPhoneSecondary && <p>{order.customerPhoneSecondary}</p>}
+            <p dir="ltr">{order.customerPhone}</p>
+            {order.customerPhoneSecondary && <p dir="ltr">{order.customerPhoneSecondary}</p>}
             <p className="mt-1">{order.shippingAddress}</p>
             {order.shippingArea && <p>{order.shippingArea}</p>}
             <p>{order.shippingCity}</p>
@@ -86,7 +92,7 @@ export function CustomerReceipt({
               {order.items.map((item, i) => (
                 <tr key={i} className="border-b">
                   <td className="py-1">
-                    {locale === 'ar' ? item.nameAr : item.nameEn}
+                    {item.nameAr || item.nameEn}
                     <span className="text-gray-500">
                       {' '}
                       ×{item.quantity}
@@ -99,21 +105,21 @@ export function CustomerReceipt({
           </table>
           <div className="mt-3 space-y-1 text-sm">
             <div className="flex justify-between">
-              <span>Subtotal</span>
+              <span>{L('Subtotal', 'المجموع', 'סכום ביניים')}</span>
               <span>{formatPrice(order.subtotal, locale)}</span>
             </div>
             <div className="flex justify-between">
-              <span>Shipping</span>
+              <span>{L('Shipping', 'التوصيل', 'משלוח')}</span>
               <span>{formatPrice(order.shippingCost, locale)}</span>
             </div>
             {order.discount > 0 && (
               <div className="flex justify-between">
-                <span>Discount</span>
+                <span>{L('Discount', 'خصم', 'הנחה')}</span>
                 <span>-{formatPrice(order.discount, locale)}</span>
               </div>
             )}
             <div className="flex justify-between border-t pt-2 text-lg font-bold">
-              <span>Total (COD)</span>
+              <span>{L('Total (COD)', 'الإجمالي (عند الاستلام)', 'סה״כ (במסירה)')}</span>
               <span>{formatPrice(order.total, locale)}</span>
             </div>
           </div>
@@ -132,15 +138,17 @@ export function CustomerReceipt({
 function ReceiptHeader({
   storeName,
   orderNumber,
+  subtitle,
 }: {
   storeName: string
   orderNumber: string
+  subtitle: string
 }) {
   return (
     <div className="border-b pb-2 text-center">
       <h1 className="text-lg font-bold">{storeName}</h1>
       <p className="text-sm font-mono">{orderNumber}</p>
-      <p className="text-xs text-gray-500">Customer receipt</p>
+      <p className="text-xs text-gray-500">{subtitle}</p>
     </div>
   )
 }

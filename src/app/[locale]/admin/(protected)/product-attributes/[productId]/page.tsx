@@ -3,6 +3,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { facetLabel, pickLocale } from '@/lib/admin-copy';
+
+function optionLabel(value: string, locale: string) {
+  if (value === 'Follow garment care label') {
+    return pickLocale(locale, value, 'اتبع ملصق العناية بالقطعة', 'יש לפעול לפי תווית הטיפול בבגד')
+  }
+  return facetLabel(value, locale)
+}
 
 interface AttributeField {
   key: string;
@@ -14,6 +22,8 @@ interface AttributeField {
 
 export default function EditProductAttributesPage() {
   const { locale, productId } = useParams();
+  const pageLocale = String(locale || 'en');
+  const L = (en: string, ar: string, he: string) => pickLocale(pageLocale, en, ar, he);
   const [attributes, setAttributes] = useState<AttributeField[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -45,7 +55,7 @@ export default function EditProductAttributesPage() {
       }),
     });
     setSaving(false);
-    setMessage(res.ok ? 'Saved' : 'Failed to save');
+    setMessage(res.ok ? L('Saved', 'تم الحفظ', 'נשמר') : L('Failed to save', 'فشل الحفظ', 'השמירה נכשלה'));
   };
 
   return (
@@ -54,15 +64,19 @@ export default function EditProductAttributesPage() {
         href={`/${locale}/admin/product-attributes`}
         className="mb-[21px] inline-flex min-h-11 items-center text-sm text-primary-500 hover:text-black"
       >
-        ← Back
+        {L('Back', 'رجوع', 'חזרה')}
       </Link>
-      <h1 className="font-display text-2xl mb-[21px] sm:text-[34px]">Edit attributes</h1>
+      <h1 className="font-display text-2xl mb-[21px] sm:text-[34px]">{L('Edit attributes', 'تعديل الخصائص', 'עריכת מאפיינים')}</h1>
 
       {loading ? (
-        <p>Loading…</p>
+        <p>{L('Loading…', 'جاري التحميل…', 'טוען…')}</p>
       ) : attributes.length === 0 ? (
         <p className="text-primary-600">
-          No template fields for this category. Create one in Attribute Templates.
+          {L(
+            'No template fields for this category. Create one in Attribute Templates.',
+            'لا توجد حقول قالب لهذه الفئة. أنشئ قالباً في قوالب الخصائص.',
+            'אין שדות תבנית לקטגוריה זו. צרו תבנית בתבניות מאפיינים.'
+          )}
         </p>
       ) : (
         <div className="space-y-[21px] bg-white border border-primary-200 rounded-xl p-[21px]">
@@ -82,7 +96,7 @@ export default function EditProductAttributesPage() {
                   <option value="">—</option>
                   {attr.options.map((opt) => (
                     <option key={opt} value={opt}>
-                      {opt}
+                      {optionLabel(opt, pageLocale)}
                     </option>
                   ))}
                 </select>
@@ -95,6 +109,7 @@ export default function EditProductAttributesPage() {
                     next[index].value = e.target.value;
                     setAttributes(next);
                   }}
+                  dir={pageLocale === 'en' ? 'ltr' : undefined}
                 />
               )}
             </label>
@@ -106,7 +121,7 @@ export default function EditProductAttributesPage() {
             onClick={save}
             className="min-h-[44px] px-[21px] bg-black text-white rounded-lg disabled:opacity-50"
           >
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? L('Saving…', 'جاري الحفظ…', 'שומר…') : L('Save', 'حفظ', 'שמירה')}
           </button>
           {message && <p className="text-sm">{message}</p>}
         </div>

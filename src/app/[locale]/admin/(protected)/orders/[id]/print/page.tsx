@@ -16,17 +16,36 @@ import { prisma } from '@/lib/db'
 import { DeliverySlip } from './DeliverySlip'
 import { CustomerReceipt } from './CustomerReceipt'
 import { CourierLabel } from './CourierLabel'
+import { placeLabel } from '@/lib/admin-copy'
 
 interface PrintPageProps {
   params: Promise<{ locale: string; id: string }>
   searchParams: Promise<{ format?: 'a5' | 'thermal'; doc?: 'slip' | 'receipt' | 'label' }>
 }
 
-function formatShippingAddress(addr: unknown): string {
-  if (typeof addr === 'string') return addr
+function localizedPlace(value: unknown, locale: string): string {
+  if (typeof value !== 'string' || !value.trim()) return ''
+  const label = placeLabel(value, locale)
+  return label === '—' ? value.trim() : label
+}
+
+function formatShippingAddress(addr: unknown, locale: string): string {
+  if (typeof addr === 'string') {
+    return addr
+      .split(',')
+      .map((part) => localizedPlace(part, locale) || part.trim())
+      .filter(Boolean)
+      .join(', ') || '—'
+  }
   if (addr && typeof addr === 'object') {
     const a = addr as Record<string, unknown>
-    return [a.street, a.city, a.area].filter(Boolean).join(', ') || '—'
+    const street = typeof a.street === 'string' ? a.street.trim() : ''
+    const area = typeof a.area === 'string' ? a.area.trim() : ''
+    return [
+      street,
+      localizedPlace(a.city, locale),
+      area,
+    ].filter(Boolean).join(', ') || '—'
   }
   return '—'
 }
@@ -37,9 +56,17 @@ function toPrintOrder(order: NonNullable<Awaited<ReturnType<typeof getOrder>>>, 
     orderNumber: order.orderNumber,
     customerName: order.customerName ?? '—',
     customerPhone: order.phone,
-    shippingAddress: formatShippingAddress(order.shippingAddress),
-    shippingCity: order.shippingCity ?? '',
-    deliveryCompany: null as string | null,
+    customerPhoneSecondary: null,
+    shippingAddress: formatShippingAddress(order.shippingAddress, locale),
+    shippingCity: localizedPlace(order.shippingCity, locale) || order.shippingCity || '',
+    shippingArea: order.shippingArea ?? null,
+    deliveryInstructions: order.notes ?? null,
+    deliveryCompany: order.deliveryCompany ?? null,
+    trackingNumber: order.trackingNumber ?? null,
+    subtotal: Number(order.subtotal),
+    shippingCost: Number(order.shipping),
+    tax: Number(order.taxAmount),
+    discount: Number(order.discount),
     total: Number(order.total),
     paymentMethod: order.paymentMethod,
     createdAt: order.createdAt,
@@ -47,13 +74,14 @@ function toPrintOrder(order: NonNullable<Awaited<ReturnType<typeof getOrder>>>, 
       const tr =
         item.variant?.product?.translations?.find((t) => t.locale === locale) ||
         item.variant?.product?.translations?.[0]
-      const name = tr?.name ?? 'Product'
+      const name = tr?.name ?? (locale === 'ar' ? 'منتج' : locale === 'he' ? 'מוצר' : 'Product')
       return {
         nameEn: name,
         nameAr: name,
         size: item.variant?.size ?? null,
         color: item.variant?.color ?? null,
         quantity: item.quantity,
+        price: Number(item.price),
       }
     }),
   }

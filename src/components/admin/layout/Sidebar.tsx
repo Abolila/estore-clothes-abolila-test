@@ -94,6 +94,8 @@ export function Sidebar({
   ] satisfies NavItem[]
 
   const navItems = allNavItems.filter((item) => canAccessAdminRoute(role, item.route))
+  const pinnedRoutes = new Set(['settings', 'translations', 'permissions'])
+  const pinnedItems = navItems.filter((item) => pinnedRoutes.has(item.route))
 
   const isActive = (href: string) => {
     if (href === `/${locale}/admin`) {
@@ -170,7 +172,7 @@ export function Sidebar({
             }
 
             return (
-              <li key={item.href}>
+              <li key={item.href} className={pinnedRoutes.has(item.route) ? 'hidden lg:block' : undefined}>
                 <Link
                   href={item.href}
                   onClick={onNavigate}
@@ -191,6 +193,40 @@ export function Sidebar({
           })}
         </ul>
       </nav>
+
+      {showLabels && pinnedItems.length > 0 ? (
+        <div className="border-t p-3 lg:hidden">
+          <ul className="space-y-1">
+            {pinnedItems.map((item) => {
+              const Icon = item.icon
+              const active = isActive(item.href)
+              let label: string
+              try {
+                label = t(item.labelKey)
+              } catch {
+                label = item.labelKey
+              }
+              return (
+                <li key={`pinned-${item.href}`}>
+                  <Link
+                    href={item.href}
+                    onClick={onNavigate}
+                    className={cn(
+                      'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                      active
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                    )}
+                  >
+                    <Icon className="h-5 w-5 shrink-0" />
+                    <span className="flex-1 truncate">{label}</span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ) : null}
 
       <div className="border-t p-3">
         <Link

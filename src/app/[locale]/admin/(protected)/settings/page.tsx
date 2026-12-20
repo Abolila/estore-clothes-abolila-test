@@ -43,10 +43,15 @@ export default async function AdminSettingsPage({ params }: AdminSettingsPagePro
             <Input
               label={locale === "ar" ? "البريد الإلكتروني" : locale === "he" ? "אימייל" : "Email"}
               type="email"
+              dir="ltr"
+              className="text-start"
               defaultValue="contact@abolila.com"
             />
             <Input
               label={locale === "ar" ? "رقم الهاتف" : locale === "he" ? "מספר טלפון" : "Phone Number"}
+              type="tel"
+              dir="ltr"
+              className="text-start [unicode-bidi:isolate]"
               defaultValue="+970599123456"
             />
             <Button>

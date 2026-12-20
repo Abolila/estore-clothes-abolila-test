@@ -5,10 +5,23 @@ import { useRouter, useParams } from 'next/navigation'
 import { Button, Input, Card, CardContent, CardHeader, CardTitle } from '@/components/admin/ui'
 import Link from 'next/link'
 import { filterFacets } from '@/config/store.config'
+import { facetLabel, pickLocale } from '@/lib/admin-copy'
+
+const GENDERS = ['men', 'women', 'kids', 'unisex'] as const
+
+function genderLabel(value: string, locale: string) {
+  return pickLocale(
+    locale,
+    value === 'men' ? 'Men' : value === 'women' ? 'Women' : value === 'kids' ? 'Kids' : 'Unisex',
+    value === 'men' ? 'رجال' : value === 'women' ? 'نساء' : value === 'kids' ? 'أطفال' : 'للجنسين',
+    value === 'men' ? 'גברים' : value === 'women' ? 'נשים' : value === 'kids' ? 'ילדים' : 'יוניסקס',
+  )
+}
 
 export default function NewProductPage() {
   const { locale } = useParams<{ locale: string }>()
   const router = useRouter()
+  const L = (en: string, ar: string, he: string) => pickLocale(locale, en, ar, he)
   const [nameEn, setNameEn] = useState('')
   const [nameAr, setNameAr] = useState('')
   const [nameHe, setNameHe] = useState('')
@@ -43,10 +56,10 @@ export default function NewProductPage() {
         }),
       })
       const body = await res.json()
-      if (!res.ok) throw new Error(body.error || 'Failed')
+      if (!res.ok) throw new Error(body.error || L('Failed', 'فشل', 'נכשל'))
       router.push(`/${locale}/admin/products/${body.product.id}`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed')
+      setError(err instanceof Error ? err.message : L('Failed', 'فشل', 'נכשל'))
     } finally {
       setLoading(false)
     }
@@ -55,51 +68,51 @@ export default function NewProductPage() {
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <Link href={`/${locale}/admin/products`} className="inline-flex min-h-11 items-center">
-        <Button variant="outline" className="min-h-11">Back</Button>
+        <Button variant="outline" className="min-h-11">{L('Back', 'رجوع', 'חזרה')}</Button>
       </Link>
       <Card>
         <CardHeader>
-          <CardTitle>Add product</CardTitle>
+          <CardTitle>{L('Add product', 'إضافة منتج', 'הוספת מוצר')}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="space-y-4">
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Input label="Name (English)" value={nameEn} onChange={(e) => setNameEn(e.target.value)} required />
-            <Input label="Name (Arabic)" value={nameAr} onChange={(e) => setNameAr(e.target.value)} />
-            <Input label="Name (Hebrew)" value={nameHe} onChange={(e) => setNameHe(e.target.value)} />
-            <Input label="Price" type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} />
+            <Input label={L('Name (English)', 'الاسم بالإنجليزية', 'שם באנגלית')} value={nameEn} onChange={(e) => setNameEn(e.target.value)} required />
+            <Input label={L('Name (Arabic)', 'الاسم بالعربية', 'שם בערבית')} value={nameAr} onChange={(e) => setNameAr(e.target.value)} />
+            <Input label={L('Name (Hebrew)', 'الاسم بالعبرية', 'שם בעברית')} value={nameHe} onChange={(e) => setNameHe(e.target.value)} />
+            <Input label={L('Price', 'السعر', 'מחיר')} type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} />
             <label className="block text-sm font-medium">
-              Style
+              {L('Style', 'الستايل', 'סגנון')}
               <select className="mt-1 min-h-[44px] w-full rounded-lg border px-3" value={style} onChange={(e) => setStyle(e.target.value)}>
-                {filterFacets.styles.map((s) => <option key={s} value={s}>{s}</option>)}
+                {filterFacets.styles.map((s) => <option key={s} value={s}>{facetLabel(s, locale)}</option>)}
               </select>
             </label>
             <label className="block text-sm font-medium">
-              Material
+              {L('Material', 'الخامة', 'חומר')}
               <select className="mt-1 min-h-[44px] w-full rounded-lg border px-3" value={material} onChange={(e) => setMaterial(e.target.value)}>
-                {filterFacets.materials.map((s) => <option key={s} value={s}>{s}</option>)}
+                {filterFacets.materials.map((s) => <option key={s} value={s}>{facetLabel(s, locale)}</option>)}
               </select>
             </label>
             <label className="block text-sm font-medium">
-              Fit
+              {L('Fit', 'القصة', 'גזרה')}
               <select className="mt-1 min-h-[44px] w-full rounded-lg border px-3" value={fit} onChange={(e) => setFit(e.target.value)}>
-                {filterFacets.fits.map((s) => <option key={s} value={s}>{s}</option>)}
+                {filterFacets.fits.map((s) => <option key={s} value={s}>{facetLabel(s, locale)}</option>)}
               </select>
             </label>
             <label className="block text-sm font-medium">
-              Season
+              {L('Season', 'الموسم', 'עונה')}
               <select className="mt-1 min-h-[44px] w-full rounded-lg border px-3" value={season} onChange={(e) => setSeason(e.target.value)}>
-                {filterFacets.seasons.map((s) => <option key={s} value={s}>{s}</option>)}
+                {filterFacets.seasons.map((s) => <option key={s} value={s}>{facetLabel(s, locale)}</option>)}
               </select>
             </label>
             <label className="block text-sm font-medium">
-              Gender
+              {L('Gender', 'الجنس', 'מגדר')}
               <select className="mt-1 min-h-[44px] w-full rounded-lg border px-3" value={gender} onChange={(e) => setGender(e.target.value)}>
-                {['men', 'women', 'kids', 'unisex'].map((s) => <option key={s} value={s}>{s}</option>)}
+                {GENDERS.map((s) => <option key={s} value={s}>{genderLabel(s, locale)}</option>)}
               </select>
             </label>
             <Button type="submit" isLoading={loading}>
-              Create and add images
+              {L('Create and add images', 'إنشاء وإضافة صور', 'יצירה והוספת תמונות')}
             </Button>
           </form>
         </CardContent>

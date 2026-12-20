@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/admin/ui'
 import { formatPrice } from '@/lib/utils'
+import { orderStatusLabel, pickLocale } from '@/lib/admin-copy'
 import { Printer, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { storeDisplayName } from '@/lib/delivery'
@@ -16,6 +17,30 @@ export type ManifestOrder = {
   total: number
   deliveryCompany: string | null
   status: string
+}
+
+export function ManifestEmpty({ locale }: { locale: string }) {
+  const L = (en: string, ar: string, he: string) => pickLocale(locale, en, ar, he)
+  return (
+    <div className="mx-auto max-w-lg space-y-4 px-3 py-8">
+      <h1 className="text-2xl font-bold">
+        {L('No orders selected', 'لم يتم اختيار طلبات', 'לא נבחרו הזמנות')}
+      </h1>
+      <p className="text-muted-foreground">
+        {L(
+          'Choose one or more orders on the delivery board, then print the manifest.',
+          'اختر طلباً واحداً أو أكثر من لوحة التوصيل ثم اطبع كشف التسليم.',
+          'בחרו הזמנה אחת או יותר בלוח המשלוחים ואז הדפיסו את רשימת המסירה.'
+        )}
+      </p>
+      <Link
+        href={`/${locale}/admin/delivery`}
+        className="inline-flex min-h-11 items-center rounded-lg border px-4 text-sm font-medium"
+      >
+        {L('Back to delivery', 'العودة إلى التوصيل', 'חזרה למשלוחים')}
+      </Link>
+    </div>
+  )
 }
 
 export function DailyManifest({
@@ -33,30 +58,33 @@ export function DailyManifest({
 }) {
   const totalCod = orders.reduce((s, o) => s + o.total, 0)
   const brand = storeDisplayName(storeSettings, locale)
+  const L = (en: string, ar: string, he: string) => pickLocale(locale, en, ar, he)
 
   return (
     <>
-      <div className="no-print fixed inset-x-0 top-0 z-50 flex items-center justify-between bg-background p-4 shadow">
+      <div className="no-print sticky top-16 z-20 flex flex-wrap items-center justify-between gap-2 border-b bg-background px-3 py-2 shadow">
         <Link href={`/${locale}/admin/delivery`}>
           <Button variant="ghost" leftIcon={<ArrowLeft className="h-4 w-4" />}>
-            Back to delivery
+            {L('Back to delivery', 'العودة إلى التوصيل', 'חזרה למשלוחים')}
           </Button>
         </Link>
         <Button onClick={() => window.print()} leftIcon={<Printer className="h-4 w-4" />}>
-          Print manifest
+          {L('Print manifest', 'طباعة الكشف', 'הדפסת רשימה')}
         </Button>
       </div>
-      <div className="mx-auto max-w-4xl px-3 pt-20 print:px-0 print:pt-0">
+      <div className="mx-auto max-w-4xl px-3 pt-4 print:px-0 print:pt-0">
         <div className="print-a5 bg-white p-4 shadow-lg print:p-8 print:shadow-none">
           <header className="border-b pb-4">
-            <h1 className="text-2xl font-bold">{brand} — Daily manifest</h1>
-            <p className="text-sm text-gray-600">Date: {manifestDate}</p>
+            <h1 className="text-2xl font-bold">
+              {brand} — {L('Daily manifest', 'كشف التسليم اليومي', 'רשימת מסירה יומית')}
+            </h1>
+            <p className="text-sm text-gray-600">{L('Date', 'التاريخ', 'תאריך')}: {manifestDate}</p>
             {companyName && (
               <p className="text-sm">
-                Courier: <span className="font-semibold">{companyName}</span>
+                {L('Courier', 'شركة التوصيل', 'שליח')}: <span className="font-semibold">{companyName}</span>
               </p>
             )}
-            <p className="text-sm">Orders: {orders.length}</p>
+            <p className="text-sm">{L('Orders', 'الطلبات', 'הזמנות')}: {orders.length}</p>
           </header>
           <div className="mt-4 space-y-3 md:hidden print:hidden">
             {orders.map((o, idx) => (
@@ -67,23 +95,25 @@ export function DailyManifest({
                 <p>{o.shippingCity}{o.shippingArea ? ` — ${o.shippingArea}` : ''}</p>
                 <p>{o.deliveryCompany || '—'}</p>
                 <p className="font-semibold">{formatPrice(o.total, locale)}</p>
-                <p>{o.status}</p>
+                <p>{orderStatusLabel(o.status, locale)}</p>
               </div>
             ))}
-            <p className="pt-2 text-end font-bold">Total COD (manifest) {formatPrice(totalCod, locale)}</p>
+            <p className="pt-2 text-end font-bold">
+              {L('Total COD (manifest)', 'إجمالي الدفع عند الاستلام', 'סה״כ מזומן במסירה')} {formatPrice(totalCod, locale)}
+            </p>
           </div>
           <div className="hidden overflow-x-auto md:block print:block">
           <table className="mt-4 w-full text-sm">
             <thead>
-              <tr className="border-b text-left text-gray-600">
+              <tr className="border-b text-start text-gray-600">
                 <th className="py-2">#</th>
-                <th>Order</th>
-                <th>Customer</th>
-                <th>Phone</th>
-                <th>City / Area</th>
-                <th>Courier</th>
-                <th className="text-end">COD</th>
-                <th>Status</th>
+                <th>{L('Order', 'الطلب', 'הזמנה')}</th>
+                <th>{L('Customer', 'العميل', 'לקוח')}</th>
+                <th>{L('Phone', 'الهاتف', 'טלפון')}</th>
+                <th>{L('City / Area', 'المدينة / المنطقة', 'עיר / אזור')}</th>
+                <th>{L('Courier', 'شركة التوصيل', 'שליח')}</th>
+                <th className="text-end">{L('COD', 'عند الاستلام', 'מזומן')}</th>
+                <th>{L('Status', 'الحالة', 'סטטוס')}</th>
               </tr>
             </thead>
             <tbody>
@@ -92,21 +122,21 @@ export function DailyManifest({
                   <td className="py-2">{idx + 1}</td>
                   <td className="font-mono">{o.orderNumber}</td>
                   <td>{o.customerName}</td>
-                  <td>{o.customerPhone}</td>
+                  <td dir="ltr">{o.customerPhone}</td>
                   <td>
                     {o.shippingCity}
                     {o.shippingArea ? ` — ${o.shippingArea}` : ''}
                   </td>
                   <td>{o.deliveryCompany || '—'}</td>
                   <td className="text-end">{formatPrice(o.total, locale)}</td>
-                  <td>{o.status}</td>
+                  <td>{orderStatusLabel(o.status, locale)}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr>
                 <td colSpan={6} className="pt-4 text-end font-semibold">
-                  Total COD (manifest)
+                  {L('Total COD (manifest)', 'إجمالي الدفع عند الاستلام', 'סה״כ מזומן במסירה')}
                 </td>
                 <td className="pt-4 text-end font-bold">{formatPrice(totalCod, locale)}</td>
                 <td />
@@ -115,8 +145,11 @@ export function DailyManifest({
           </table>
           </div>
           <p className="mt-8 text-xs text-gray-500">
-            Handing parcels to a courier is not recorded as collected cash. Record collections in
-            Settlements after delivery.
+            {L(
+              'Handing parcels to a courier is not recorded as collected cash. Record collections in Settlements after delivery.',
+              'تسليم الطرود لشركة التوصيل لا يُسجَّل كتحصيل نقدي. سجّل التحصيل في التسويات بعد التسليم.',
+              'מסירת חבילות לשליח אינה נרשמת כגביית מזומן. רשמו גבייה בהתחשבנויות אחרי המסירה.'
+            )}
           </p>
         </div>
       </div>

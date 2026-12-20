@@ -228,9 +228,9 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                 {order.items.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center gap-4 rounded-lg border p-3"
+                    className="flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-start"
                   >
-                    <div className="h-16 w-16 overflow-hidden rounded bg-muted">
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded bg-muted">
                       {item.variant?.product?.images[0] ? (
                         <Image
                           src={item.variant.product.images[0].url}
@@ -241,18 +241,28 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
-                          No image
+                          {adminCopy(locale).noImage}
                         </div>
                       )}
                     </div>
-                    <div className="flex-1">
-                      <p className="font-medium">{itemName(item, locale)}</p>
-                      <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                        {item.variant?.size && <span>{t.size}: {item.variant.size}</span>}
-                        {item.variant?.color && <span>{t.color}: {colorLabel(item.variant.color, locale)}</span>}
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium break-words">{itemName(item, locale)}</p>
+                      <div className="mt-2 space-y-1 text-sm">
+                        {item.variant?.size && (
+                          <p>
+                            <span className="text-muted-foreground">{t.size}: </span>
+                            <span className="font-medium" dir="ltr">{item.variant.size}</span>
+                          </p>
+                        )}
+                        {item.variant?.color && (
+                          <p>
+                            <span className="text-muted-foreground">{t.color}: </span>
+                            <span className="font-medium">{colorLabel(item.variant.color, locale)}</span>
+                          </p>
+                        )}
                       </div>
                     </div>
-                    <div className="text-end">
+                    <div className="text-start sm:text-end">
                       <p className="font-medium">
                         {formatPrice(item.price, locale)} × {item.quantity}
                       </p>

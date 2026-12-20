@@ -1,26 +1,36 @@
 // @ts-nocheck
-import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/db'
-import { DailyManifest } from './DailyManifest'
+import { DailyManifest, ManifestEmpty } from './DailyManifest'
 import { deliveryCompanyLabel } from '@/lib/delivery'
+import { placeLabel } from '@/lib/admin-copy'
 
 interface Props {
   params: Promise<{ locale: string }>
   searchParams: Promise<{ ids?: string; date?: string; companyId?: string }>
 }
 
+function localizedCity(value: string | null | undefined, locale: string) {
+  if (!value) return '—'
+  const label = placeLabel(value, locale)
+  return label === '—' ? value : label
+}
+
 export default async function ManifestPrintPage({ params, searchParams }: Props) {
   const { locale } = await params
   const sp = await searchParams
   const ids = sp.ids?.split(',').filter(Boolean) ?? []
-  if (ids.length === 0) notFound()
+  if (ids.length === 0) {
+    return <ManifestEmpty locale={locale} />
+  }
 
   const orders = await prisma.order.findMany({
     where: { id: { in: ids } },
     orderBy: { orderNumber: 'asc' },
   })
 
-  if (orders.length === 0) notFound()
+  if (orders.length === 0) {
+    return <ManifestEmpty locale={locale} />
+  }
 
   let companyName: string | null = null
   if (sp.companyId) {
@@ -49,7 +59,7 @@ export default async function ManifestPrintPage({ params, searchParams }: Props)
         orderNumber: order.orderNumber,
         customerName: order.customerName || '—',
         customerPhone: order.phone,
-        shippingCity: order.shippingCity || '—',
+        shippingCity: localizedCity(order.shippingCity, locale),
         shippingArea: order.shippingArea,
         total: Number(order.total),
         deliveryCompany: order.deliveryCompany,

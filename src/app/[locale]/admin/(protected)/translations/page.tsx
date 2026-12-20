@@ -11,6 +11,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { pickLocale } from '@/lib/admin-copy';
 
 interface TranslationEntry {
   key: string;
@@ -38,6 +39,8 @@ const LOCALE_NAMES = {
  */
 export default function TranslationsAdminPage() {
   const { locale } = useParams();
+  const pageLocale = String(locale || 'en');
+  const L = (en: string, ar: string, he: string) => pickLocale(pageLocale, en, ar, he);
   const [translations, setTranslations] = useState<TranslationEntry[]>([]);
   const [filteredTranslations, setFilteredTranslations] = useState<TranslationEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -74,7 +77,7 @@ export default function TranslationsAdminPage() {
       setFilteredTranslations(entries);
     } catch (error) {
       console.error('Failed to fetch translations:', error);
-      setMessage({ type: 'error', text: 'Failed to load translations' });
+      setMessage({ type: 'error', text: L('Failed to load translations', 'تعذر تحميل الترجمات', 'טעינת התרגומים נכשלה') });
     } finally {
       setLoading(false);
     }
@@ -141,9 +144,9 @@ export default function TranslationsAdminPage() {
         prev.map(t => ({ ...t, modified: false }))
       );
 
-      setMessage({ type: 'success', text: `Saved ${modified.length} translations` });
+      setMessage({ type: 'success', text: L(`Saved ${modified.length} translations`, `تم حفظ ${modified.length} ترجمات`, `נשמרו ${modified.length} תרגומים`) });
     } catch (error) {
-      setMessage({ type: 'error', text: 'Failed to save translations' });
+      setMessage({ type: 'error', text: L('Failed to save translations', 'تعذر حفظ الترجمات', 'שמירת התרגומים נכשלה') });
     } finally {
       setSaving(false);
     }
@@ -163,7 +166,7 @@ export default function TranslationsAdminPage() {
       a.click();
       URL.revokeObjectURL(url);
     } catch (error) {
-      setMessage({ type: 'error', text: 'Failed to export translations' });
+      setMessage({ type: 'error', text: L('Failed to export translations', 'تعذر تصدير الترجمات', 'ייצוא התרגומים נכשל') });
     }
   };
 
@@ -179,10 +182,10 @@ export default function TranslationsAdminPage() {
         body: JSON.stringify({ locale: loc, import: data }),
       });
 
-      setMessage({ type: 'success', text: `Imported translations for ${LOCALE_NAMES[loc as keyof typeof LOCALE_NAMES]}` });
+      setMessage({ type: 'success', text: L(`Imported translations for ${LOCALE_NAMES[loc as keyof typeof LOCALE_NAMES]}`, `تم استيراد ترجمات ${LOCALE_NAMES[loc as keyof typeof LOCALE_NAMES]}`, `יובאו תרגומים עבור ${LOCALE_NAMES[loc as keyof typeof LOCALE_NAMES]}`) });
       fetchTranslations();
     } catch (error) {
-      setMessage({ type: 'error', text: 'Failed to import translations. Check file format.' });
+      setMessage({ type: 'error', text: L('Failed to import translations. Check file format.', 'تعذر استيراد الترجمات. تحقق من صيغة الملف.', 'ייבוא התרגומים נכשל. בדקו את פורמט הקובץ.') });
     }
   };
 
@@ -194,11 +197,11 @@ export default function TranslationsAdminPage() {
       <header className="bg-white border-b sticky top-16 z-10">
         <div className="mx-auto w-full px-0 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-2xl font-display">Translation Manager</h1>
+            <h1 className="text-2xl font-display">{L('Translation Manager', 'مدير الترجمات', 'מנהל תרגומים')}</h1>
             <div className="flex flex-wrap items-center gap-3">
               {modifiedCount > 0 && (
                 <span className="text-sm text-orange-600">
-                  {modifiedCount} unsaved changes
+                  {L(`${modifiedCount} unsaved changes`, `${modifiedCount} تغييرات غير محفوظة`, `${modifiedCount} שינויים שלא נשמרו`)}
                 </span>
               )}
               <button
@@ -211,7 +214,7 @@ export default function TranslationsAdminPage() {
                     : 'bg-primary-200 text-primary-700 cursor-not-allowed'
                 )}
               >
-                {saving ? 'Saving...' : 'Save Changes'}
+                {saving ? L('Saving...', 'جاري الحفظ...', 'שומר...') : L('Save Changes', 'حفظ التغييرات', 'שמירת שינויים')}
               </button>
             </div>
           </div>
@@ -245,7 +248,7 @@ export default function TranslationsAdminPage() {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by key or value..."
+              placeholder={L('Search by key or value...', 'ابحث بالمفتاح أو القيمة...', 'חיפוש לפי מפתח או ערך...')}
               className="min-h-11 w-full ps-10 pe-4 py-2 border border-primary-200 rounded-lg focus:outline-none focus:border-black"
             />
           </div>
@@ -284,7 +287,7 @@ export default function TranslationsAdminPage() {
         {loading ? (
           <div className="text-center py-12">
             <div className="inline-block w-8 h-8 border-4 border-primary-300 border-t-black rounded-full animate-spin" />
-            <p className="mt-4 text-primary-500">Loading translations...</p>
+            <p className="mt-4 text-primary-500">{L('Loading translations...', 'جاري تحميل الترجمات...', 'טוען תרגומים...')}</p>
           </div>
         ) : (
           <div className="bg-white rounded-lg overflow-hidden shadow-sm">
@@ -301,7 +304,7 @@ export default function TranslationsAdminPage() {
                     {entry.key}
                   </code>
                   <label className="block space-y-1">
-                    <span className="text-xs text-primary-500">English</span>
+                    <span className="text-xs text-primary-500">{L('English', 'الإنجليزية', 'אנגלית')}</span>
                     <input
                       type="text"
                       value={entry.en}
@@ -336,9 +339,9 @@ export default function TranslationsAdminPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-primary-50 border-b">
-                    <th className="text-left py-3 px-4 font-medium w-1/4">Key</th>
+                    <th className="text-left py-3 px-4 font-medium w-1/4">{L('Key', 'المفتاح', 'מפתח')}</th>
                     <th className="text-left py-3 px-4 font-medium">
-                      English
+                      {L('English', 'الإنجليزية', 'אנגלית')}
                     </th>
                     <th className="text-right py-3 px-4 font-medium" dir="rtl">
                       العربية
@@ -397,12 +400,18 @@ export default function TranslationsAdminPage() {
 
             {filteredTranslations.length === 0 && (
               <div className="text-center py-12 text-primary-500">
-                {searchQuery ? 'No translations match your search' : 'No translations found'}
+                {searchQuery
+                  ? L('No translations match your search', 'لا توجد ترجمات تطابق البحث', 'אין תרגומים התואמים לחיפוש')
+                  : L('No translations found', 'لا توجد ترجمات', 'לא נמצאו תרגומים')}
               </div>
             )}
 
             <div className="p-4 bg-primary-50 border-t text-sm text-primary-500">
-              Showing {filteredTranslations.length} of {translations.length} translations
+              {L(
+                `Showing ${filteredTranslations.length} of ${translations.length} translations`,
+                `عرض ${filteredTranslations.length} من ${translations.length} ترجمة`,
+                `מוצגים ${filteredTranslations.length} מתוך ${translations.length} תרגומים`
+              )}
             </div>
           </div>
         )}
