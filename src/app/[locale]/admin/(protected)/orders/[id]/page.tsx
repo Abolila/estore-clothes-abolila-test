@@ -15,7 +15,7 @@
 import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/db'
 import { formatPrice, formatDate } from '@/lib/utils'
-import { adminCopy, orderStatusLabel } from '@/lib/admin-copy'
+import { adminCopy, colorLabel, orderStatusLabel, placeLabel } from '@/lib/admin-copy'
 import { Card, CardHeader, CardTitle, CardContent, Badge, Button } from '@/components/admin/ui'
 import { OrderStatusButtons } from './OrderStatusButtons'
 import { OrderInvoiceAdjust } from '@/components/admin/orders/OrderInvoiceAdjust'
@@ -51,6 +51,8 @@ function orderLabels(locale: string) {
       timeline: 'الجدول الزمني',
       customer: 'العميل',
       notes: 'ملاحظات',
+      size: 'المقاس',
+      color: 'اللون',
     }
   }
   if (locale === 'he') {
@@ -66,6 +68,8 @@ function orderLabels(locale: string) {
       timeline: 'ציר זמן',
       customer: 'לקוח',
       notes: 'הערות',
+      size: 'מידה',
+      color: 'צבע',
     }
   }
   return {
@@ -80,14 +84,35 @@ function orderLabels(locale: string) {
     timeline: 'Timeline',
     customer: 'Customer',
     notes: 'Notes',
+    size: 'Size',
+    color: 'Color',
   }
 }
 
-function formatShippingAddress(addr: unknown): string {
-  if (typeof addr === 'string') return addr
+function localizedPlace(value: unknown, locale: string): string {
+  if (typeof value !== 'string' || !value.trim()) return ''
+  const label = placeLabel(value, locale)
+  return label === '—' ? '' : label
+}
+
+function formatShippingAddress(addr: unknown, locale: string): string {
+  if (typeof addr === 'string') {
+    return addr
+      .split(',')
+      .map((part) => localizedPlace(part, locale) || part.trim())
+      .filter(Boolean)
+      .join(', ') || '—'
+  }
   if (addr && typeof addr === 'object') {
     const a = addr as Record<string, unknown>
-    return [a.street, a.city, a.area, a.zoneSlug].filter(Boolean).join(', ') || '—'
+    const street = typeof a.street === 'string' ? a.street.trim() : ''
+    const area = typeof a.area === 'string' ? a.area.trim() : ''
+    return [
+      street,
+      localizedPlace(a.city, locale),
+      area,
+      localizedPlace(a.zone ?? a.zoneSlug, locale),
+    ].filter(Boolean).join(', ') || '—'
   }
   return '—'
 }
@@ -223,8 +248,8 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                     <div className="flex-1">
                       <p className="font-medium">{itemName(item, locale)}</p>
                       <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                        {item.variant?.size && <span>Size: {item.variant.size}</span>}
-                        {item.variant?.color && <span>Color: {item.variant.color}</span>}
+                        {item.variant?.size && <span>{t.size}: {item.variant.size}</span>}
+                        {item.variant?.color && <span>{t.color}: {colorLabel(item.variant.color, locale)}</span>}
                       </div>
                     </div>
                     <div className="text-end">
@@ -322,13 +347,13 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
               <div className="flex items-start gap-2 text-sm">
                 <MapPin className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
                 <div>
-                  <p>{formatShippingAddress(order.shippingAddress)}</p>
+                  <p>{formatShippingAddress(order.shippingAddress, locale)}</p>
                   {order.shippingArea && (
-                    <p className="text-muted-foreground">{order.shippingArea}</p>
+                    <p className="text-muted-foreground">{localizedPlace(order.shippingArea, locale) || order.shippingArea}</p>
                   )}
                   <p className="text-muted-foreground">
-                    {order.shippingCity}
-                    {order.shippingZone && `, ${order.shippingZone}`}
+                    {placeLabel(order.shippingCity, locale)}
+                    {order.shippingZone && `, ${placeLabel(order.shippingZone, locale)}`}
                   </p>
                 </div>
               </div>
@@ -344,8 +369,9 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
               <div className="flex items-center gap-2 text-sm">
                 <Truck className="h-4 w-4 text-muted-foreground" />
                 <span>
-                  {order.shippingZone ||
-                    (locale === 'ar' ? 'منطقة التوصيل' : locale === 'he' ? 'אזור משלוח' : 'Delivery zone')}
+                  {order.shippingZone
+                    ? placeLabel(order.shippingZone, locale)
+                    : (locale === 'ar' ? 'منطقة التوصيل' : locale === 'he' ? 'אזור משלוח' : 'Delivery zone')}
                 </span>
               </div>
               {order.deliveryFeeNote && (

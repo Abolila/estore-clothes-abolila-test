@@ -15,8 +15,6 @@ import {
   Edit,
   Copy,
   Trash2,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react'
 import { Button, Input, Badge, Select, ConfirmModal } from '@/components/admin/ui'
 import { formatPrice } from '@/lib/utils'
@@ -57,8 +55,6 @@ export function ProductsTable({
   products,
   categories,
   locale,
-  page,
-  totalPages,
   canDelete = false,
   canDuplicate = false,
 }: ProductsTableProps) {
@@ -76,13 +72,20 @@ export function ProductsTable({
   const productName = (product: Product) =>
     locale === 'ar' ? product.nameAr : locale === 'he' ? product.nameHe : product.nameEn
 
-  const productsHref = (nextPage: number) => {
-    const params = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search)
-    if (nextPage > 1) params.set('page', String(nextPage))
-    else params.delete('page')
-    const query = params.toString()
-    return `/${locale}/admin/products${query ? `?${query}` : ''}`
-  }
+  const skuText = (sku: string) => (
+    <span dir="ltr" className="inline [unicode-bidi:isolate]">
+      {sku.split('-').map((part, index, parts) => (
+        <span key={`${part}-${index}`}>
+          <span className="whitespace-nowrap">{part}</span>
+          {index < parts.length - 1 ? (
+            <>
+              -<wbr />
+            </>
+          ) : null}
+        </span>
+      ))}
+    </span>
+  )
 
   const handleDuplicate = async (id: string) => {
     try {
@@ -282,7 +285,7 @@ export function ProductsTable({
               />
               <div className="min-w-0 flex-1">
                 <p className="font-medium break-words">{productName(product)}</p>
-                <p className="text-xs text-muted-foreground break-all">{product.sku}</p>
+                <p className="max-w-full overflow-x-auto text-xs text-muted-foreground">{skuText(product.sku)}</p>
                 <p className="text-sm">{product.category?.nameEn || '-'}</p>
                 <p className="font-medium">{formatPrice(product.price, locale)}</p>
                 <p className="text-sm">{productStatusLabel(product.status, locale)}</p>
@@ -449,37 +452,6 @@ export function ProductsTable({
           </tbody>
         </table>
       </div>
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
-            {fillCopy(copy.pageOf, { page, total: totalPages })}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              disabled={page <= 1}
-              onClick={() => {
-                router.push(productsHref(page - 1))
-              }}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              disabled={page >= totalPages}
-              onClick={() => {
-                router.push(productsHref(page + 1))
-              }}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      )}
 
       {/* Delete Confirmation Modal */}
       <ConfirmModal
