@@ -126,24 +126,26 @@ export function Sidebar({
             </div>
             <span className="truncate text-lg font-bold">{brandName}</span>
           </Link>
-        ) : (
-          <Link
-            href={`/${locale}/admin`}
-            className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"
-            onClick={onNavigate}
-            aria-label={brandName}
+        ) : null}
+        {showLabels ? (
+          <button
+            type="button"
+            onClick={onToggleCollapsed}
+            className="hidden rounded-lg p-2 hover:bg-muted lg:inline-flex"
+            aria-label={t('collapseSidebar')}
           >
-            <Tag className="h-5 w-5" />
-          </Link>
+            <CollapseIcon className="h-5 w-5" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onToggleCollapsed}
+            className="mx-auto hidden rounded-lg p-2 hover:bg-muted lg:inline-flex"
+            aria-label={t('expandSidebar')}
+          >
+            <CollapseIcon className="h-5 w-5" />
+          </button>
         )}
-        <button
-          type="button"
-          onClick={onToggleCollapsed}
-          className="hidden rounded-lg p-2 hover:bg-muted lg:inline-flex"
-          aria-label={collapsed ? t('expandSidebar') : t('collapseSidebar')}
-        >
-          <CollapseIcon className="h-5 w-5" />
-        </button>
         <button
           type="button"
           onClick={onCloseMobile}
