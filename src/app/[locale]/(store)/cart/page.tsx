@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/utils";
 import { deliveryZones, getZoneName } from "@/lib/delivery-zones";
+import CartAnglePreview from "@/components/viewer/CartAnglePreview";
 
 export default function CartPage() {
   const params = useParams();
@@ -47,6 +48,7 @@ export default function CartPage() {
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
+          <CartAnglePreview items={items} locale={locale} />
           <Card>
             <CardContent className="divide-y p-0">
               {items.map((item) => (

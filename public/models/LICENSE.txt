@@ -1,0 +1,3 @@
+AboLila demo mannequin mesh.
+Generated in-repo by scripts/generate-mannequin-glb.mjs.
+Original geometry; no third-party scan. Same license as the store repository.

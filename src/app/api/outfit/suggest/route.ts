@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
       },
       include: {
         translations: { where: { locale } },
-        images: { orderBy: { position: 'asc' }, take: 1 },
+        images: { orderBy: { position: 'asc' } },
         variants: true,
       },
     });
