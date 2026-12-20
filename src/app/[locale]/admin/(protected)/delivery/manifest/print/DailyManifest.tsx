@@ -61,30 +61,30 @@ export function DailyManifest({
           <table className="mt-4 w-full text-sm">
             <thead>
               <tr className="border-b text-left text-gray-600">
-                <th className="py-2">#</th>
-                <th>Order</th>
-                <th>Customer</th>
-                <th>Phone</th>
-                <th>City / Area</th>
-                <th>Courier</th>
-                <th className="text-end">COD</th>
-                <th>Status</th>
+                <th className="py-2 pe-3">#</th>
+                <th className="pe-3">Order</th>
+                <th className="pe-3">Customer</th>
+                <th className="pe-3">Phone</th>
+                <th className="pe-3">City / Area</th>
+                <th className="pe-3">Courier</th>
+                <th className="pe-3 text-end">COD</th>
+                <th className="ps-3">Status</th>
               </tr>
             </thead>
             <tbody>
               {orders.map((o, idx) => (
                 <tr key={o.id} className="border-b">
-                  <td className="py-2">{idx + 1}</td>
-                  <td className="font-mono">{o.orderNumber}</td>
-                  <td>{o.customerName}</td>
-                  <td>{o.customerPhone}</td>
-                  <td>
+                  <td className="py-2 pe-3">{idx + 1}</td>
+                  <td className="pe-3 font-mono">{o.orderNumber}</td>
+                  <td className="pe-3">{o.customerName}</td>
+                  <td className="whitespace-nowrap pe-3" dir="ltr">{o.customerPhone || '—'}</td>
+                  <td className="pe-3">
                     {o.shippingCity}
                     {o.shippingArea ? ` — ${o.shippingArea}` : ''}
                   </td>
-                  <td>{o.deliveryCompany || '—'}</td>
-                  <td className="text-end">{formatPrice(o.total, locale)}</td>
-                  <td>{o.status}</td>
+                  <td className="pe-3">{o.deliveryCompany || '—'}</td>
+                  <td className="whitespace-nowrap pe-3 text-end">{formatPrice(o.total, locale)}</td>
+                  <td className="whitespace-nowrap ps-3">{o.status}</td>
                 </tr>
               ))}
             </tbody>

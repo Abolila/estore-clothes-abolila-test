@@ -386,7 +386,7 @@ const CATALOG_BASES: BaseRow[] = [
   { category: "men", gender: "men", shape: "jacket", styles: ["casual", "streetwear"], materials: ["synthetic", "wool"], fits: ["regular"], seasons: ["winter", "all"],
     labels: [{ en: "Bomber Jacket", ar: "جاكيت بومبر", he: "מעיל בומבר" }, { en: "Field Jacket", ar: "جاكيت ميداني", he: "מעיל שדה" }], basePrice: 279, sizes: SZ },
   { category: "men", gender: "men", shape: "trousers", styles: ["formal", "casual"], materials: ["cotton", "wool"], fits: ["slim", "regular", "relaxed"], seasons: ["all"],
-    labels: [{ en: "Chino Trousers", ar: "بنطلون تشينو", he: "מכנסי צ'ינו" }, { en: "Tapered Trousers", ar: "بنطلون مضيّق", he: "מכנסיים מחוטאים" }], basePrice: 169, sizes: SZ },
+    labels: [{ en: "Chino Trousers", ar: "بنطلون تشينو", he: "מכנסי צ'ינו" }, { en: "Tapered Trousers", ar: "بنطلون مضيّق", he: "מכנסיים מחודדים" }], basePrice: 169, sizes: SZ },
   { category: "men", gender: "men", shape: "jeans", styles: ["casual", "streetwear"], materials: ["denim"], fits: ["slim", "regular", "relaxed"], seasons: ["all"],
     labels: [{ en: "Straight Jeans", ar: "جينز مستقيم", he: "ג'ינס ישר" }, { en: "Relaxed Jeans", ar: "جينز مريح", he: "ג'ינס רפוי" }], basePrice: 199, sizes: SZ },
   { category: "men", gender: "men", shape: "shorts", styles: ["casual", "sport"], materials: ["cotton", "linen"], fits: ["regular", "relaxed"], seasons: ["summer"],

@@ -148,16 +148,25 @@ export function AiModelsPanel({ locale }: { locale: string }) {
               )}
             </>
           ) : (
-            <p>
-              {(data?.service.error === 'fetch failed'
-                ? (locale === 'ar' ? 'تعذّر الاتصال بالخدمة' : locale === 'he' ? 'החיבור לשירות נכשל' : 'fetch failed')
-                : data?.service.error) ||
-                (locale === 'ar'
-                  ? 'الخدمة غير متاحة — قائمة النماذج أدناه ما زالت تعكس الإعداد المحلي.'
+            <>
+              <p>
+                {locale === 'ar'
+                  ? 'خدمة الصور غير متصلة. توليد صور المنتجات لا يعمل على هذا الخادم الآن.'
                   : locale === 'he'
-                    ? 'השירות לא זמין — רשימת המודלים למטה עדיין משקפת את ההגדרה המקומית.'
-                    : 'Service unreachable — model list below still reflects local configuration.')}
-            </p>
+                    ? 'שירות התמונות לא מחובר. יצירת תמונות מוצר אינה יכולה לרוץ בשרת הזה כעת.'
+                    : 'Image service is offline. Product image generation cannot run on this server right now.'}
+              </p>
+              <p>
+                {(data?.service.error === 'fetch failed'
+                  ? (locale === 'ar' ? 'تعذّر الاتصال بالخدمة' : locale === 'he' ? 'החיבור לשירות נכשל' : 'The image service did not answer.')
+                  : data?.service.error) ||
+                  (locale === 'ar'
+                    ? 'الخدمة غير متاحة — قائمة النماذج أدناه ما زالت تعكس الإعداد المحلي.'
+                    : locale === 'he'
+                      ? 'השירות לא זמין — רשימת המודלים למטה עדיין משקפת את ההגדרה המקומית.'
+                      : 'Service unreachable — model list below still reflects local configuration.')}
+              </p>
+            </>
           )}
         </CardContent>
       </Card>

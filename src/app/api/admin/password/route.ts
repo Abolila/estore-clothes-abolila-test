@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/api-auth";
 import { hashPassword, verifyPassword } from "@/lib/auth";
+import { rememberAdminSecretFingerprint } from "@/lib/sync-admin-password";
+import { SEED_ADMIN_EMAIL } from "@/lib/seed-admin-password";
 
 export async function POST(request: NextRequest) {
   const auth = await requireSession();
@@ -40,6 +42,10 @@ export async function POST(request: NextRequest) {
     where: { id: user.id },
     data: { password: await hashPassword(newPassword) },
   });
+
+  if (user.email === SEED_ADMIN_EMAIL) {
+    await rememberAdminSecretFingerprint();
+  }
 
   return NextResponse.json({ success: true });
 }

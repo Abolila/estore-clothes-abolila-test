@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, normalizePhone } from "@/lib/utils";
 import { localizeCatalogTerm } from "@/config/store.config";
 import { trackActivity } from "@/lib/activity-tracker";
 
@@ -61,7 +61,8 @@ export default function OrderConfirmationClient() {
   const locale = params.locale as string;
   const t = useTranslations();
   const orderNumber = searchParams.get("orderNumber");
-  const phoneParam = searchParams.get("phone");
+  const rawPhone = searchParams.get("phone");
+  const phoneParam = rawPhone ? (normalizePhone(rawPhone) ?? rawPhone.replace(/\s/g, "")) : null;
 
   const [order, setOrder] = useState<OrderDetails | null>(null);
   const [loading, setLoading] = useState(true);
@@ -78,7 +79,7 @@ export default function OrderConfirmationClient() {
     async function fetchOrder() {
       try {
         const response = await fetch(
-          `/api/orders/track?orderNumber=${encodeURIComponent(orderNumber!)}&phone=${encodeURIComponent(phoneParam!.replace(/\s/g, ""))}`,
+          `/api/orders/track?orderNumber=${encodeURIComponent(orderNumber!)}&phone=${encodeURIComponent(phoneParam!)}`,
         );
         if (!response.ok) throw new Error("Failed to fetch order");
         const data = await response.json();

@@ -91,6 +91,39 @@ async function main() {
     throw new Error(`expected unchanged, got ${unchanged}`);
   }
 
+  const changedPassword = secret();
+  const changedHash = await bcrypt.hash(changedPassword, 12);
+  await prisma.user.update({
+    where: { email: SEED_ADMIN_EMAIL },
+    data: { password: changedHash },
+  });
+  const kept = await syncAdminPasswordFromSecret();
+  if (kept !== "unchanged") {
+    throw new Error(`expected changed password to stay, got ${kept}`);
+  }
+  const adminKept = await prisma.user.findUniqueOrThrow({
+    where: { email: SEED_ADMIN_EMAIL },
+  });
+  if (!(await bcrypt.compare(changedPassword, adminKept.password))) {
+    throw new Error("admin-changed password was rewritten");
+  }
+  if (await bcrypt.compare(newPassword, adminKept.password)) {
+    throw new Error("seed secret replaced the admin-changed password");
+  }
+
+  const rotated = secret();
+  process.env.SEED_ADMIN_PASSWORD = rotated;
+  const rotatedResult = await syncAdminPasswordFromSecret();
+  if (rotatedResult !== "updated") {
+    throw new Error(`expected rotated secret to update, got ${rotatedResult}`);
+  }
+  const adminRotated = await prisma.user.findUniqueOrThrow({
+    where: { email: SEED_ADMIN_EMAIL },
+  });
+  if (!(await bcrypt.compare(rotated, adminRotated.password))) {
+    throw new Error("rotated secret did not update the admin hash");
+  }
+
   const productCountAfter = await prisma.product.count();
   const orderCountAfter = await prisma.order.count();
   if (productCountAfter !== productCountBefore || orderCountAfter !== orderCountBefore) {

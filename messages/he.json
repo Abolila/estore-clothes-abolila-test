@@ -549,7 +549,8 @@
     "hasAccount": "יש לך כבר חשבון?",
     "loginTitle": "כניסת מנהל",
     "loginSubtitle": "הזינו אימייל וסיסמה כדי להיכנס ללוח הבקרה",
-    "invalidCredentials": "אימייל או סיסמה שגויים"
+    "invalidCredentials": "אימייל או סיסמה שגויים",
+    "logout": "התנתקות"
   },
   "orders": {
     "searchOrders": "חיפוש הזמנות"

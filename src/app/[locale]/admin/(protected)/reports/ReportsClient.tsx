@@ -58,12 +58,18 @@ export function ReportsClient({ locale }: { locale: string }) {
             <CardHeader><CardTitle>{copy.revenuePerDay}</CardTitle></CardHeader>
             <CardContent>
               {data.daily.length === 0 ? <p className="text-muted-foreground">{copy.noOrdersPeriod}</p> : (
-                <div className="flex h-40 items-end gap-1" role="img" aria-label="Daily revenue bar chart">
-                  {data.daily.map((d) => (
-                    <div key={d.date} className="group relative h-full flex-1" title={`${d.date}: ${formatPrice(d.revenue, locale)}`}>
-                      <div className="absolute inset-x-0 bottom-0 rounded-t bg-primary" style={{ height: `${Math.max(3, (d.revenue / max) * 100)}%` }} />
-                    </div>
-                  ))}
+                <div className="overflow-x-auto">
+                  <div className="flex h-44 min-w-full items-end gap-2" role="img" aria-label={copy.revenuePerDay}>
+                    {data.daily.map((d) => (
+                      <div key={d.date} className="flex h-full min-w-[18px] flex-1 flex-col justify-end" title={`${d.date}: ${formatPrice(d.revenue, locale)}`}>
+                        <div
+                          className="w-full rounded-t bg-sky-700"
+                          style={{ height: `${Math.max(8, (d.revenue / max) * 100)}%` }}
+                        />
+                        <span className="mt-1 truncate text-[10px] text-muted-foreground">{d.date.slice(5)}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </CardContent>

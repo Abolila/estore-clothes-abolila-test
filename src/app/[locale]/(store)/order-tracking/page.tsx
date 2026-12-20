@@ -62,12 +62,16 @@ interface OrderDetails {
 const ORDER_STATUSES = [
   { status: "PENDING", icon: Clock },
   { status: "CONFIRMED", icon: CheckCircle },
-  { status: "PROCESSING", icon: Package },
   { status: "PREPARING", icon: Package },
-  { status: "SHIPPED", icon: Truck },
   { status: "OUT_FOR_DELIVERY", icon: Truck },
   { status: "DELIVERED", icon: CheckCircle },
 ];
+
+function canonicalStatus(status: string) {
+  if (status === "PROCESSING") return "PREPARING";
+  if (status === "SHIPPED") return "OUT_FOR_DELIVERY";
+  return status;
+}
 
 export default function OrderTrackingPage() {
   const params = useParams();
@@ -91,7 +95,7 @@ export default function OrderTrackingPage() {
       (s) => s.status === status
     );
     const currentIndex = ORDER_STATUSES.findIndex(
-      (s) => s.status === currentStatus
+      (s) => s.status === canonicalStatus(currentStatus)
     );
     return statusIndex <= currentIndex;
   };
@@ -234,7 +238,7 @@ export default function OrderTrackingPage() {
                         step.status,
                         order.status
                       );
-                      const isCurrent = step.status === order.status;
+                      const isCurrent = step.status === canonicalStatus(order.status);
 
                       return (
                         <div key={step.status} className="flex gap-4">

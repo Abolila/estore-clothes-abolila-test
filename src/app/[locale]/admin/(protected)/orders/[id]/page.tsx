@@ -16,6 +16,7 @@ import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/db'
 import { formatPrice, formatDate } from '@/lib/utils'
 import { adminCopy, colorLabel, orderStatusLabel, placeLabel } from '@/lib/admin-copy'
+import { distinctArea, streetFromAddress } from '@/lib/format-address'
 import { Card, CardHeader, CardTitle, CardContent, Badge, Button } from '@/components/admin/ui'
 import { OrderStatusButtons } from './OrderStatusButtons'
 import { OrderInvoiceAdjust } from '@/components/admin/orders/OrderInvoiceAdjust'
@@ -109,13 +110,12 @@ function formatShippingAddress(addr: unknown, locale: string): string {
   if (addr && typeof addr === 'object') {
     const a = addr as Record<string, unknown>
     const street = typeof a.street === 'string' ? a.street.trim() : ''
-    const area = typeof a.area === 'string' ? a.area.trim() : ''
-    return [
-      street,
-      localizedPlace(a.city, locale),
-      area,
-      localizedPlace(a.zone ?? a.zoneSlug, locale),
-    ].filter(Boolean).join(', ') || '—'
+    const area = distinctArea(typeof a.area === 'string' ? a.area : '', street)
+    const city = localizedPlace(a.city, locale)
+    const zone = localizedPlace(a.zone ?? a.zoneSlug, locale)
+    return [street, city, area, zone]
+      .filter((part, index, parts) => part && parts.findIndex((item) => item.toLowerCase() === part.toLowerCase()) === index)
+      .join(', ') || '—'
   }
   return '—'
 }
@@ -358,7 +358,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                 <MapPin className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
                 <div>
                   <p>{formatShippingAddress(order.shippingAddress, locale)}</p>
-                  {order.shippingArea && (
+                  {distinctArea(order.shippingArea, streetFromAddress(order.shippingAddress)) && (
                     <p className="text-muted-foreground">{localizedPlace(order.shippingArea, locale) || order.shippingArea}</p>
                   )}
                   <p className="text-muted-foreground">
