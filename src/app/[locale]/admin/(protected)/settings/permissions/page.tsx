@@ -9,7 +9,7 @@ export default async function PermissionsPage({
   const { locale } = await params;
   return (
     <AdminPageGate locale={locale} route="permissions">
-      <PermissionsMatrix />
+      <PermissionsMatrix locale={locale} />
     </AdminPageGate>
   )
 }

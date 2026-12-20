@@ -1,8 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getSession } from '@/lib/auth'
 import { isAdminPanelRole } from '@/lib/permissions'
-import { Sidebar } from '@/components/admin/layout/Sidebar'
-import { Header } from '@/components/admin/layout/Header'
+import { AdminShell } from '@/components/admin/layout/AdminShell'
 import { prisma } from '@/lib/db'
 
 async function getStoreSettings(): Promise<Record<string, string>> {
@@ -39,12 +38,17 @@ export default async function ProtectedAdminLayout({
   const storeSettings = await getStoreSettings()
 
   return (
-    <div className="min-h-screen bg-muted/30">
-      <Sidebar locale={locale} role={user.role} storeSettings={storeSettings} />
-      <Header locale={locale} user={user} sidebarCollapsed={false} />
-      <main className="ms-64 pt-16">
-        <div className="p-6">{children}</div>
-      </main>
-    </div>
+    <AdminShell
+      locale={locale}
+      role={user.role}
+      storeSettings={storeSettings}
+      user={{
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      }}
+    >
+      {children}
+    </AdminShell>
   )
 }

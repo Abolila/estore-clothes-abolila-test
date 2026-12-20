@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Button, Card, CardContent, CardHeader, CardTitle, Badge } from '@/components/admin/ui'
+import { adminCopy } from '@/lib/admin-copy'
 
 interface ModelsResponse {
   brand: string
@@ -41,7 +42,8 @@ interface ModelsResponse {
   }
 }
 
-export function AiModelsPanel() {
+export function AiModelsPanel({ locale }: { locale: string }) {
+  const copy = adminCopy(locale)
   const [data, setData] = useState<ModelsResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [reloading, setReloading] = useState(false)
@@ -81,7 +83,7 @@ export function AiModelsPanel() {
   }
 
   if (loading && !data) {
-    return <p className="text-muted-foreground">Loading local AI models…</p>
+    return <p className="text-muted-foreground">{locale === 'ar' ? 'جاري تحميل النماذج المحلية…' : locale === 'he' ? 'טוען מודלים מקומיים…' : 'Loading local AI models…'}</p>
   }
 
   const updateCmd = data?.local.updateCommand || 'pnpm image-ai:models'
@@ -90,15 +92,19 @@ export function AiModelsPanel() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Local AI models</h1>
+          <h1 className="text-2xl font-bold">{copy.ai}</h1>
           <p className="text-muted-foreground">
-            Free CPU models only — no paid cloud APIs. Weights live under{' '}
-            <code className="text-xs">{data?.local.modelsDir || 'apps/image-ai/models'}</code>.
-            Inference stays offline (`IMAGE_AI_OFFLINE=1`).
+            {locale === 'ar'
+              ? 'نماذج مجانية على المعالج فقط — بلا واجهات سحابية مدفوعة. الأوزان تحت '
+              : locale === 'he'
+                ? 'מודלים חינמיים על המעבד בלבד — בלי ממשקי ענן בתשלום. המשקלים נמצאים תחת '
+                : 'Free CPU models only — no paid cloud APIs. Weights live under '}
+            <code className="text-xs">{data?.local.modelsDir || 'apps/image-ai/models'}</code>
+            {locale === 'ar' ? '. الاستدلال يبقى دون اتصال.' : locale === 'he' ? '. ההסקה נשארת לא מקוונת.' : '. Inference stays offline (`IMAGE_AI_OFFLINE=1`).'}
           </p>
         </div>
         <Button onClick={reload} isLoading={reloading}>
-          Reload config
+          {locale === 'ar' ? 'إعادة تحميل الإعداد' : locale === 'he' ? 'טעינת הגדרות מחדש' : 'Reload config'}
         </Button>
       </div>
 
@@ -108,14 +114,18 @@ export function AiModelsPanel() {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Image service</CardTitle>
+          <CardTitle>{locale === 'ar' ? 'خدمة الصور' : locale === 'he' ? 'שירות תמונות' : 'Image service'}</CardTitle>
           <div className="flex gap-2">
             <Badge variant={data?.service.available ? 'success' : 'warning'}>
-              {data?.service.available ? 'Online' : 'Offline'}
+              {data?.service.available
+                ? locale === 'ar' ? 'متصل' : locale === 'he' ? 'מחובר' : 'Online'
+                : locale === 'ar' ? 'غير متصل' : locale === 'he' ? 'לא מחובר' : 'Offline'}
             </Badge>
             {data?.service.available && (
               <Badge variant={data.service.offline !== false ? 'success' : 'warning'}>
-                {data.service.offline !== false ? 'Local weights' : 'Network allowed'}
+                {data.service.offline !== false
+                  ? locale === 'ar' ? 'أوزان محلية' : locale === 'he' ? 'משקלים מקומיים' : 'Local weights'
+                  : locale === 'ar' ? 'الشبكة مسموحة' : locale === 'he' ? 'רשת מותרת' : 'Network allowed'}
               </Badge>
             )}
           </div>
@@ -123,12 +133,14 @@ export function AiModelsPanel() {
         <CardContent className="text-sm text-muted-foreground space-y-1">
           {data?.service.available ? (
             <>
-              <p>Status: {data.service.status}</p>
-              <p>Version: {data.service.version}</p>
+              <p>{locale === 'ar' ? 'الحالة' : locale === 'he' ? 'סטטוס' : 'Status'}: {data.service.status}</p>
+              <p>{locale === 'ar' ? 'الإصدار' : locale === 'he' ? 'גרסה' : 'Version'}: {data.service.version}</p>
               {data.service.local_weights && (
                 <p>
                   U²-Net:{' '}
-                  {data.service.local_weights.u2net_present ? 'present' : 'missing'}{' '}
+                  {data.service.local_weights.u2net_present
+                    ? locale === 'ar' ? 'موجود' : locale === 'he' ? 'קיים' : 'present'
+                    : locale === 'ar' ? 'مفقود' : locale === 'he' ? 'חסר' : 'missing'}{' '}
                   {data.service.local_weights.u2net_path
                     ? `(${data.service.local_weights.u2net_path})`
                     : ''}
@@ -137,8 +149,14 @@ export function AiModelsPanel() {
             </>
           ) : (
             <p>
-              {data?.service.error ||
-                'Service unreachable — model list below still reflects local configuration.'}
+              {(data?.service.error === 'fetch failed'
+                ? (locale === 'ar' ? 'تعذّر الاتصال بالخدمة' : locale === 'he' ? 'החיבור לשירות נכשל' : 'fetch failed')
+                : data?.service.error) ||
+                (locale === 'ar'
+                  ? 'الخدمة غير متاحة — قائمة النماذج أدناه ما زالت تعكس الإعداد المحلي.'
+                  : locale === 'he'
+                    ? 'השירות לא זמין — רשימת המודלים למטה עדיין משקפת את ההגדרה המקומית.'
+                    : 'Service unreachable — model list below still reflects local configuration.')}
             </p>
           )}
         </CardContent>
@@ -146,11 +164,15 @@ export function AiModelsPanel() {
 
       <Card>
         <CardHeader>
-          <CardTitle>How to update a model</CardTitle>
+          <CardTitle>{locale === 'ar' ? 'كيف تحدّث نموذجاً' : locale === 'he' ? 'איך מעדכנים מודל' : 'How to update a model'}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>
-            Download / refresh one model by id (setup time only — not during requests):
+            {locale === 'ar'
+              ? 'نزّل أو حدّث نموذجاً واحداً بالمعرّف (وقت الإعداد فقط — ليس أثناء الطلبات):'
+              : locale === 'he'
+                ? 'הורידו או רעננו מודל אחד לפי מזהה (בזמן ההתקנה בלבד — לא בזמן בקשות):'
+                : 'Download / refresh one model by id (setup time only — not during requests):'}
           </p>
           <pre className="overflow-x-auto rounded bg-muted p-3 text-xs text-foreground">
             {`${updateCmd} -- rembg-u2net\n${updateCmd} -- realesrgan-x4plus-anime --record\n${updateCmd}:verify`}
@@ -163,7 +185,7 @@ export function AiModelsPanel() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Active config file</CardTitle>
+          <CardTitle>{locale === 'ar' ? 'ملف الإعداد النشط' : locale === 'he' ? 'קובץ ההגדרות הפעיל' : 'Active config file'}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <code className="block rounded bg-muted p-2 text-xs break-all">
@@ -177,7 +199,7 @@ export function AiModelsPanel() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Registered models</CardTitle>
+          <CardTitle>{locale === 'ar' ? 'النماذج المسجّلة' : locale === 'he' ? 'מודלים רשומים' : 'Registered models'}</CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="divide-y">
@@ -188,7 +210,7 @@ export function AiModelsPanel() {
                   <p className="text-xs text-muted-foreground">
                     {m.purpose} · {m.engine}
                     {m.file ? ` · ${m.file}` : ''}
-                    {m.required ? ' · required' : ''}
+                    {m.required ? (locale === 'ar' ? ' · مطلوب' : locale === 'he' ? ' · נדרש' : ' · required') : ''}
                     {m.updateId ? ` · update: ${m.updateId}` : ''}
                   </p>
                   {m.checksumSha256 && (
@@ -198,13 +220,15 @@ export function AiModelsPanel() {
                   )}
                 </div>
                 <Badge variant={m.active ? 'success' : 'secondary'}>
-                  {m.active ? 'Active' : 'Inactive'}
+                  {m.active
+                    ? locale === 'ar' ? 'نشط' : locale === 'he' ? 'פעיל' : 'Active'
+                    : locale === 'ar' ? 'غير نشط' : locale === 'he' ? 'לא פעיל' : 'Inactive'}
                 </Badge>
               </li>
             ))}
           </ul>
           <p className="mt-4 text-sm text-muted-foreground">
-            Variation presets: {data?.local.variationPresets.join(', ')}
+            {locale === 'ar' ? 'إعدادات التنويع' : locale === 'he' ? 'הגדרות וריאציה' : 'Variation presets'}: {data?.local.variationPresets.join(', ')}
           </p>
         </CardContent>
       </Card>

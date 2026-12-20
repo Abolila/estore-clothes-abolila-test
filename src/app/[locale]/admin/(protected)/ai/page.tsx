@@ -9,7 +9,7 @@ export default async function AdminAiPage({
   const { locale } = await params;
   return (
     <AdminPageGate locale={locale} route="ai">
-      <AiModelsPanel />
+      <AiModelsPanel locale={locale} />
     </AdminPageGate>
   )
 }

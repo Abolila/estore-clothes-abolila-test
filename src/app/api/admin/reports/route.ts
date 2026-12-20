@@ -9,6 +9,7 @@ export async function GET(request: NextRequest) {
   const auth = await requirePermission("reports.view");
   if (auth instanceof NextResponse) return auth;
   const days = Math.min(365, Math.max(1, parseInt(request.nextUrl.searchParams.get("days") || "30", 10) || 30));
+  const locale = request.nextUrl.searchParams.get("locale") || "en";
   const since = new Date(Date.now() - days * 86400000);
 
   const valid = { createdAt: { gte: since }, status: { notIn: ["CANCELLED" as const] } };
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
   const top = new Map<string, { slug: string; name: string; qty: number; revenue: number }>();
   for (const it of items) {
     const p = it.variant.product;
-    const name = p.translations.find((t) => t.locale === "en")?.name ?? p.slug;
+    const name = p.translations.find((t) => t.locale === locale)?.name || p.translations.find((t) => t.locale === "en")?.name || p.slug;
     const cur = top.get(p.slug) ?? { slug: p.slug, name, qty: 0, revenue: 0 };
     top.set(p.slug, { ...cur, qty: cur.qty + it.quantity, revenue: cur.revenue + it.quantity * num(it.price) });
   }

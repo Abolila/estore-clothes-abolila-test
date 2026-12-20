@@ -10,17 +10,28 @@ export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams;
   const low = sp.get("low") ? parseInt(sp.get("low")!, 10) : undefined;
   const q = sp.get("q")?.trim();
+  const locale = sp.get("locale") || "en";
   const variants = await prisma.productVariant.findMany({
     where: {
       ...(low !== undefined && !Number.isNaN(low) ? { stock: { lte: low } } : {}),
-      ...(q ? { OR: [{ sku: { contains: q, mode: "insensitive" } }, { product: { slug: { contains: q, mode: "insensitive" } } }] } : {}),
+      ...(q ? { OR: [{ sku: { contains: q, mode: "insensitive" } }, { product: { slug: { contains: q, mode: "insensitive" } } }, { product: { translations: { some: { name: { contains: q, mode: "insensitive" } } } } }] } : {}),
     },
-    include: { product: { select: { slug: true, translations: { where: { locale: "en" }, select: { name: true } } } } },
+    include: { product: { select: { slug: true, translations: { select: { locale: true, name: true } } } } },
     orderBy: [{ stock: "asc" }, { sku: "asc" }],
     take: 500,
   });
   return NextResponse.json({
-    variants: variants.map((v) => ({ id: v.id, sku: v.sku, size: v.size, color: v.color, stock: v.stock, product: v.product.translations[0]?.name ?? v.product.slug })),
+    variants: variants.map((v) => ({
+      id: v.id,
+      sku: v.sku,
+      size: v.size,
+      color: v.color,
+      stock: v.stock,
+      product:
+        v.product.translations.find((t) => t.locale === locale)?.name ||
+        v.product.translations.find((t) => t.locale === "en")?.name ||
+        v.product.slug,
+    })),
   });
 }
 

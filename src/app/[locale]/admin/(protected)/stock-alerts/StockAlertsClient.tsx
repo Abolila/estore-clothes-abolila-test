@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, Button, Card, CardContent, Select } from '@/components/admin/ui'
+import { adminCopy } from '@/lib/admin-copy'
 
 type AlertRow = {
   id: string
@@ -28,6 +29,7 @@ function whatsappHref(phone: string, text: string) {
 }
 
 export function StockAlertsClient({ locale }: { locale: string }) {
+  const copy = adminCopy(locale)
   const [rows, setRows] = useState<AlertRow[]>([])
   const [status, setStatus] = useState('OPEN')
   const [msg, setMsg] = useState('')
@@ -35,7 +37,7 @@ export function StockAlertsClient({ locale }: { locale: string }) {
   const load = useCallback(async () => {
     const res = await fetch(`/api/admin/stock-alerts${status ? `?status=${status}` : ''}`)
     if (res.ok) setRows((await res.json()).alerts)
-    else setMsg('Could not load stock alerts')
+    else setMsg(copy.noStockAlerts)
   }, [status])
 
   useEffect(() => {
@@ -49,38 +51,56 @@ export function StockAlertsClient({ locale }: { locale: string }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, status: next }),
     })
-    setMsg(res.ok ? `Marked ${next.toLowerCase()}` : 'Could not update alert')
+    setMsg(res.ok ? (next === 'NOTIFIED' ? copy.markNotified : copy.close) : copy.noStockAlerts)
     load()
   }
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Stock alerts</h1>
+        <h1 className="text-2xl font-bold">{copy.stockAlerts}</h1>
         <Select
           value={status}
           onChange={(e) => setStatus(e.target.value)}
           className="w-44"
-          placeholder="All statuses"
-          options={['OPEN', 'NOTIFIED', 'CLOSED'].map((s) => ({ value: s, label: s }))}
+          placeholder={copy.allStatuses}
+          options={['OPEN', 'NOTIFIED', 'CLOSED'].map((s) => ({
+            value: s,
+            label:
+              locale === 'ar'
+                ? ({ OPEN: 'مفتوح', NOTIFIED: 'تم الإبلاغ', CLOSED: 'مغلق' } as Record<string, string>)[s]
+                : locale === 'he'
+                  ? ({ OPEN: 'פתוח', NOTIFIED: 'עודכן', CLOSED: 'סגור' } as Record<string, string>)[s]
+                  : s,
+          }))}
         />
       </div>
       <p className="text-sm text-muted-foreground">
-        Shoppers left a phone number for a sold-out size. Message them on WhatsApp when it returns — no paid SMS.
+        {copy.stockAlertsHint}
       </p>
       {msg && <p role="status" className="text-sm text-muted-foreground">{msg}</p>}
       <Card>
         <CardContent className="space-y-3 p-4">
-          {rows.length === 0 && <p className="text-muted-foreground">No stock alerts.</p>}
+          {rows.length === 0 && <p className="text-muted-foreground">{copy.noStockAlerts}</p>}
           {rows.map((r) => {
             const name = productName(r, locale)
-            const text = `Hi, ${name} size ${r.size}${r.color ? ` / ${r.color}` : ''} is available again at AboLila.`
+            const text = locale === 'ar'
+              ? `مرحباً، ${name} مقاس ${r.size}${r.color ? ` / ${r.color}` : ''} متوفر مجدداً لدى أبوليلى.`
+              : locale === 'he'
+                ? `שלום, ${name} מידה ${r.size}${r.color ? ` / ${r.color}` : ''} זמין שוב אצל אבוליילי.`
+                : `Hi, ${name} size ${r.size}${r.color ? ` / ${r.color}` : ''} is available again at AboLila.`
             return (
               <div key={r.id} className="flex flex-wrap items-center gap-3 border-b pb-3">
                 <span className="font-medium">{name}</span>
-                <span className="text-sm">Size {r.size}{r.color ? ` · ${r.color}` : ''}</span>
+                <span className="text-sm">{copy.size} {r.size}{r.color ? ` · ${r.color}` : ''}</span>
                 <span className="font-mono text-sm">{r.phone}</span>
-                <Badge variant="outline">{r.status}</Badge>
+                <Badge variant="outline">{
+                  locale === 'ar'
+                    ? ({ OPEN: 'مفتوح', NOTIFIED: 'تم الإبلاغ', CLOSED: 'مغلق' } as Record<string, string>)[r.status] || r.status
+                    : locale === 'he'
+                      ? ({ OPEN: 'פתוח', NOTIFIED: 'עודכן', CLOSED: 'סגור' } as Record<string, string>)[r.status] || r.status
+                      : r.status
+                }</Badge>
                 <a
                   href={whatsappHref(r.phone, text)}
                   target="_blank"
@@ -90,10 +110,10 @@ export function StockAlertsClient({ locale }: { locale: string }) {
                   WhatsApp
                 </a>
                 {r.status === 'OPEN' && (
-                  <Button size="sm" onClick={() => mark(r.id, 'NOTIFIED')}>Mark notified</Button>
+                  <Button size="sm" onClick={() => mark(r.id, 'NOTIFIED')}>{copy.markNotified}</Button>
                 )}
                 {r.status !== 'CLOSED' && (
-                  <Button size="sm" variant="outline" onClick={() => mark(r.id, 'CLOSED')}>Close</Button>
+                  <Button size="sm" variant="outline" onClick={() => mark(r.id, 'CLOSED')}>{copy.close}</Button>
                 )}
               </div>
             )

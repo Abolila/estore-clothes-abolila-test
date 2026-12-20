@@ -5,7 +5,7 @@ export default async function InventoryPage({ params }: { params: Promise<{ loca
   const { locale } = await params
   return (
     <AdminPageGate locale={locale} route="inventory">
-      <InventoryClient />
+      <InventoryClient locale={locale} />
     </AdminPageGate>
   )
 }

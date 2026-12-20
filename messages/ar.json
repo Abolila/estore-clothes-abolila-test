@@ -551,6 +551,15 @@
     "loginSubtitle": "أدخل بريدك وكلمة المرور للوصول إلى لوحة التحكم",
     "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة"
   },
+  "orders": {
+    "searchOrders": "ابحث في الطلبات"
+  },
+  "products": {
+    "name": "الاسم",
+    "active": "نشط",
+    "draft": "مسودة",
+    "archived": "مؤرشف"
+  },
   "admin": {
     "dashboard": "لوحة التحكم",
     "products": "المنتجات",
@@ -569,7 +578,10 @@
     "ai": "الذكاء الاصطناعي المحلي",
     "returns": "المرتجعات",
     "stockAlerts": "تنبيهات المخزون",
-    "media": "الوسائط والسوشيال"
+    "media": "الوسائط والسوشيال",
+    "backToStore": "العودة للمتجر",
+    "collapseSidebar": "طي القائمة",
+    "expandSidebar": "توسيع القائمة"
   },
   "lookbook": {
     "title": "Lookbook",

@@ -5,12 +5,13 @@ import { ShoppingCart, Package, Users, TrendingUp } from 'lucide-react'
 import { AdminPageGate } from '@/components/admin/AdminPageGate'
 import { prisma } from '@/lib/db'
 import { formatPrice } from '@/lib/utils'
+import { orderStatusLabel } from '@/lib/admin-copy'
 
 interface AdminDashboardProps {
   params: Promise<{ locale: string }>
 }
 
-async function loadDashboard() {
+async function loadDashboard(locale: string) {
   const [orderAgg, orderCount, productCount, customerCount, recentOrders, itemGroups] =
     await Promise.all([
       prisma.order.aggregate({
@@ -60,7 +61,10 @@ async function loadDashboard() {
     .map((g) => {
       const variant = variantMap.get(g.productVariantId)
       const product = variant?.product
-      const tr = product?.translations?.find((x) => x.locale === 'en') || product?.translations?.[0]
+      const tr =
+        product?.translations?.find((x) => x.locale === locale) ||
+        product?.translations?.find((x) => x.locale === 'en') ||
+        product?.translations?.[0]
       return {
         id: product?.id ?? g.productVariantId,
         name: tr?.name ?? 'Product',
@@ -84,7 +88,7 @@ async function loadDashboard() {
 export default async function AdminDashboard({ params }: AdminDashboardProps) {
   const { locale } = await params
   const t = await getTranslations('admin')
-  const data = await loadDashboard()
+  const data = await loadDashboard(locale)
 
   const stats = [
     {
@@ -132,17 +136,17 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
 
   return (
     <AdminPageGate locale={locale} route="dashboard">
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <h1 className="text-2xl font-bold">{t('dashboard')}</h1>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {stats.map((stat, index) => {
             const Icon = stat.icon
             return (
-              <Card key={index}>
+              <Card key={index} className="min-w-0">
                 <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
                       <p className="text-sm text-gray-500">{stat.title}</p>
                       <p className="mt-1 text-2xl font-bold">{stat.value}</p>
                     </div>
@@ -156,8 +160,8 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
           })}
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card>
+        <div className="grid min-w-0 gap-6 lg:grid-cols-2">
+          <Card className="min-w-0">
             <CardHeader>
               <CardTitle>{recentTitle}</CardTitle>
             </CardHeader>
@@ -172,20 +176,20 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
                     <Link
                       key={order.id}
                       href={`/${locale}/admin/orders/${order.id}`}
-                      className="flex items-center justify-between rounded-lg border border-gray-200 p-4 hover:bg-gray-50"
+                      className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-gray-200 p-4 hover:bg-gray-50"
                     >
-                      <div>
-                        <p className="font-medium">{order.orderNumber}</p>
-                        <p className="text-sm text-gray-500">{order.customerName || '—'}</p>
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{order.orderNumber}</p>
+                        <p className="truncate text-sm text-gray-500">{order.customerName || '—'}</p>
                       </div>
-                      <div className="text-end">
+                      <div className="shrink-0 text-end">
                         <p className="font-bold">{formatPrice(Number(order.total), locale)}</p>
                         <span
                           className={`inline-block rounded-full px-2 py-0.5 text-xs ${
                             statusColors[order.status] ?? 'bg-gray-100 text-gray-800'
                           }`}
                         >
-                          {order.status}
+                          {orderStatusLabel(order.status, locale)}
                         </span>
                       </div>
                     </Link>
@@ -195,7 +199,7 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="min-w-0">
             <CardHeader>
               <CardTitle>{topTitle}</CardTitle>
             </CardHeader>
@@ -213,7 +217,7 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
                   data.topProducts.map((product) => (
                     <div
                       key={product.id}
-                      className="flex items-center gap-4 rounded-lg border border-gray-200 p-4"
+                      className="flex min-w-0 items-center gap-4 rounded-lg border border-gray-200 p-4"
                     >
                       <div className="h-12 w-12 shrink-0 overflow-hidden rounded bg-gray-100">
                         {product.imageUrl ? (
@@ -226,10 +230,10 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
                         ) : null}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium truncate">{product.name}</p>
+                        <p className="font-medium break-words">{product.name}</p>
                         <p className="text-sm text-gray-500">{salesLabel(product.sales)}</p>
                       </div>
-                      <p className="font-bold">{formatPrice(product.price, locale)}</p>
+                      <p className="shrink-0 font-bold">{formatPrice(product.price, locale)}</p>
                     </div>
                   ))
                 )}

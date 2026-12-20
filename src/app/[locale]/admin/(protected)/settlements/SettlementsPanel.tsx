@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Select } from '@/components/admin/ui'
 import { formatPrice } from '@/lib/utils'
+import { adminCopy } from '@/lib/admin-copy'
 
 type OrderRow = {
   id: string
@@ -21,13 +22,14 @@ type Settlement = {
   expectedAmount: number
   receivedAmount: number
   status: string
-  deliveryCompany: { nameEn: string }
+  deliveryCompany: { nameEn: string; nameAr: string; nameHe: string }
   createdAt: string
 }
 
 type Company = { id: string; nameEn: string; nameAr: string; nameHe: string }
 
 export function SettlementsPanel({ locale }: { locale: string }) {
+  const copy = adminCopy(locale)
   const [orders, setOrders] = useState<OrderRow[]>([])
   const [settlements, setSettlements] = useState<Settlement[]>([])
   const [companies, setCompanies] = useState<Company[]>([])
@@ -85,15 +87,14 @@ export function SettlementsPanel({ locale }: { locale: string }) {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Record collected cash</CardTitle>
+          <CardTitle>{copy.recordCollectedCash}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Handing a parcel to a courier is not collected cash. Record here when the courier
-            returns customer payment.
+            {copy.settlementsNote}
           </p>
           {codOrders.length === 0 ? (
-            <p className="text-muted-foreground">No pending cash collections.</p>
+            <p className="text-muted-foreground">{copy.noPendingCash}</p>
           ) : (
             codOrders.map((o) => (
               <div key={o.id} className="flex flex-wrap items-center gap-2 border-b py-2">
@@ -103,18 +104,18 @@ export function SettlementsPanel({ locale }: { locale: string }) {
                 <Input
                   type="number"
                   className="w-28"
-                  placeholder="Amount"
+                  placeholder={copy.amount}
                   value={recordAmount[o.id] || String(o.total)}
                   onChange={(e) =>
                     setRecordAmount({ ...recordAmount, [o.id]: e.target.value })
                   }
                 />
                 <Button size="sm" onClick={() => recordCash(o.id)}>
-                  Record collection
+                  {copy.recordCollection}
                 </Button>
                 <Link href={`/${locale}/admin/orders/${o.id}`}>
                   <Button size="sm" variant="ghost">
-                    View
+                    {copy.view}
                   </Button>
                 </Link>
               </div>
@@ -125,7 +126,7 @@ export function SettlementsPanel({ locale }: { locale: string }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Courier settlements</CardTitle>
+          <CardTitle>{copy.courierSettlements}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-wrap gap-2">
@@ -133,41 +134,41 @@ export function SettlementsPanel({ locale }: { locale: string }) {
               value={companyId}
               onChange={(e) => setCompanyId(e.target.value)}
               className="w-56"
-              placeholder="Delivery company"
+              placeholder={copy.deliveryCompany}
               options={companies.map((c) => ({
                 value: c.id,
-                label: locale === 'ar' ? c.nameAr : c.nameEn,
+                label: locale === 'ar' ? c.nameAr : locale === 'he' ? c.nameHe : c.nameEn,
               }))}
             />
             <Input
               type="number"
-              placeholder="Amount received from courier"
+              placeholder={copy.amountReceived}
               value={receivedAmount}
               onChange={(e) => setReceivedAmount(e.target.value)}
               className="w-56"
             />
             <Button onClick={createSettlement} disabled={!companyId}>
-              Create settlement batch
+              {copy.createSettlement}
             </Button>
           </div>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
-                <th className="py-2">Date</th>
-                <th>Company</th>
-                <th>Expected</th>
-                <th>Received</th>
-                <th>Status</th>
+                <th className="py-2">{copy.date}</th>
+                <th>{copy.company}</th>
+                <th>{copy.expected}</th>
+                <th>{copy.received}</th>
+                <th>{copy.status}</th>
               </tr>
             </thead>
             <tbody>
               {settlements.map((s) => (
                 <tr key={s.id} className="border-b">
                   <td className="py-2">{new Date(s.createdAt).toLocaleDateString(locale)}</td>
-                  <td>{s.deliveryCompany.nameEn}</td>
+                  <td>{locale === 'ar' ? s.deliveryCompany.nameAr : locale === 'he' ? s.deliveryCompany.nameHe : s.deliveryCompany.nameEn}</td>
                   <td>{formatPrice(s.expectedAmount, locale)}</td>
                   <td>{formatPrice(s.receivedAmount, locale)}</td>
-                  <td>{s.status}</td>
+                  <td>{s.status === 'PENDING' ? (locale === 'ar' ? 'قيد الانتظار' : locale === 'he' ? 'ממתין' : 'Pending') : s.status === 'SETTLED' ? (locale === 'ar' ? 'مسوّاة' : locale === 'he' ? 'הוסדר' : 'Settled') : s.status === 'DISPUTED' ? (locale === 'ar' ? 'متنازع عليها' : locale === 'he' ? 'במחלוקת' : 'Disputed') : s.status}</td>
                 </tr>
               ))}
             </tbody>

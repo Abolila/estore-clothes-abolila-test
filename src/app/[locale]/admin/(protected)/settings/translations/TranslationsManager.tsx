@@ -33,7 +33,9 @@ interface TranslationsManagerProps {
 
 export function TranslationsManager({
   initialData,
+  locale,
 }: TranslationsManagerProps) {
+  const L = (en: string, ar: string, he: string) => (locale === 'ar' ? ar : locale === 'he' ? he : en)
   const [data, setData] = useState(initialData)
   const [search, setSearch] = useState('')
   const [filterLocale, setFilterLocale] = useState<string>('all')
@@ -50,10 +52,10 @@ export function TranslationsManager({
   const router = useRouter()
 
   const localeOptions = [
-    { value: 'all', label: 'All Languages' },
-    { value: 'ar', label: 'Arabic (العربية)' },
-    { value: 'en', label: 'English' },
-    { value: 'he', label: 'Hebrew (עברית)' },
+    { value: 'all', label: L('All languages', 'كل اللغات', 'כל השפות') },
+    { value: 'ar', label: L('Arabic', 'العربية', 'ערבית') },
+    { value: 'en', label: L('English', 'الإنجليزية', 'אנגלית') },
+    { value: 'he', label: L('Hebrew', 'العبرية', 'עברית') },
   ]
 
   // Filter data
@@ -248,7 +250,7 @@ export function TranslationsManager({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <Input
-            placeholder="Search keys or values..."
+            placeholder={L('Search keys or values...', 'ابحث في المفاتيح أو القيم...', 'חיפוש מפתחות או ערכים...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             leftIcon={<Search className="h-4 w-4" />}
@@ -266,25 +268,25 @@ export function TranslationsManager({
           {bulkMode ? (
             <>
               <Button variant="outline" onClick={() => { setBulkMode(false); setBulkEdits({}) }}>
-                Cancel
+                {L('Cancel', 'إلغاء', 'ביטול')}
               </Button>
               <Button onClick={saveBulkEdits} leftIcon={<Save className="h-4 w-4" />}>
-                Save All Changes
+                {L('Save all changes', 'حفظ كل التغييرات', 'שמירת כל השינויים')}
               </Button>
             </>
           ) : (
             <>
               <Button variant="outline" onClick={() => setBulkMode(true)}>
-                Bulk Edit
+                {L('Bulk edit', 'تعديل جماعي', 'עריכה מרוכזת')}
               </Button>
               <Button variant="outline" onClick={handleImportClick} leftIcon={<Upload className="h-4 w-4" />}>
-                Import
+                {L('Import', 'استيراد', 'ייבוא')}
               </Button>
               <Button variant="outline" onClick={handleExport} leftIcon={<Download className="h-4 w-4" />}>
-                Export
+                {L('Export', 'تصدير', 'ייצוא')}
               </Button>
               <Button onClick={() => setShowAddModal(true)} leftIcon={<Plus className="h-4 w-4" />}>
-                Add Key
+                {L('Add key', 'إضافة مفتاح', 'הוספת מפתח')}
               </Button>
             </>
           )}
@@ -305,11 +307,11 @@ export function TranslationsManager({
           <thead className="bg-muted/50">
             <tr>
               <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
-                Key
+                {L('Key', 'المفتاح', 'מפתח')}
               </th>
               {(filterLocale === 'all' || filterLocale === 'en') && (
                 <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
-                  English
+                  {L('English', 'الإنجليزية', 'אנגלית')}
                 </th>
               )}
               {(filterLocale === 'all' || filterLocale === 'ar') && (
@@ -331,7 +333,7 @@ export function TranslationsManager({
             {filteredKeys.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
-                  No translations found
+                  {L('No translations found', 'لا توجد ترجمات', 'לא נמצאו תרגומים')}
                 </td>
               </tr>
             ) : (
@@ -434,33 +436,33 @@ export function TranslationsManager({
       <Modal
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
-        title="Add Translation Key"
+        title={L('Add translation key', 'إضافة مفتاح ترجمة', 'הוספת מפתח תרגום')}
         size="lg"
       >
         <div className="space-y-4">
           <Input
-            label="Translation Key"
-            placeholder="e.g., home.hero.title"
+            label={L('Translation key', 'مفتاح الترجمة', 'מפתח תרגום')}
+            placeholder="home.hero.title"
             value={newKey}
             onChange={(e) => setNewKey(e.target.value)}
-            helperText="Use dot notation for nested keys"
+            helperText={L('Use dot notation for nested keys', 'استخدم النقاط للمفاتيح المتداخلة', 'השתמשו בנקודות למפתחות מקוננים')}
           />
           
           <Input
-            label="English"
+            label={L('English', 'الإنجليزية', 'אנגלית')}
             value={newValues.en}
             onChange={(e) => setNewValues((v) => ({ ...v, en: e.target.value }))}
           />
           
           <Input
-            label="العربية (Arabic)"
+            label={L('Arabic', 'العربية', 'ערבית')}
             value={newValues.ar}
             onChange={(e) => setNewValues((v) => ({ ...v, ar: e.target.value }))}
             dir="rtl"
           />
           
           <Input
-            label="עברית (Hebrew)"
+            label={L('Hebrew', 'العبرية', 'עברית')}
             value={newValues.he}
             onChange={(e) => setNewValues((v) => ({ ...v, he: e.target.value }))}
             dir="rtl"
@@ -468,10 +470,10 @@ export function TranslationsManager({
 
           <div className="flex justify-end gap-3">
             <Button variant="outline" onClick={() => setShowAddModal(false)}>
-              Cancel
+              {L('Cancel', 'إلغاء', 'ביטול')}
             </Button>
             <Button onClick={addTranslation} disabled={!newKey.trim()}>
-              Add Translation
+              {L('Add translation', 'إضافة ترجمة', 'הוספת תרגום')}
             </Button>
           </div>
         </div>

@@ -5,7 +5,7 @@ export default async function MediaPage({ params }: { params: Promise<{ locale: 
   const { locale } = await params
   return (
     <AdminPageGate locale={locale} route="media">
-      <MediaClient />
+      <MediaClient locale={locale} />
     </AdminPageGate>
   )
 }
