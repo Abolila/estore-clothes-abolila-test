@@ -1,12 +1,12 @@
 /**
  * @fileoverview Admin header component with search and user menu
- * 
+ *
  * Features:
  * - Global search bar
  * - Language switcher
  * - User menu with logout
  * - Notifications (future)
- * 
+ *
  * @module components/admin/layout/Header
  */
 
@@ -63,11 +63,11 @@ export function Header({ locale, user, sidebarCollapsed, onMenuClick }: HeaderPr
   const [showSearch, setShowSearch] = useState(false)
   const [showUserMenu, setShowUserMenu] = useState(false)
   const [showLangMenu, setShowLangMenu] = useState(false)
-  
+
   const searchRef = useRef<HTMLDivElement>(null)
   const userMenuRef = useRef<HTMLDivElement>(null)
   const langMenuRef = useRef<HTMLDivElement>(null)
-  
+
   const router = useRouter()
   const pathname = usePathname()
   const t = useTranslations('common')
@@ -152,22 +152,22 @@ export function Header({ locale, user, sidebarCollapsed, onMenuClick }: HeaderPr
   return (
     <header
       className={cn(
-        'fixed top-0 end-0 z-30 flex h-16 items-center justify-between border-b bg-background px-4 transition-all duration-300',
-        sidebarCollapsed ? 'start-16' : 'start-64'
+        'fixed top-0 end-0 z-30 flex h-16 items-center justify-between gap-2 border-b bg-background px-3 sm:px-4 transition-all duration-300 print:hidden',
+        'start-0',
+        sidebarCollapsed ? 'lg:start-16' : 'lg:start-64'
       )}
     >
-      {/* Mobile menu button */}
       <Button
         variant="ghost"
         size="icon"
-        className="lg:hidden"
+        className="shrink-0 lg:hidden"
         onClick={onMenuClick}
+        aria-label={t('menu')}
       >
         <Menu className="h-5 w-5" />
       </Button>
 
-      {/* Global Search */}
-      <div ref={searchRef} className="relative flex-1 max-w-xl mx-4">
+      <div ref={searchRef} className="relative hidden min-w-0 flex-1 max-w-xl md:block">
         <Input
           placeholder={t('search') + '...'}
           value={searchQuery}
@@ -180,9 +180,8 @@ export function Header({ locale, user, sidebarCollapsed, onMenuClick }: HeaderPr
           className="w-full"
         />
 
-        {/* Search Results Dropdown */}
         {showSearch && searchResults.length > 0 && (
-          <div className="absolute top-full mt-2 w-full rounded-lg border bg-background shadow-lg">
+          <div className="absolute top-full z-50 mt-2 w-full rounded-lg border bg-background shadow-lg">
             {searchResults.map((result) => (
               <button
                 key={`${result.type}-${result.id}`}
@@ -204,15 +203,12 @@ export function Header({ locale, user, sidebarCollapsed, onMenuClick }: HeaderPr
         )}
       </div>
 
-      {/* Right side controls */}
-      <div className="flex items-center gap-2">
-        {/* Notifications */}
+      <div className="ms-auto flex items-center gap-1 sm:gap-2">
         <Button variant="ghost" size="icon" className="relative">
           <Bell className="h-5 w-5" />
           <span className="absolute end-1 top-1 h-2 w-2 rounded-full bg-destructive" />
         </Button>
 
-        {/* Language Switcher */}
         <div ref={langMenuRef} className="relative">
           <Button
             variant="ghost"
@@ -223,7 +219,7 @@ export function Header({ locale, user, sidebarCollapsed, onMenuClick }: HeaderPr
           </Button>
 
           {showLangMenu && (
-            <div className="absolute end-0 top-full mt-2 w-40 rounded-lg border bg-background shadow-lg">
+            <div className="absolute end-0 top-full z-50 mt-2 w-40 rounded-lg border bg-background shadow-lg">
               {LANGUAGES.map((lang) => (
                 <button
                   key={lang.code}
@@ -240,25 +236,24 @@ export function Header({ locale, user, sidebarCollapsed, onMenuClick }: HeaderPr
           )}
         </div>
 
-        {/* User Menu */}
         <div ref={userMenuRef} className="relative">
           <button
-            className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-muted"
+            className="flex items-center gap-2 rounded-lg px-2 py-2 hover:bg-muted sm:px-3"
             onClick={() => setShowUserMenu(!showUserMenu)}
           >
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <User className="h-4 w-4" />
             </div>
-            <span className="hidden text-sm font-medium md:block">
+            <span className="hidden max-w-[10rem] truncate text-sm font-medium md:block">
               {user?.name || 'Admin'}
             </span>
           </button>
 
           {showUserMenu && (
-            <div className="absolute end-0 top-full mt-2 w-48 rounded-lg border bg-background shadow-lg">
+            <div className="absolute end-0 top-full z-50 mt-2 w-48 rounded-lg border bg-background shadow-lg">
               <div className="border-b px-4 py-3">
                 <p className="text-sm font-medium">{user?.name}</p>
-                <p className="text-xs text-muted-foreground">{user?.email}</p>
+                <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
               </div>
               <button
                 className="flex w-full items-center gap-2 px-4 py-2 text-sm text-destructive hover:bg-muted"

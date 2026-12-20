@@ -570,7 +570,10 @@
     "ai": "Local AI",
     "returns": "Returns",
     "stockAlerts": "Stock alerts",
-    "media": "Media & Social"
+    "media": "Media & Social",
+    "backToStore": "Back to store",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar"
   },
   "lookbook": {
     "title": "Lookbook",

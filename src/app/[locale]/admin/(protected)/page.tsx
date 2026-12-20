@@ -135,7 +135,7 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
       <div className="space-y-6">
         <h1 className="text-2xl font-bold">{t('dashboard')}</h1>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {stats.map((stat, index) => {
             const Icon = stat.icon
             return (

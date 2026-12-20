@@ -569,7 +569,10 @@
     "ai": "الذكاء الاصطناعي المحلي",
     "returns": "المرتجعات",
     "stockAlerts": "تنبيهات المخزون",
-    "media": "الوسائط والسوشيال"
+    "media": "الوسائط والسوشيال",
+    "backToStore": "العودة للمتجر",
+    "collapseSidebar": "طي القائمة",
+    "expandSidebar": "توسيع القائمة"
   },
   "lookbook": {
     "title": "Lookbook",

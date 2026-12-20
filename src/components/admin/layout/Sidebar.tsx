@@ -4,7 +4,6 @@
 
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -26,7 +25,13 @@ import {
   PackageCheck,
   Truck,
   Wallet,
-  Building2, Undo2, Images, Bell } from 'lucide-react'
+  Building2,
+  Undo2,
+  Images,
+  Bell,
+  Store,
+  X,
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   canAccessAdminRoute,
@@ -45,15 +50,27 @@ export function Sidebar({
   locale,
   role,
   storeSettings = {},
+  collapsed,
+  mobileOpen,
+  onToggleCollapsed,
+  onNavigate,
+  onCloseMobile,
 }: {
   locale: string
   role: string
   storeSettings?: Record<string, string>
+  collapsed: boolean
+  mobileOpen: boolean
+  onToggleCollapsed: () => void
+  onNavigate: () => void
+  onCloseMobile: () => void
 }) {
   const brandName = storeDisplayName(storeSettings, locale)
-  const [collapsed, setCollapsed] = useState(false)
   const pathname = usePathname()
   const t = useTranslations('admin')
+  const tCommon = useTranslations('common')
+  const rtl = locale === 'ar' || locale === 'he'
+  const showLabels = !collapsed || mobileOpen
 
   const allNavItems = [
     { route: 'dashboard' as const, href: `/${locale}/admin`, icon: LayoutDashboard, labelKey: 'dashboard' },
@@ -85,37 +102,60 @@ export function Sidebar({
     return pathname.startsWith(href)
   }
 
+  const CollapseIcon = collapsed
+    ? rtl
+      ? ChevronLeft
+      : ChevronRight
+    : rtl
+      ? ChevronRight
+      : ChevronLeft
+
   return (
     <aside
       className={cn(
-        'fixed inset-y-0 start-0 z-40 flex flex-col border-e bg-card transition-all duration-300',
-        collapsed ? 'w-16' : 'w-64'
+        'fixed inset-y-0 start-0 z-50 flex flex-col border-e bg-card transition-all duration-300 print:hidden',
+        showLabels ? 'w-64' : 'w-16',
+        mobileOpen ? 'flex' : 'hidden lg:flex'
       )}
     >
-      <div className="flex h-16 items-center justify-between border-b px-4">
-        {!collapsed && (
-          <Link href={`/${locale}/admin`} className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+      <div className="flex h-16 items-center justify-between gap-2 border-b px-3">
+        {showLabels ? (
+          <Link href={`/${locale}/admin`} className="flex min-w-0 items-center gap-2" onClick={onNavigate}>
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Tag className="h-5 w-5" />
             </div>
-            <span className="text-lg font-bold">{brandName}</span>
+            <span className="truncate text-lg font-bold">{brandName}</span>
+          </Link>
+        ) : (
+          <Link
+            href={`/${locale}/admin`}
+            className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+            onClick={onNavigate}
+            aria-label={brandName}
+          >
+            <Tag className="h-5 w-5" />
           </Link>
         )}
         <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="rounded-lg p-2 hover:bg-muted"
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          type="button"
+          onClick={onToggleCollapsed}
+          className="hidden rounded-lg p-2 hover:bg-muted lg:inline-flex"
+          aria-label={collapsed ? t('expandSidebar') : t('collapseSidebar')}
         >
-          {collapsed ? (
-            <ChevronRight className="h-5 w-5" />
-          ) : (
-            <ChevronLeft className="h-5 w-5" />
-          )}
+          <CollapseIcon className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={onCloseMobile}
+          className="rounded-lg p-2 hover:bg-muted lg:hidden"
+          aria-label={tCommon('close')}
+        >
+          <X className="h-5 w-5" />
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto p-4">
-        <ul className="space-y-2">
+      <nav className="flex-1 overflow-y-auto p-3">
+        <ul className="space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon
             const active = isActive(item.href)
@@ -131,17 +171,18 @@ export function Sidebar({
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  onClick={onNavigate}
                   className={cn(
-                    'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                    'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                     active
                       ? 'bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                    collapsed && 'justify-center px-2'
+                    !showLabels && 'justify-center px-2'
                   )}
-                  title={collapsed ? label : undefined}
+                  title={!showLabels ? label : undefined}
                 >
                   <Icon className="h-5 w-5 shrink-0" />
-                  {!collapsed && <span className="flex-1">{label}</span>}
+                  {showLabels ? <span className="flex-1 truncate">{label}</span> : null}
                 </Link>
               </li>
             )
@@ -149,10 +190,24 @@ export function Sidebar({
         </ul>
       </nav>
 
-      <div className="border-t p-4">
-        {!collapsed && (
-          <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} {brandName}</p>
-        )}
+      <div className="border-t p-3">
+        <Link
+          href={`/${locale}`}
+          onClick={onNavigate}
+          className={cn(
+            'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground',
+            !showLabels && 'justify-center px-2'
+          )}
+          title={!showLabels ? t('backToStore') : undefined}
+        >
+          <Store className="h-5 w-5 shrink-0" />
+          {showLabels ? <span>{t('backToStore')}</span> : null}
+        </Link>
+        {showLabels ? (
+          <p className="mt-2 px-3 text-xs text-muted-foreground">
+            © {new Date().getFullYear()} {brandName}
+          </p>
+        ) : null}
       </div>
     </aside>
   )

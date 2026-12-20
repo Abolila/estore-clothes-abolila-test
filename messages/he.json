@@ -569,7 +569,10 @@
     "ai": "בינה מלאכותית מקומית",
     "returns": "החזרות",
     "stockAlerts": "התראות מלאי",
-    "media": "מדיה ורשתות"
+    "media": "מדיה ורשתות",
+    "backToStore": "חזרה לחנות",
+    "collapseSidebar": "כווץ תפריט",
+    "expandSidebar": "הרחב תפריט"
   },
   "lookbook": {
     "title": "לוקבוק",
