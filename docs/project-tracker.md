@@ -6,7 +6,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 
 ## Sales optimization (20 Dec 2026) — purchase path
 
-- Branch `cursor/sales-optimization-5574` from `main` @ `9a5e9a1`. PR against `main`; not merged.
+- **PR #46** from `cursor/sales-optimization-5574` @ `be7a862` against `main` @ `9a5e9a1`. Not merged. Live app updates only after merge.
 - Homepage has a visible search field. Sale, campaign, and offer-marquee links open the matching catalog filter. Coupon cards can copy the code.
 - Outfit look totals add numeric prices. Look #1 on the default Women / Casual / Classic outfit is ₪703.00 (₪301 + ₪225 + ₪177).
 - Arabic and Hebrew product titles, descriptions, specification values, demo color names, breadcrumb Home, and cart line names use the shopper locale. Sale discount labels follow the same locale.
