@@ -18,6 +18,17 @@ type OrtModule = typeof import("onnxruntime-node");
 type Session = import("onnxruntime-node").InferenceSession;
 
 let sessionPromise: Promise<Session> | null = null;
+/** onnxruntime-node CLIP runs are not safe concurrently, and default thread pools drift. */
+let embedQueue: Promise<unknown> = Promise.resolve();
+
+function enqueueEmbed<T>(task: () => Promise<T>): Promise<T> {
+  const run = embedQueue.then(task, task);
+  embedQueue = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
 
 export function visualSearchModelPresent(): boolean {
   return existsSync(visualSearchModelPath());
@@ -42,7 +53,12 @@ async function getSession(): Promise<Session> {
         );
       }
       const ort = await loadOrt();
-      return ort.InferenceSession.create(modelPath);
+      // Single-threaded sequential CPU: default pools made the same JPEG embed differently.
+      return ort.InferenceSession.create(modelPath, {
+        intraOpNumThreads: 1,
+        interOpNumThreads: 1,
+        executionMode: "sequential",
+      });
     })().catch((err) => {
       sessionPromise = null;
       throw err;
@@ -110,20 +126,25 @@ function l2Normalize(values: Float32Array | number[]): number[] {
 }
 
 export async function embedImageBuffer(buffer: Buffer): Promise<number[]> {
-  const pixels = await preprocessClipImage(buffer);
-  const ort = await loadOrt();
-  const session = await getSession();
-  const tensor = new ort.Tensor("float32", pixels, [1, 3, SIZE, SIZE]);
-  const result = await session.run({ pixel_values: tensor });
-  const embeds = result.image_embeds;
-  if (!embeds) {
-    throw new Error("CLIP session did not return image_embeds");
-  }
-  const data = embeds.data as Float32Array;
-  if (data.length !== VISUAL_SEARCH_DIM) {
-    throw new Error(`Unexpected CLIP dim ${data.length}`);
-  }
-  return l2Normalize(data);
+  return enqueueEmbed(async () => {
+    const pixels = await preprocessClipImage(buffer);
+    const ort = await loadOrt();
+    const session = await getSession();
+    const input = Float32Array.from(pixels);
+    const tensor = new ort.Tensor("float32", input, [1, 3, SIZE, SIZE]);
+    const result = await session.run({ pixel_values: tensor });
+    const embeds = result.image_embeds;
+    if (!embeds) {
+      throw new Error("CLIP session did not return image_embeds");
+    }
+    const raw = embeds.data as Float32Array;
+    if (raw.length !== VISUAL_SEARCH_DIM) {
+      throw new Error(`Unexpected CLIP dim ${raw.length}`);
+    }
+    const data = new Float32Array(raw.length);
+    data.set(raw);
+    return l2Normalize(data);
+  });
 }
 
 export function cosineSimilarity(a: number[], b: number[]): number {

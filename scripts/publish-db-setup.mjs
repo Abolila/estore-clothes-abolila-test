@@ -49,7 +49,7 @@ try {
 try {
   console.log("publish-db-setup: ensuring local CLIP model + catalog embeddings");
   execSync("node scripts/ensure-visual-search-model.mjs", { stdio: "inherit" });
-  execSync("pnpm visual-search:seed", {
+  execSync("pnpm visual-search:seed -- --force", {
     stdio: "inherit",
     env: { ...process.env, ALLOW_DEMO_SEED: "true" },
   });
