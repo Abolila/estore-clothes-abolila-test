@@ -9,6 +9,7 @@ version: 2
 active:
   upscale: realesrgan-x4plus-anime
   background: rembg-u2net
+  embed: clip-vit-b32-vision
 
 models:
   - id: pillow-lanczos
@@ -67,3 +68,15 @@ models:
     checksum_sha256: 58425bdf2a28df7109aeefdc94d1b7366eac85414f6cd6f2fba41259f9d3307f
     optional: true
     description_en: Anime video v3 upscaler for animated WebP/GIF frames exported as stills.
+
+  - id: clip-vit-b32-vision
+    name: CLIP ViT-B/32 vision
+    capability: embed
+    backend: onnx
+    origin: openai/clip-vit-base-patch32 (Xenova ONNX)
+    license: MIT
+    path: models/clip-vit-b32-vision.onnx
+    checksum_sha256: 583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299
+    optional: false
+    description_en: Local CLIP vision encoder for photo similarity search. Never downloaded at query time.
+    description_ar: مشفّر CLIP محلي للبحث بالصورة. لا يُحمَّل أثناء الطلب.

@@ -1,8 +1,17 @@
 # AboLila — status
 
-Updated: 18 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**.
+Updated: 20 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
+
+## AS-43 (20 Dec 2026) — Local photo similarity search
+
+- Search by photo: upload or camera on `/search` + header camera. Results are similar catalog products.
+- Local CLIP ViT-B/32 vision ONNX (`clip-vit-b32-vision`, MIT). Inference is offline (`IMAGE_AI_OFFLINE`); no cloud API at query time.
+- Download: `pnpm image-ai:models` (now includes CLIP) or `pnpm visual-search:model`. Seed: `pnpm visual-search:seed` (300 catalog embeddings).
+- Storefront uses `onnxruntime-node` against the same weights; image-ai also exposes `POST /api/embed`.
+- i18n ar/en/he + RTL. Verified: `pnpm build`, `pnpm test:store`, Playwright upload on en/ar/he.
+- Try: `/en/search` → Upload photo; header camera → `/en/search?photo=1`.
 
 ## AS-39 (18 Dec 2026) — Missing local model weights ✅ merged
 

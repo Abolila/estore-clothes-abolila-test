@@ -65,9 +65,10 @@ model Product {
 
   category        Category?               @relation(fields: [categoryId], references: [id])
   translations    ProductTranslation[]
-  variants        ProductVariant[]
-  images          ProductImage[]
-  attributeValues ProductAttributeValue[]
+  variants          ProductVariant[]
+  images            ProductImage[]
+  attributeValues   ProductAttributeValue[]
+  visualEmbeddings  ProductVisualEmbedding[]
 
   @@index([outfitSlot])
   @@index([gender])
@@ -484,6 +485,23 @@ model ProductImage {
 
   @@index([productId])
   @@map("product_images")
+}
+
+model ProductVisualEmbedding {
+  id        String   @id @default(cuid())
+  productId String
+  imageUrl  String
+  modelId   String
+  dim       Int
+  vector    Float[]
+  updatedAt DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, imageUrl, modelId])
+  @@index([productId])
+  @@index([modelId])
+  @@map("product_visual_embeddings")
 }
 
 model Translation {

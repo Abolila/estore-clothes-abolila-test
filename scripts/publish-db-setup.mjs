@@ -46,4 +46,18 @@ try {
   );
 }
 
+try {
+  console.log("publish-db-setup: ensuring local CLIP model + catalog embeddings");
+  execSync("node scripts/ensure-visual-search-model.mjs", { stdio: "inherit" });
+  execSync("pnpm visual-search:seed", {
+    stdio: "inherit",
+    env: { ...process.env, ALLOW_DEMO_SEED: "true" },
+  });
+} catch (err) {
+  console.warn(
+    "publish-db-setup: visual search seed failed (non-fatal)",
+    String(err?.message || err).slice(0, 200),
+  );
+}
+
 console.log("publish-db-setup: done");

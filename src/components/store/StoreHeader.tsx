@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Menu, Search, User, X, Heart, ShoppingCart } from "lucide-react";
+import { Menu, Search, User, X, Heart, ShoppingCart, Camera } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/store/language-switcher";
 import { useCart } from "@/lib/cart-context";
@@ -122,6 +122,13 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
             >
               <Search className="h-5 w-5" aria-hidden="true" />
             </Link>
+            <Link
+              href={`/${locale}/search?photo=1`}
+              className={iconLinkClass}
+              aria-label={tCommon("searchByPhoto")}
+            >
+              <Camera className="h-5 w-5" aria-hidden="true" />
+            </Link>
             <LanguageSwitcher currentLocale={locale} />
             <Link
               href={`/${locale}/wishlist`}
@@ -221,6 +228,13 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
                 className={drawerLinkClass}
               >
                 {tCommon("search")}
+              </Link>
+              <Link
+                href={`/${locale}/search?photo=1`}
+                onClick={closeMobile}
+                className={drawerLinkClass}
+              >
+                {tCommon("searchByPhoto")}
               </Link>
               <Link
                 href={`/${locale}/cart`}

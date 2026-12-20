@@ -4,6 +4,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/lib/i18n.ts");
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["onnxruntime-node", "sharp"],
   // Safety net: old/bookmark links like /en/men → /en/category/men
   async redirects() {
     const locales = ["ar", "en", "he"];

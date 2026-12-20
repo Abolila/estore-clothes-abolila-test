@@ -6,6 +6,7 @@ import { normalizeArabic } from '@/lib/utils';
 import ProductCard from '@/components/product/ProductCard';
 import FilterSidebar from '@/components/filters/FilterSidebar';
 import SearchPageClient from './SearchPageClient';
+import VisualSearchPanel from '@/components/search/VisualSearchPanel';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +18,7 @@ type SearchFilters = {
   maxPrice?: string;
   size?: string;
   color?: string;
+  photo?: string;
 };
 
 interface Props {
@@ -180,12 +182,17 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const query = resolvedSearchParams.q || '';
   const tCatalog = await getTranslations('catalog');
 
+  const photoFocus = resolvedSearchParams.photo === '1';
+
   if (!query) {
     return (
       <div className="container mx-auto px-4 py-16 text-center">
         <h1 className="font-display text-3xl mb-4">{tCatalog('searchTitle')}</h1>
         <p className="text-primary-500 mb-8">{tCatalog('searchHint')}</p>
         <SearchPageClient locale={locale} />
+        <div className="text-start">
+          <VisualSearchPanel locale={locale} autoFocus={photoFocus} />
+        </div>
       </div>
     );
   }
@@ -201,6 +208,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
       <section className="bg-primary-50 py-8 md:py-12">
         <div className="container mx-auto px-4">
           <SearchPageClient locale={locale} initialQuery={query} />
+          <VisualSearchPanel locale={locale} autoFocus={photoFocus} />
           <p className="text-primary-500 mt-4">
             {total > 0
               ? tCatalog('found', { total, query })

@@ -33,6 +33,11 @@ def u2net_onnx_path() -> Path:
     return models_dir() / "u2net.onnx"
 
 
+def clip_onnx_path() -> Path:
+    """Canonical path for CLIP vision embeddings used by photo search."""
+    return models_dir() / "clip-vit-b32-vision.onnx"
+
+
 def require_local_file(path: Path, label: str) -> Path:
     resolved = path.expanduser().resolve()
     if not resolved.is_file():

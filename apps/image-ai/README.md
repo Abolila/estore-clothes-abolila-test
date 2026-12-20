@@ -21,7 +21,7 @@ Image processing service for e-commerce product photos. Built with FastAPI and P
 Inference never downloads models when `IMAGE_AI_OFFLINE=1` (default).
 
 ```bash
-# From repo root — required u2net (~168MB) + optional Real-ESRGAN
+# From repo root — required u2net + CLIP vision (~250MB) + optional Real-ESRGAN
 pnpm image-ai:models
 pnpm image-ai:models:verify
 pnpm image-ai:smoke

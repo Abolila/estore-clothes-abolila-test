@@ -79,6 +79,19 @@
       "required": false,
       "updateId": "realesr-animevideov3",
       "checksumSha256": "58425bdf2a28df7109aeefdc94d1b7366eac85414f6cd6f2fba41259f9d3307f"
+    },
+    {
+      "id": "clip-vit-b32-vision",
+      "name": "CLIP ViT-B/32 vision",
+      "purpose": "visual_search",
+      "engine": "onnx",
+      "file": "clip-vit-b32-vision.onnx",
+      "path": "apps/image-ai/models/clip-vit-b32-vision.onnx",
+      "active": true,
+      "cpuOnly": true,
+      "required": true,
+      "updateId": "clip-vit-b32-vision",
+      "checksumSha256": "583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299"
     }
   ],
   "variationPresets": [

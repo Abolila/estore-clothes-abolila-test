@@ -26,6 +26,7 @@ const customerPaths = (loc) => [
   `/${loc}/wishlist`,
   `/${loc}/search`,
   `/${loc}/search?q=shirt`,
+  `/${loc}/search?photo=1`,
   `/${loc}/returns`,
   `/${loc}/contact`,
   `/${loc}/privacy`,
