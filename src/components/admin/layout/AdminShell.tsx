@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
 import { cn } from '@/lib/utils'
+import { storeDisplayName } from '@/lib/delivery'
 
 export function AdminShell({
   locale,
@@ -24,6 +25,7 @@ export function AdminShell({
   children: React.ReactNode
 }) {
   const tCommon = useTranslations('common')
+  const brandName = storeDisplayName(storeSettings || {}, locale)
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -69,6 +71,7 @@ export function AdminShell({
       <Header
         locale={locale}
         user={user}
+        brandName={brandName}
         sidebarCollapsed={collapsed}
         onMenuClick={() => setMobileOpen(true)}
       />

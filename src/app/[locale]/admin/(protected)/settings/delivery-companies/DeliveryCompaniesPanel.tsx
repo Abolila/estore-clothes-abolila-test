@@ -24,6 +24,7 @@ const emptyForm = {
 }
 
 export function DeliveryCompaniesPanel({ locale }: { locale: string }) {
+  const L = (en: string, ar: string, he: string) => (locale === 'ar' ? ar : locale === 'he' ? he : en)
   const [companies, setCompanies] = useState<Company[]>([])
   const [form, setForm] = useState(emptyForm)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -80,27 +81,27 @@ export function DeliveryCompaniesPanel({ locale }: { locale: string }) {
       <Card>
         <CardHeader>
           <CardTitle>
-            {editingId ? 'Edit delivery company' : 'Add delivery company'}
+            {editingId ? L('Edit delivery company', 'تعديل شركة التوصيل', 'עריכת חברת משלוח') : L('Add delivery company', 'إضافة شركة توصيل', 'הוספת חברת משלוח')}
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <Input
-            label="Name (Arabic)"
+            label={L('Name (Arabic)', 'الاسم (عربي)', 'שם (ערבית)')}
             value={form.nameAr}
             onChange={(e) => setForm({ ...form, nameAr: e.target.value })}
           />
           <Input
-            label="Name (English)"
+            label={L('Name (English)', 'الاسم (إنجليزي)', 'שם (אנגלית)')}
             value={form.nameEn}
             onChange={(e) => setForm({ ...form, nameEn: e.target.value })}
           />
           <Input
-            label="Name (Hebrew)"
+            label={L('Name (Hebrew)', 'الاسم (عبري)', 'שם (עברית)')}
             value={form.nameHe}
             onChange={(e) => setForm({ ...form, nameHe: e.target.value })}
           />
           <Input
-            label="Fee per parcel"
+            label={L('Fee per parcel', 'الرسوم لكل طرد', 'עמלה לחבילה')}
             type="number"
             min={0}
             step={0.01}
@@ -108,7 +109,7 @@ export function DeliveryCompaniesPanel({ locale }: { locale: string }) {
             onChange={(e) => setForm({ ...form, fee: Number(e.target.value) })}
           />
           <Input
-            label="Notes"
+            label={L('Notes', 'ملاحظات', 'הערות')}
             value={form.notes}
             onChange={(e) => setForm({ ...form, notes: e.target.value })}
             className="md:col-span-2"
@@ -119,11 +120,11 @@ export function DeliveryCompaniesPanel({ locale }: { locale: string }) {
               checked={form.isActive}
               onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
             />
-            Active (available for assignment)
+            {L('Active (available for assignment)', 'نشطة (متاحة للتعيين)', 'פעילה (זמינה לשיבוץ)')}
           </label>
           <div className="flex gap-2 md:col-span-2">
             <Button onClick={save} disabled={saving || !form.nameAr || !form.nameEn}>
-              {editingId ? 'Update' : 'Create'}
+              {editingId ? L('Update', 'تحديث', 'עדכון') : L('Create', 'إنشاء', 'יצירה')}
             </Button>
             {editingId && (
               <Button
@@ -133,7 +134,7 @@ export function DeliveryCompaniesPanel({ locale }: { locale: string }) {
                   setForm(emptyForm)
                 }}
               >
-                Cancel
+                {L('Cancel', 'إلغاء', 'ביטול')}
               </Button>
             )}
           </div>
@@ -142,19 +143,19 @@ export function DeliveryCompaniesPanel({ locale }: { locale: string }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Companies</CardTitle>
+          <CardTitle>{L('Companies', 'الشركات', 'חברות')}</CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <p className="text-muted-foreground">Loading…</p>
+            <p className="text-muted-foreground">{L('Loading…', 'جاري التحميل…', 'טוען…')}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b text-left text-muted-foreground">
-                    <th className="py-2">Name</th>
-                    <th>Fee</th>
-                    <th>Active</th>
+                    <th className="py-2">{L('Name', 'الاسم', 'שם')}</th>
+                    <th>{L('Fee', 'الرسوم', 'עמלה')}</th>
+                    <th>{L('Active', 'نشطة', 'פעילה')}</th>
                     <th />
                   </tr>
                 </thead>
@@ -165,10 +166,10 @@ export function DeliveryCompaniesPanel({ locale }: { locale: string }) {
                         {locale === 'ar' ? c.nameAr : locale === 'he' ? c.nameHe : c.nameEn}
                       </td>
                       <td>{c.fee}</td>
-                      <td>{c.isActive ? 'Yes' : 'No'}</td>
+                      <td>{c.isActive ? L('Yes', 'نعم', 'כן') : L('No', 'لا', 'לא')}</td>
                       <td>
                         <Button size="sm" variant="outline" onClick={() => startEdit(c)}>
-                          Edit
+                          {L('Edit', 'تعديل', 'עריכה')}
                         </Button>
                       </td>
                     </tr>

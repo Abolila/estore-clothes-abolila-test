@@ -8,7 +8,6 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
@@ -21,7 +20,17 @@ import {
   MapPin,
 } from 'lucide-react'
 import { Button, Input, Badge } from '@/components/admin/ui'
-import { formatPrice, formatDate, ORDER_STATUSES } from '@/lib/utils'
+import { formatPrice, formatDate } from '@/lib/utils'
+import { adminCopy, fillCopy, itemCountLabel, orderStatusLabel, placeLabel } from '@/lib/admin-copy'
+
+function normalizeAdminDate(value: string): string {
+  const trimmed = value.trim()
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed
+  const match = trimmed.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/)
+  if (!match) return ''
+  const [, day, month, year] = match
+  return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+}
 
 interface Order {
   id: string
@@ -64,7 +73,7 @@ export function OrdersTable({
   const [isPending, startTransition] = useTransition()
 
   const router = useRouter()
-  const t = useTranslations('orders')
+  const copy = adminCopy(locale)
 
   const handleSearch = () => {
     const params = new URLSearchParams()
@@ -118,7 +127,7 @@ export function OrdersTable({
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex flex-1 items-center gap-2">
           <Input
-            placeholder={t('searchOrders')}
+            placeholder={copy.searchOrders}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -126,34 +135,47 @@ export function OrdersTable({
             className="max-w-xs"
           />
           <Button variant="outline" onClick={handleSearch}>
-            Search
+            {copy.search}
           </Button>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Input
-            type="date"
-            className="w-40"
-            onChange={(e) => {
-              const params = new URLSearchParams()
-              if (search) params.set('search', search)
-              if (currentStatus !== 'ALL') params.set('status', currentStatus)
-              if (e.target.value) params.set('dateFrom', e.target.value)
-              router.push(`/${locale}/admin/orders?${params}`)
-            }}
-          />
-          <span className="text-muted-foreground">to</span>
-          <Input
-            type="date"
-            className="w-40"
-            onChange={(e) => {
-              const params = new URLSearchParams()
-              if (search) params.set('search', search)
-              if (currentStatus !== 'ALL') params.set('status', currentStatus)
-              if (e.target.value) params.set('dateTo', e.target.value)
-              router.push(`/${locale}/admin/orders?${params}`)
-            }}
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-2 text-sm">
+            <span className="text-muted-foreground">{copy.dateFrom}</span>
+            <Input
+              type="text"
+              inputMode="numeric"
+              placeholder={copy.datePlaceholder}
+              lang={locale}
+              className="w-36"
+              onBlur={(e) => {
+                const value = normalizeAdminDate(e.target.value)
+                const params = new URLSearchParams()
+                if (search) params.set('search', search)
+                if (currentStatus !== 'ALL') params.set('status', currentStatus)
+                if (value) params.set('dateFrom', value)
+                router.push(`/${locale}/admin/orders?${params}`)
+              }}
+            />
+          </label>
+          <span className="text-muted-foreground">{copy.dateTo}</span>
+          <label className="flex items-center gap-2 text-sm">
+            <Input
+              type="text"
+              inputMode="numeric"
+              placeholder={copy.datePlaceholder}
+              lang={locale}
+              className="w-36"
+              onBlur={(e) => {
+                const value = normalizeAdminDate(e.target.value)
+                const params = new URLSearchParams()
+                if (search) params.set('search', search)
+                if (currentStatus !== 'ALL') params.set('status', currentStatus)
+                if (value) params.set('dateTo', value)
+                router.push(`/${locale}/admin/orders?${params}`)
+              }}
+            />
+          </label>
         </div>
       </div>
 
@@ -161,7 +183,7 @@ export function OrdersTable({
       <div className="space-y-3">
         {orders.length === 0 ? (
           <div className="rounded-lg border p-8 text-center text-muted-foreground">
-            No orders found
+            {copy.noOrders}
           </div>
         ) : (
           orders.map((order) => {
@@ -216,11 +238,11 @@ export function OrdersTable({
                           {order.orderNumber}
                         </Link>
                         <Badge variant={getStatusBadgeVariant(order.status) as 'default' | 'secondary' | 'destructive' | 'success' | 'warning' | 'info'}>
-                          {ORDER_STATUSES[order.status as keyof typeof ORDER_STATUSES]?.label || order.status}
+                          {orderStatusLabel(order.status, locale)}
                         </Badge>
                       </div>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {formatDate(order.createdAt, locale)} • {itemCount} items
+                        {formatDate(order.createdAt, locale)} • {itemCountLabel(itemCount, locale)}
                       </p>
                     </div>
                   </div>
@@ -234,7 +256,7 @@ export function OrdersTable({
                     </div>
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <MapPin className="h-3 w-3" />
-                      {order.shippingCity}
+                      {placeLabel(order.shippingCity, locale)}
                     </div>
                   </div>
 
@@ -245,7 +267,7 @@ export function OrdersTable({
                         {formatPrice(order.total, locale)}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {order.paymentMethod}
+                        {order.paymentMethod === 'COD' ? copy.cod : order.paymentMethod}
                       </p>
                     </div>
 
@@ -256,7 +278,7 @@ export function OrdersTable({
                           onClick={() => handleQuickStatusChange(order.id, nextStatus)}
                           disabled={isPending}
                         >
-                          → {ORDER_STATUSES[nextStatus as keyof typeof ORDER_STATUSES]?.label}
+                          → {orderStatusLabel(nextStatus, locale)}
                         </Button>
                       )}
                       <Link href={`/${locale}/admin/orders/${order.id}`}>
@@ -282,7 +304,7 @@ export function OrdersTable({
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
-            Page {page} of {totalPages}
+            {fillCopy(copy.pageOf, { page, total: totalPages })}
           </p>
           <div className="flex items-center gap-2">
             <Button

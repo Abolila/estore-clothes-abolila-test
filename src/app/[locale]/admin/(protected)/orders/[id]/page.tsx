@@ -14,7 +14,8 @@
 
 import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/db'
-import { formatPrice, formatDate, ORDER_STATUSES } from '@/lib/utils'
+import { formatPrice, formatDate } from '@/lib/utils'
+import { adminCopy, orderStatusLabel } from '@/lib/admin-copy'
 import { Card, CardHeader, CardTitle, CardContent, Badge, Button } from '@/components/admin/ui'
 import { OrderStatusButtons } from './OrderStatusButtons'
 import { OrderInvoiceAdjust } from '@/components/admin/orders/OrderInvoiceAdjust'
@@ -159,7 +160,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                   variant={order.status.toLowerCase() as 'default'}
                 className="text-sm"
               >
-                {ORDER_STATUSES[order.status as keyof typeof ORDER_STATUSES]?.label || order.status}
+                {orderStatusLabel(order.status, locale)}
               </Badge>
             </div>
             <p className="text-muted-foreground">
@@ -281,13 +282,12 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                {ORDER_STATUSES[order.status as keyof typeof ORDER_STATUSES]?.label ||
-                  order.status}{' '}
+                {orderStatusLabel(order.status, locale)}{' '}
                 · {formatDate(order.createdAt, locale)}
               </p>
               <p className="mt-2 text-sm">
                 {locale === 'ar'
-                  ? 'الدفع: نقداً عند الاستلام (AboLila / أبوليلى / אבוליילי)'
+                  ? 'الدفع: نقداً عند الاستلام (أبوليلى)'
                   : locale === 'he'
                     ? 'תשלום: מזומן במסירה (אבוליילי)'
                     : 'Payment: Cash on delivery (AboLila)'}
@@ -338,7 +338,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
           {/* Delivery Info */}
           <Card>
             <CardHeader>
-              <CardTitle>Delivery</CardTitle>
+              <CardTitle>{locale === 'ar' ? 'التوصيل' : locale === 'he' ? 'משלוח' : 'Delivery'}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-center gap-2 text-sm">
@@ -357,14 +357,14 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
           {/* Payment Info */}
           <Card>
             <CardHeader>
-              <CardTitle>Payment</CardTitle>
+              <CardTitle>{locale === 'ar' ? 'الدفع' : locale === 'he' ? 'תשלום' : 'Payment'}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Method</span>
-                <span>{order.paymentMethod}</span>
+                <span className="text-muted-foreground">{locale === 'ar' ? 'الطريقة' : locale === 'he' ? 'אמצעי' : 'Method'}</span>
+                <span>{order.paymentMethod === 'COD' ? adminCopy(locale).cod : order.paymentMethod}</span>
               </div>
-              <Badge variant="success">COD</Badge>
+              <Badge variant="success">{adminCopy(locale).cod}</Badge>
             </CardContent>
           </Card>
 

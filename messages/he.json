@@ -551,6 +551,15 @@
     "loginSubtitle": "הזינו אימייל וסיסמה כדי להיכנס ללוח הבקרה",
     "invalidCredentials": "אימייל או סיסמה שגויים"
   },
+  "orders": {
+    "searchOrders": "חיפוש הזמנות"
+  },
+  "products": {
+    "name": "שם",
+    "active": "פעיל",
+    "draft": "טיוטה",
+    "archived": "בארכיון"
+  },
   "admin": {
     "dashboard": "לוח בקרה",
     "products": "מוצרים",

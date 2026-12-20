@@ -5,12 +5,13 @@ import { ShoppingCart, Package, Users, TrendingUp } from 'lucide-react'
 import { AdminPageGate } from '@/components/admin/AdminPageGate'
 import { prisma } from '@/lib/db'
 import { formatPrice } from '@/lib/utils'
+import { orderStatusLabel } from '@/lib/admin-copy'
 
 interface AdminDashboardProps {
   params: Promise<{ locale: string }>
 }
 
-async function loadDashboard() {
+async function loadDashboard(locale: string) {
   const [orderAgg, orderCount, productCount, customerCount, recentOrders, itemGroups] =
     await Promise.all([
       prisma.order.aggregate({
@@ -60,7 +61,10 @@ async function loadDashboard() {
     .map((g) => {
       const variant = variantMap.get(g.productVariantId)
       const product = variant?.product
-      const tr = product?.translations?.find((x) => x.locale === 'en') || product?.translations?.[0]
+      const tr =
+        product?.translations?.find((x) => x.locale === locale) ||
+        product?.translations?.find((x) => x.locale === 'en') ||
+        product?.translations?.[0]
       return {
         id: product?.id ?? g.productVariantId,
         name: tr?.name ?? 'Product',
@@ -84,7 +88,7 @@ async function loadDashboard() {
 export default async function AdminDashboard({ params }: AdminDashboardProps) {
   const { locale } = await params
   const t = await getTranslations('admin')
-  const data = await loadDashboard()
+  const data = await loadDashboard(locale)
 
   const stats = [
     {
@@ -144,7 +148,7 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-sm text-gray-500">{stat.title}</p>
-                      <p className="mt-1 truncate text-2xl font-bold">{stat.value}</p>
+                      <p className="mt-1 text-2xl font-bold">{stat.value}</p>
                     </div>
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
                       <Icon className="h-6 w-6 text-gray-600" />
@@ -185,7 +189,7 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
                             statusColors[order.status] ?? 'bg-gray-100 text-gray-800'
                           }`}
                         >
-                          {order.status}
+                          {orderStatusLabel(order.status, locale)}
                         </span>
                       </div>
                     </Link>
@@ -226,7 +230,7 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
                         ) : null}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium truncate">{product.name}</p>
+                        <p className="font-medium break-words">{product.name}</p>
                         <p className="text-sm text-gray-500">{salesLabel(product.sales)}</p>
                       </div>
                       <p className="shrink-0 font-bold">{formatPrice(product.price, locale)}</p>

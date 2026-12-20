@@ -9,6 +9,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button, Modal, Input } from '@/components/admin/ui'
+import { orderStatusLabel } from '@/lib/admin-copy'
 import {
   CheckCircle,
   Package,
@@ -32,18 +33,29 @@ const STATUS_WORKFLOW = {
   DELIVERED: ['RETURNED'],
 }
 
-const STATUS_CONFIG: Record<string, { label: string; icon: typeof CheckCircle; color: string }> = {
-  CONFIRMED: { label: 'Confirm Order', icon: CheckCircle, color: 'bg-indigo-600 hover:bg-indigo-700' },
-  PREPARING: { label: 'Start Preparing', icon: Package, color: 'bg-yellow-600 hover:bg-yellow-700' },
-  OUT_FOR_DELIVERY: { label: 'Send to Delivery', icon: Truck, color: 'bg-purple-600 hover:bg-purple-700' },
-  DELIVERED: { label: 'Mark Delivered', icon: Check, color: 'bg-green-600 hover:bg-green-700' },
-  CANCELLED: { label: 'Cancel Order', icon: XCircle, color: 'bg-red-600 hover:bg-red-700' },
-  RETURNED: { label: 'Process Return', icon: RotateCcw, color: 'bg-orange-600 hover:bg-orange-700' },
+const STATUS_CONFIG: Record<string, { icon: typeof CheckCircle; color: string }> = {
+  CONFIRMED: { icon: CheckCircle, color: 'bg-indigo-600 hover:bg-indigo-700' },
+  PREPARING: { icon: Package, color: 'bg-yellow-600 hover:bg-yellow-700' },
+  OUT_FOR_DELIVERY: { icon: Truck, color: 'bg-purple-600 hover:bg-purple-700' },
+  DELIVERED: { icon: Check, color: 'bg-green-600 hover:bg-green-700' },
+  CANCELLED: { icon: XCircle, color: 'bg-red-600 hover:bg-red-700' },
+  RETURNED: { icon: RotateCcw, color: 'bg-orange-600 hover:bg-orange-700' },
+}
+
+function actionLabel(status: string, locale: string) {
+  if (locale === 'ar') {
+    return ({ CONFIRMED: 'تأكيد الطلب', PREPARING: 'بدء التجهيز', OUT_FOR_DELIVERY: 'إرسال للتوصيل', DELIVERED: 'تعليم كمُسلَّم', CANCELLED: 'إلغاء الطلب', RETURNED: 'معالجة الإرجاع' } as Record<string, string>)[status] || orderStatusLabel(status, locale)
+  }
+  if (locale === 'he') {
+    return ({ CONFIRMED: 'אישור הזמנה', PREPARING: 'התחלת הכנה', OUT_FOR_DELIVERY: 'שליחה למשלוח', DELIVERED: 'סימון כנמסר', CANCELLED: 'ביטול הזמנה', RETURNED: 'טיפול בהחזרה' } as Record<string, string>)[status] || orderStatusLabel(status, locale)
+  }
+  return ({ CONFIRMED: 'Confirm Order', PREPARING: 'Start Preparing', OUT_FOR_DELIVERY: 'Send to Delivery', DELIVERED: 'Mark Delivered', CANCELLED: 'Cancel Order', RETURNED: 'Process Return' } as Record<string, string>)[status] || status
 }
 
 export function OrderStatusButtons({
   orderId,
   currentStatus,
+  locale,
 }: OrderStatusButtonsProps) {
   const [cancelModal, setCancelModal] = useState(false)
   const [cancelReason, setCancelReason] = useState('')
@@ -103,7 +115,7 @@ export function OrderStatusButtons({
   if (allowedStatuses.length === 0) {
     return (
       <div className="rounded-lg border bg-muted/50 p-4 text-center text-muted-foreground">
-        This order has reached its final status.
+        {locale === 'ar' ? 'وصل هذا الطلب إلى حالته النهائية.' : locale === 'he' ? 'ההזמנה הגיעה לסטטוס הסופי.' : 'This order has reached its final status.'}
       </div>
     )
   }
@@ -112,7 +124,7 @@ export function OrderStatusButtons({
     <>
       <div className="flex flex-wrap gap-3 rounded-lg border bg-card p-4">
         <span className="flex items-center text-sm text-muted-foreground">
-          Change status to:
+          {locale === 'ar' ? 'تغيير الحالة إلى:' : locale === 'he' ? 'שינוי סטטוס אל:' : 'Change status to:'}
         </span>
         {allowedStatuses.map((status) => {
           const config = STATUS_CONFIG[status]
@@ -130,7 +142,7 @@ export function OrderStatusButtons({
                 disabled={isPending}
                 leftIcon={<Icon className="h-4 w-4" />}
               >
-                {config.label}
+                {actionLabel(status, locale)}
               </Button>
             )
           }
@@ -145,7 +157,7 @@ export function OrderStatusButtons({
                 disabled={isPending}
                 leftIcon={<Icon className="h-4 w-4" />}
               >
-                {config.label}
+                {actionLabel(status, locale)}
               </Button>
             )
           }
@@ -159,7 +171,7 @@ export function OrderStatusButtons({
               isLoading={isPending}
               leftIcon={<Icon className="h-4 w-4" />}
             >
-              {config.label}
+              {actionLabel(status, locale)}
             </Button>
           )
         })}
@@ -169,30 +181,30 @@ export function OrderStatusButtons({
       <Modal
         isOpen={cancelModal}
         onClose={() => setCancelModal(false)}
-        title="Cancel Order"
+        title={actionLabel('CANCELLED', locale)}
         size="sm"
       >
         <div className="space-y-4">
           <p className="text-muted-foreground">
-            Please provide a reason for cancellation. This will be recorded in the order history.
+            {locale === 'ar' ? 'اكتب سبب الإلغاء. سيُحفظ في سجل الطلب.' : locale === 'he' ? 'ציינו סיבת ביטול. היא תישמר בהיסטוריית ההזמנה.' : 'Please provide a reason for cancellation. This will be recorded in the order history.'}
           </p>
           <Input
-            label="Cancellation Reason"
+            label={locale === 'ar' ? 'سبب الإلغاء' : locale === 'he' ? 'סיבת ביטול' : 'Cancellation Reason'}
             value={cancelReason}
             onChange={(e) => setCancelReason(e.target.value)}
-            placeholder="e.g., Customer requested cancellation"
+            placeholder={locale === 'ar' ? 'مثال: طلب العميل الإلغاء' : locale === 'he' ? 'לדוגמה: הלקוח ביקש לבטל' : 'e.g., Customer requested cancellation'}
             required
           />
           <div className="flex justify-end gap-3">
             <Button variant="outline" onClick={() => setCancelModal(false)}>
-              Back
+              {locale === 'ar' ? 'رجوع' : locale === 'he' ? 'חזרה' : 'Back'}
             </Button>
             <Button
               variant="destructive"
               onClick={handleCancel}
               disabled={!cancelReason.trim() || isPending}
             >
-              Cancel Order
+              {actionLabel('CANCELLED', locale)}
             </Button>
           </div>
         </div>
@@ -202,36 +214,36 @@ export function OrderStatusButtons({
       <Modal
         isOpen={returnModal}
         onClose={() => setReturnModal(false)}
-        title="Process Return"
+        title={actionLabel('RETURNED', locale)}
         size="sm"
       >
         <div className="space-y-4">
           <p className="text-muted-foreground">
-            Please provide a reason for the return. Stock will be restored automatically.
+            {locale === 'ar' ? 'اكتب سبب الإرجاع. سيُعاد المخزون تلقائياً.' : locale === 'he' ? 'ציינו סיבת החזרה. המלאי יוחזר אוטומטית.' : 'Please provide a reason for the return. Stock will be restored automatically.'}
           </p>
           <Input
-            label="Return Reason"
+            label={locale === 'ar' ? 'سبب الإرجاع' : locale === 'he' ? 'סיבת החזרה' : 'Return Reason'}
             value={returnReason}
             onChange={(e) => setReturnReason(e.target.value)}
-            placeholder="e.g., Wrong size, Defective item"
+            placeholder={locale === 'ar' ? 'مثال: مقاس خاطئ أو قطعة تالفة' : locale === 'he' ? 'לדוגמה: מידה שגויה או פריט פגום' : 'e.g., Wrong size, Defective item'}
             required
           />
           <Input
-            label="Failed delivery reason (optional)"
+            label={locale === 'ar' ? 'سبب فشل التوصيل (اختياري)' : locale === 'he' ? 'סיבת כישלון מסירה (אופציונלי)' : 'Failed delivery reason (optional)'}
             value={failedDeliveryReason}
             onChange={(e) => setFailedDeliveryReason(e.target.value)}
-            placeholder="e.g., Customer unavailable, refused COD"
+            placeholder={locale === 'ar' ? 'مثال: العميل غير متاح أو رفض الدفع عند الاستلام' : locale === 'he' ? 'לדוגמה: הלקוח לא זמין או סירב למזומן במסירה' : 'e.g., Customer unavailable, refused COD'}
           />
           <div className="flex justify-end gap-3">
             <Button variant="outline" onClick={() => setReturnModal(false)}>
-              Back
+              {locale === 'ar' ? 'رجوع' : locale === 'he' ? 'חזרה' : 'Back'}
             </Button>
             <Button
               variant="warning"
               onClick={handleReturn}
               disabled={!returnReason.trim() || isPending}
             >
-              Process Return
+              {actionLabel('RETURNED', locale)}
             </Button>
           </div>
         </div>

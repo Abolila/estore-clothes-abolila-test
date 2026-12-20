@@ -38,7 +38,7 @@ export default async function AdminSettingsPage({ params }: AdminSettingsPagePro
           <CardContent className="space-y-4">
             <Input
               label={locale === "ar" ? "اسم المتجر" : locale === "he" ? "שם החנות" : "Store Name"}
-              defaultValue="ABOLILA STORE"
+              defaultValue={locale === "ar" ? "أبوليلى" : locale === "he" ? "אבוליילי" : "AboLila"}
             />
             <Input
               label={locale === "ar" ? "البريد الإلكتروني" : locale === "he" ? "אימייל" : "Email"}

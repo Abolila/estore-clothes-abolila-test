@@ -17,6 +17,7 @@ import { Suspense } from 'react'
 import { prisma } from '@/lib/db'
 import { TranslationsManager } from './TranslationsManager'
 import { AdminPageGate } from '@/components/admin/AdminPageGate'
+import { adminCopy } from '@/lib/admin-copy'
 
 interface TranslationsPageProps {
   params: Promise<{ locale: string }>
@@ -44,19 +45,20 @@ export default async function TranslationsPage({
   params,
 }: TranslationsPageProps) {
   const { locale } = await params
+  const copy = adminCopy(locale)
   const { grouped } = await getTranslations()
 
   return (
     <AdminPageGate locale={locale} route="translations">
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Translations</h1>
+        <h1 className="text-3xl font-bold">{copy.translations}</h1>
         <p className="text-muted-foreground">
-          Manage all text content across languages
+          {copy.translationsHint}
         </p>
       </div>
 
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={<div>{locale === 'ar' ? 'جاري التحميل…' : locale === 'he' ? 'טוען…' : 'Loading...'}</div>}>
         <TranslationsManager initialData={grouped} locale={locale} />
       </Suspense>
     </div>

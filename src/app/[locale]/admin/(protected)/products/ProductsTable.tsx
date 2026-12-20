@@ -21,7 +21,8 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { Button, Input, Badge, Select, ConfirmModal } from '@/components/admin/ui'
-import { formatPrice, PRODUCT_STATUSES } from '@/lib/utils'
+import { formatPrice } from '@/lib/utils'
+import { adminCopy, fillCopy, productStatusLabel } from '@/lib/admin-copy'
 
 interface Product {
   id: string
@@ -76,13 +77,17 @@ export function ProductsTable({
 
   const router = useRouter()
   const t = useTranslations('products')
+  const copy = adminCopy(locale)
 
   const statusOptions = [
-    { value: 'ALL', label: 'All Status' },
+    { value: 'ALL', label: copy.allStatus },
     { value: 'ACTIVE', label: t('active') },
     { value: 'DRAFT', label: t('draft') },
     { value: 'ARCHIVED', label: t('archived') },
   ]
+
+  const productName = (product: Product) =>
+    locale === 'ar' ? product.nameAr : locale === 'he' ? product.nameHe : product.nameEn
 
   const handleSearch = () => {
     const params = new URLSearchParams()
@@ -233,7 +238,7 @@ export function ProductsTable({
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex flex-1 items-center gap-2">
           <Input
-            placeholder={t('name') + ', SKU...'}
+            placeholder={copy.searchNameSku}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -241,7 +246,7 @@ export function ProductsTable({
             className="max-w-xs"
           />
           <Button variant="outline" onClick={handleSearch}>
-            Search
+            {copy.search}
           </Button>
         </div>
 
@@ -257,35 +262,35 @@ export function ProductsTable({
       {selectedIds.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted p-3">
           <span className="text-sm font-medium">
-            {selectedIds.length} selected
+            {fillCopy(copy.selected, { count: selectedIds.length })}
           </span>
           <Button
             variant="outline"
             size="sm"
             onClick={() => handleBulkStatusChange('ACTIVE')}
           >
-            Activate
+            {copy.activate}
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={() => handleBulkStatusChange('DRAFT')}
           >
-            Deactivate
+            {copy.deactivate}
           </Button>
           <Input
             type="number"
-            placeholder="New price"
+            placeholder={copy.newPrice}
             value={bulkPrice}
             onChange={(e) => setBulkPrice(e.target.value)}
             className="w-28"
           />
           <Button variant="outline" size="sm" onClick={handleBulkPrice}>
-            Set price
+            {copy.setPrice}
           </Button>
           <Select
             options={[
-              { value: '', label: 'Move category…' },
+              { value: '', label: copy.moveCategory },
               ...categories.map((c) => ({ value: c.id, label: c.nameEn })),
             ]}
             value={bulkCategoryId}
@@ -293,7 +298,7 @@ export function ProductsTable({
             className="w-44"
           />
           <Button variant="outline" size="sm" onClick={handleBulkCategory}>
-            Move
+            {copy.move}
           </Button>
           {canDelete && (
             <Button
@@ -301,15 +306,40 @@ export function ProductsTable({
               size="sm"
               onClick={handleBulkDelete}
             >
-              Delete Selected
+              {copy.deleteSelected}
             </Button>
           )}
         </div>
       )}
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-lg border">
-        <table className="w-full">
+      <div className="space-y-3 md:hidden">
+        {products.map((product) => (
+          <div key={product.id} className="rounded-lg border p-3">
+            <div className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                checked={selectedIds.includes(product.id)}
+                onChange={() => toggleSelect(product.id)}
+                className="mt-1 rounded border-gray-300"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="font-medium break-words">{productName(product)}</p>
+                <p className="text-xs text-muted-foreground break-all">{product.sku}</p>
+                <p className="text-sm">{product.category?.nameEn || '-'}</p>
+                <p className="font-medium">{formatPrice(product.price, locale)}</p>
+                <p className="text-sm">{productStatusLabel(product.status, locale)}</p>
+              </div>
+              <Link href={`/${locale}/admin/products/${product.id}`}>
+                <Button variant="outline" size="sm">{copy.edit}</Button>
+              </Link>
+            </div>
+          </div>
+        ))}
+        {products.length === 0 && <p className="text-muted-foreground">{copy.noProducts}</p>}
+      </div>
+      <div className="hidden overflow-x-auto rounded-lg border md:block">
+        <table className="w-full min-w-[760px]">
           <thead className="bg-muted/50">
             <tr>
               <th className="w-12 px-4 py-3">
@@ -321,22 +351,22 @@ export function ProductsTable({
                 />
               </th>
               <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
-                Product
+                {copy.product}
               </th>
               <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
-                SKU
+                {copy.sku}
               </th>
               <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
-                Category
+                {copy.category}
               </th>
               <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
-                Price
+                {copy.price}
               </th>
               <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
-                Stock
+                {copy.stock}
               </th>
               <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
-                Status
+                {copy.status}
               </th>
               <th className="w-20 px-4 py-3"></th>
             </tr>
@@ -345,7 +375,7 @@ export function ProductsTable({
             {products.length === 0 ? (
               <tr>
                 <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
-                  No products found
+                  {copy.noProducts}
                 </td>
               </tr>
             ) : (
@@ -381,19 +411,19 @@ export function ProductsTable({
                             />
                           ) : (
                             <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
-                              No img
+                              {copy.noImage}
                             </div>
                           )}
                         </div>
                         <div>
-                          <p className="font-medium">{product.nameEn}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {product.nameAr}
+                          <p className="font-medium break-words">{productName(product)}</p>
+                          <p className="whitespace-nowrap text-xs text-muted-foreground">
+                            {product.sku}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-sm">{product.sku}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-sm">{product.sku}</td>
                     <td className="px-4 py-3 text-sm">
                       {product.category?.nameEn || '-'}
                     </td>
@@ -423,13 +453,13 @@ export function ProductsTable({
                             : 'destructive'
                         }
                       >
-                        {PRODUCT_STATUSES[product.status as keyof typeof PRODUCT_STATUSES]?.label || product.status}
+                        {productStatusLabel(product.status, locale)}
                       </Badge>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1">
                         <Link href={`/${locale}/admin/products/${product.id}`}>
-                          <Button variant="ghost" size="icon" title="Edit">
+                          <Button variant="ghost" size="icon" title={copy.edit}>
                             <Edit className="h-4 w-4" />
                           </Button>
                         </Link>
@@ -437,7 +467,7 @@ export function ProductsTable({
                           <Button
                             variant="ghost"
                             size="icon"
-                            title="Duplicate"
+                            title={copy.duplicate}
                             onClick={() => handleDuplicate(product.id)}
                           >
                             <Copy className="h-4 w-4" />
@@ -447,7 +477,7 @@ export function ProductsTable({
                           <Button
                             variant="ghost"
                             size="icon"
-                            title="Delete"
+                            title={copy.delete}
                             onClick={() => setDeleteModal({ open: true, id: product.id })}
                           >
                             <Trash2 className="h-4 w-4 text-destructive" />
@@ -467,7 +497,7 @@ export function ProductsTable({
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
-            Page {page} of {totalPages}
+            {fillCopy(copy.pageOf, { page, total: totalPages })}
           </p>
           <div className="flex items-center gap-2">
             <Button
@@ -507,9 +537,9 @@ export function ProductsTable({
         isOpen={deleteModal.open}
         onClose={() => setDeleteModal({ open: false })}
         onConfirm={handleDelete}
-        title="Delete Product"
-        message="Are you sure you want to delete this product? This action cannot be undone."
-        confirmText="Delete"
+        title={copy.deleteProduct}
+        message={copy.deleteProductMessage}
+        confirmText={copy.delete}
         variant="destructive"
       />
     </div>

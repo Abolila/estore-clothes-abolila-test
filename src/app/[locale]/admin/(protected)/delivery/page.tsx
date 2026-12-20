@@ -1,5 +1,6 @@
 import { AdminPageGate } from '@/components/admin/AdminPageGate'
 import { DeliveryBoard } from './DeliveryBoard'
+import { adminCopy } from '@/lib/admin-copy'
 
 export default async function DeliveryPage({
   params,
@@ -7,13 +8,13 @@ export default async function DeliveryPage({
   params: Promise<{ locale: string }>
 }) {
   const { locale } = await params;
+  const copy = adminCopy(locale);
   return (
     <AdminPageGate locale={locale} route="delivery">
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">Delivery</h1>
+        <h1 className="text-2xl font-bold">{copy.delivery}</h1>
         <p className="text-muted-foreground">
-          Assign couriers manually and print labels or manifests. This does not record collected
-          cash.
+          {copy.deliveryHint}
         </p>
         <DeliveryBoard locale={locale} mode="delivery" />
       </div>

@@ -45,7 +45,7 @@
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    font-family: "AboLila Shekel", "IBM Plex Sans Arabic", "IBM Plex Sans Hebrew", system-ui, sans-serif;
   }
 
   [dir="rtl"] {
@@ -113,7 +113,7 @@
   }
 
   .font-display {
-    font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    font-family: "AboLila Shekel", "IBM Plex Sans Arabic", "IBM Plex Sans Hebrew", system-ui, sans-serif;
     letter-spacing: -0.02em;
   }
 
@@ -139,7 +139,24 @@
   }
 }
 
-/* IBM Plex Sans Arabic is loaded via Google Fonts <link> in locale layout. */
+/* IBM Plex Sans Arabic is loaded via Google Fonts <link> in locale layout.
+   That face maps U+20AA to a missing-looking square, so the shekel sign uses Noto Sans. */
+@font-face {
+  font-family: "AboLila Shekel";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/AboLilaShekel-Regular.ttf") format("truetype");
+  unicode-range: U+20AA;
+}
+@font-face {
+  font-family: "AboLila Shekel";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/fonts/AboLilaShekel-Bold.ttf") format("truetype");
+  unicode-range: U+20AA;
+}
 
 /* ------------------------------------------------------------------
    Motion + golden-ratio helpers (design system: docs/design-system.md)

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { AdminPageGate } from "@/components/admin/AdminPageGate";
 import { ProductsTable } from "./ProductsTable";
 import { filterFacets } from "@/config/store.config";
+import { adminCopy, facetLabel, fillCopy, productStatusLabel } from "@/lib/admin-copy";
 
 interface AdminProductsPageProps {
   params: Promise<{ locale: string }>;
@@ -27,6 +28,7 @@ export default async function AdminProductsPage({
   const { locale } = await params;
   const sp = await searchParams;
   const t = await getTranslations("admin");
+  const copy = adminCopy(locale);
 
   const page = Math.max(1, Number(sp.page) || 1);
   const perPage = 24;
@@ -71,7 +73,7 @@ export default async function AdminProductsPage({
     }),
     prisma.product.count({ where }),
     prisma.category.findMany({
-      include: { translations: { where: { locale: "en" } } },
+      include: { translations: true },
       orderBy: { slug: "asc" },
     }),
   ]);
@@ -86,7 +88,12 @@ export default async function AdminProductsPage({
     price: Number(p.price),
     status: p.status,
     category: p.category
-      ? { nameEn: p.category.translations[0]?.name ?? p.category.slug }
+      ? {
+          nameEn:
+            p.category.translations.find((t) => t.locale === locale)?.name ||
+            p.category.translations.find((t) => t.locale === "en")?.name ||
+            p.category.slug,
+        }
       : null,
     images: p.images.map((i) => ({ url: i.url })),
     variants: p.variants.map((v) => ({ stock: v.stock })),
@@ -108,14 +115,14 @@ export default async function AdminProductsPage({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold">{t("products")}</h1>
-            <p className="text-sm text-muted-foreground">{total} products</p>
+            <p className="text-sm text-muted-foreground">{fillCopy(copy.productsCount, { count: total })}</p>
           </div>
           <Link
             href={`/${locale}/admin/products/new`}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white"
           >
             <Plus className="h-5 w-5" />
-            Add Product
+            {copy.addProduct}
           </Link>
         </div>
 
@@ -123,7 +130,7 @@ export default async function AdminProductsPage({
           <input
             name="search"
             defaultValue={sp.search || ""}
-            placeholder="Search name / SKU"
+            placeholder={copy.searchNameSku}
             className="min-h-[44px] min-w-[180px] flex-1 rounded-lg border px-3"
           />
           <select
@@ -131,49 +138,51 @@ export default async function AdminProductsPage({
             defaultValue={sp.status || "ALL"}
             className="min-h-[44px] rounded-lg border px-3"
           >
-            <option value="ALL">All status</option>
-            <option value="ACTIVE">Active</option>
-            <option value="DRAFT">Draft</option>
-            <option value="ARCHIVED">Archived</option>
+            <option value="ALL">{copy.allStatus}</option>
+            <option value="ACTIVE">{productStatusLabel("ACTIVE", locale)}</option>
+            <option value="DRAFT">{productStatusLabel("DRAFT", locale)}</option>
+            <option value="ARCHIVED">{productStatusLabel("ARCHIVED", locale)}</option>
           </select>
           <select
             name="category"
             defaultValue={sp.category || ""}
             className="min-h-[44px] rounded-lg border px-3"
           >
-            <option value="">All categories</option>
+            <option value="">{copy.allCategories}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.slug}>
-                {c.translations[0]?.name || c.slug}
+                {c.translations.find((tr) => tr.locale === locale)?.name ||
+                  c.translations.find((tr) => tr.locale === "en")?.name ||
+                  c.slug}
               </option>
             ))}
           </select>
           <select name="style" defaultValue={sp.style || ""} className="min-h-[44px] rounded-lg border px-3">
-            <option value="">Style</option>
+            <option value="">{copy.style}</option>
             {filterFacets.styles.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>{facetLabel(s, locale)}</option>
             ))}
           </select>
           <select name="material" defaultValue={sp.material || ""} className="min-h-[44px] rounded-lg border px-3">
-            <option value="">Material</option>
+            <option value="">{copy.material}</option>
             {filterFacets.materials.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>{facetLabel(s, locale)}</option>
             ))}
           </select>
           <select name="fit" defaultValue={sp.fit || ""} className="min-h-[44px] rounded-lg border px-3">
-            <option value="">Fit</option>
+            <option value="">{copy.fit}</option>
             {filterFacets.fits.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>{facetLabel(s, locale)}</option>
             ))}
           </select>
           <select name="season" defaultValue={sp.season || ""} className="min-h-[44px] rounded-lg border px-3">
-            <option value="">Season</option>
+            <option value="">{copy.season}</option>
             {filterFacets.seasons.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>{facetLabel(s, locale)}</option>
             ))}
           </select>
           <button type="submit" className="min-h-[44px] rounded-lg border px-4 font-medium hover:bg-neutral-50">
-            Filter
+            {copy.filter}
           </button>
         </form>
 
@@ -181,7 +190,10 @@ export default async function AdminProductsPage({
           products={products}
           categories={categories.map((c) => ({
             id: c.id,
-            nameEn: c.translations[0]?.name || c.slug,
+            nameEn:
+              c.translations.find((tr) => tr.locale === locale)?.name ||
+              c.translations.find((tr) => tr.locale === "en")?.name ||
+              c.slug,
           }))}
           locale={locale}
           currentStatus={sp.status || "ALL"}

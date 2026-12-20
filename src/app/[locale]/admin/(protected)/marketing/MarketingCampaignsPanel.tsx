@@ -131,40 +131,42 @@ export function MarketingCampaignsPanel({ locale }: { locale: string }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
-          <Input label="slug" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
-          <Input label="nameEn" value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} />
-          <Input label="nameAr" value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} />
-          <Input label="nameHe" value={form.nameHe} onChange={(e) => setForm({ ...form, nameHe: e.target.value })} />
+          <Input label={locale === 'ar' ? 'المعرّف' : locale === 'he' ? 'מזהה' : 'Slug'} value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
+          <Input label={locale === 'ar' ? 'الاسم بالإنجليزية' : locale === 'he' ? 'שם באנגלית' : 'English name'} value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} />
+          <Input label={locale === 'ar' ? 'الاسم بالعربية' : locale === 'he' ? 'שם בערבית' : 'Arabic name'} value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} />
+          <Input label={locale === 'ar' ? 'الاسم بالعبرية' : locale === 'he' ? 'שם בעברית' : 'Hebrew name'} value={form.nameHe} onChange={(e) => setForm({ ...form, nameHe: e.target.value })} />
           <Input
-            label="kind (BULK_QUANTITY | BULK_VALUE | GENERAL)"
+            label={locale === 'ar' ? 'النوع' : locale === 'he' ? 'סוג' : 'Kind'}
             value={form.kind}
             onChange={(e) => setForm({ ...form, kind: e.target.value })}
           />
           <Input
-            label="discountType"
+            label={locale === 'ar' ? 'نوع الخصم' : locale === 'he' ? 'סוג הנחה' : 'Discount type'}
             value={form.discountType}
             onChange={(e) => setForm({ ...form, discountType: e.target.value })}
           />
           <Input
-            label="discountValue"
+            label={locale === 'ar' ? 'قيمة الخصم' : locale === 'he' ? 'ערך ההנחה' : 'Discount value'}
             type="number"
             value={form.discountValue}
             onChange={(e) => setForm({ ...form, discountValue: Number(e.target.value) })}
           />
           <Input
-            label="minItemCount (bulk qty)"
+            label={locale === 'ar' ? 'الحد الأدنى لعدد القطع' : locale === 'he' ? 'מינימום פריטים' : 'Minimum item count'}
             value={form.minItemCount}
             onChange={(e) => setForm({ ...form, minItemCount: e.target.value })}
           />
           <Input
-            label="minOrderAmount (bulk value ₪)"
+            label={locale === 'ar' ? 'الحد الأدنى لقيمة الطلب (₪)' : locale === 'he' ? 'מינימום סכום הזמנה (₪)' : 'Minimum order amount (₪)'}
             value={form.minOrderAmount}
             onChange={(e) => setForm({ ...form, minOrderAmount: e.target.value })}
           />
           <p className="text-sm text-muted-foreground md:col-span-2">
             {locale === 'ar'
               ? 'اترك تواريخ البداية/النهاية فارغة حتى تحددها في لوحة التعديل لاحقاً.'
-              : 'Leave start/end dates empty until you set them when editing (no invented dates).'}
+              : locale === 'he'
+                ? 'השאירו תאריכי התחלה וסיום ריקים עד שתגדירו אותם בעריכה.'
+                : 'Leave start/end dates empty until you set them when editing (no invented dates).'}
           </p>
           <Button onClick={createCampaign} disabled={saving || !form.slug || !form.nameEn}>
             {locale === 'ar' ? 'إنشاء' : locale === 'he' ? 'צור' : 'Create'}
@@ -180,7 +182,7 @@ export function MarketingCampaignsPanel({ locale }: { locale: string }) {
           {loading ? (
             <p>…</p>
           ) : campaigns.length === 0 ? (
-            <p className="text-muted-foreground">No campaigns yet.</p>
+            <p className="text-muted-foreground">{locale === 'ar' ? 'لا حملات بعد.' : locale === 'he' ? 'עדיין אין קמפיינים.' : 'No campaigns yet.'}</p>
           ) : (
             <ul className="space-y-3">
               {campaigns.map((c) => (
@@ -190,7 +192,9 @@ export function MarketingCampaignsPanel({ locale }: { locale: string }) {
                     <span className="text-sm text-muted-foreground">({c.kind})</span>
                   </span>
                   <Button variant="outline" size="sm" onClick={() => toggleCampaign(c)}>
-                    {c.isActive ? 'Active' : 'Inactive'}
+                    {c.isActive
+                      ? locale === 'ar' ? 'نشطة' : locale === 'he' ? 'פעיל' : 'Active'
+                      : locale === 'ar' ? 'غير نشطة' : locale === 'he' ? 'לא פעיל' : 'Inactive'}
                   </Button>
                 </li>
               ))}
@@ -209,9 +213,9 @@ export function MarketingCampaignsPanel({ locale }: { locale: string }) {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-start">
-                <th className="p-2">Source</th>
-                <th className="p-2">Target</th>
-                <th className="p-2">Allow stack</th>
+                <th className="p-2">{locale === 'ar' ? 'المصدر' : locale === 'he' ? 'מקור' : 'Source'}</th>
+                <th className="p-2">{locale === 'ar' ? 'الهدف' : locale === 'he' ? 'יעד' : 'Target'}</th>
+                <th className="p-2">{locale === 'ar' ? 'السماح بالتكديس' : locale === 'he' ? 'אפשר שילוב' : 'Allow stack'}</th>
               </tr>
             </thead>
             <tbody>
@@ -235,7 +239,7 @@ export function MarketingCampaignsPanel({ locale }: { locale: string }) {
             </tbody>
           </table>
           <Button onClick={saveMatrix} disabled={saving}>
-            Save matrix
+            {locale === 'ar' ? 'حفظ المصفوفة' : locale === 'he' ? 'שמירת המטריצה' : 'Save matrix'}
           </Button>
         </CardContent>
       </Card>

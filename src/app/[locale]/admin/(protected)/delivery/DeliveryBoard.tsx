@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Button, Card, CardContent, CardHeader, CardTitle, Select } from '@/components/admin/ui'
 import { formatPrice } from '@/lib/utils'
+import { adminCopy, fillCopy, orderStatusLabel, placeLabel } from '@/lib/admin-copy'
+import { deliveryCompanyLabel } from '@/lib/delivery'
 
 type OrderRow = {
   id: string
@@ -15,6 +17,7 @@ type OrderRow = {
   total: number
   deliveryCompany: string | null
   deliveryCompanyId: string | null
+  deliveryCompanyRef?: { nameEn: string; nameAr: string; nameHe: string } | null
 }
 
 type Company = { id: string; nameEn: string; nameAr: string; nameHe: string }
@@ -90,6 +93,7 @@ export function DeliveryBoard({
     return `/${locale}/admin/delivery/manifest/print?ids=${encodeURIComponent(ids)}`
   }, [locale, selected])
 
+  const copy = adminCopy(locale)
   const companyLabel = (c: Company) =>
     locale === 'ar' ? c.nameAr : locale === 'he' ? c.nameHe : c.nameEn
 
@@ -98,25 +102,25 @@ export function DeliveryBoard({
       <div className="flex flex-wrap gap-2">
         {manifestHref && (
           <Link href={manifestHref}>
-            <Button variant="outline">Print daily manifest ({selected.size})</Button>
+            <Button variant="outline">{fillCopy(copy.printManifest, { count: selected.size })}</Button>
           </Link>
         )}
         <Button variant="outline" onClick={() => load()}>
-          Refresh
+          {copy.refresh}
         </Button>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle>
-            {mode === 'preparation' ? 'Preparation queue' : 'Delivery handoff'}
+            {mode === 'preparation' ? copy.preparationQueue : copy.deliveryHandoff}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <p className="text-muted-foreground">Loading orders…</p>
+            <p className="text-muted-foreground">{copy.loadingOrders}</p>
           ) : orders.length === 0 ? (
-            <p className="text-muted-foreground">No orders in this queue.</p>
+            <p className="text-muted-foreground">{copy.emptyQueue}</p>
           ) : (
             <div className="space-y-3">
               {orders.map((o) => (
@@ -134,17 +138,17 @@ export function DeliveryBoard({
                   <div className="flex-1">
                     <p className="font-medium">{o.customerName}</p>
                     <p className="text-sm text-muted-foreground">
-                      {o.customerPhone} · {o.shippingCity} · {o.status}
+                      {o.customerPhone} · {placeLabel(o.shippingCity, locale)} · {orderStatusLabel(o.status, locale)}
                     </p>
                     {o.deliveryCompany && (
-                      <p className="text-sm text-purple-700">Courier: {o.deliveryCompany}</p>
+                      <p className="text-sm text-purple-700">{copy.courier}: {o.deliveryCompanyRef ? deliveryCompanyLabel(o.deliveryCompanyRef, locale) : o.deliveryCompany}</p>
                     )}
                   </div>
                   <div className="font-semibold">{formatPrice(o.total, locale)}</div>
                   <div className="flex flex-wrap gap-2">
                     {mode === 'preparation' && o.status === 'CONFIRMED' && (
                       <Button size="sm" onClick={() => markPreparing(o.id)}>
-                        Start preparing
+                        {copy.startPreparing}
                       </Button>
                     )}
                     {mode === 'delivery' && (
@@ -155,7 +159,7 @@ export function DeliveryBoard({
                             setAssignCompany({ ...assignCompany, [o.id]: e.target.value })
                           }
                           className="w-44"
-                          placeholder="Select courier"
+                          placeholder={copy.selectCourier}
                           options={companies.map((c) => ({
                             value: c.id,
                             label: companyLabel(c),
@@ -166,23 +170,23 @@ export function DeliveryBoard({
                           onClick={() => assign(o.id)}
                           disabled={!assignCompany[o.id]}
                         >
-                          Hand to courier
+                          {copy.handToCourier}
                         </Button>
                       </>
                     )}
                     <Link href={`/${locale}/admin/orders/${o.id}/print?doc=receipt`}>
                       <Button size="sm" variant="outline">
-                        Receipt
+                        {copy.receipt}
                       </Button>
                     </Link>
                     <Link href={`/${locale}/admin/orders/${o.id}/print?doc=label`}>
                       <Button size="sm" variant="outline">
-                        Label
+                        {copy.label}
                       </Button>
                     </Link>
                     <Link href={`/${locale}/admin/orders/${o.id}/print`}>
                       <Button size="sm" variant="ghost">
-                        Slip
+                        {copy.slip}
                       </Button>
                     </Link>
                   </div>

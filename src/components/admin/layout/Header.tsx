@@ -37,6 +37,7 @@ interface HeaderProps {
     email: string
     role: string
   } | null
+  brandName: string
   sidebarCollapsed?: boolean
   onMenuClick?: () => void
 }
@@ -57,7 +58,7 @@ const LANGUAGES = [
 /**
  * Admin header with global search and user controls
  */
-export function Header({ locale, user, sidebarCollapsed, onMenuClick }: HeaderProps) {
+export function Header({ locale, user, brandName, sidebarCollapsed, onMenuClick }: HeaderProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<SearchResult[]>([])
   const [showSearch, setShowSearch] = useState(false)
@@ -245,14 +246,17 @@ export function Header({ locale, user, sidebarCollapsed, onMenuClick }: HeaderPr
               <User className="h-4 w-4" />
             </div>
             <span className="hidden max-w-[10rem] truncate text-sm font-medium md:block">
-              {user?.name || 'Admin'}
+              {brandName}
             </span>
           </button>
 
           {showUserMenu && (
             <div className="absolute end-0 top-full z-50 mt-2 w-48 rounded-lg border bg-background shadow-lg">
               <div className="border-b px-4 py-3">
-                <p className="text-sm font-medium">{user?.name}</p>
+                <p className="text-sm font-medium">{brandName}</p>
+                {user?.name && user.name !== brandName ? (
+                  <p className="truncate text-xs text-muted-foreground">{user.name}</p>
+                ) : null}
                 <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
               </div>
               <button

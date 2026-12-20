@@ -552,6 +552,15 @@
     "loginSubtitle": "Enter your email and password to open the dashboard",
     "invalidCredentials": "Incorrect email or password"
   },
+  "orders": {
+    "searchOrders": "Search orders"
+  },
+  "products": {
+    "name": "Name",
+    "active": "Active",
+    "draft": "Draft",
+    "archived": "Archived"
+  },
   "admin": {
     "dashboard": "Dashboard",
     "products": "Products",
