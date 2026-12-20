@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { ContentPage } from '@/components/store/ContentPage';
+import { storefrontMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,10 +16,12 @@ type PageMessages = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const messages = (await import(`../../../../../messages/${locale}.json`)).default as PageMessages;
-  return {
+  return storefrontMetadata({
+    locale,
+    path: '/terms',
     title: messages.termsPage.metaTitle,
     description: messages.termsPage.metaDescription,
-  };
+  });
 }
 
 export default async function TermsPage({ params }: Props) {

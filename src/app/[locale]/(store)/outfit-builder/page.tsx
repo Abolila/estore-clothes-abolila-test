@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { storefrontMetadata } from '@/lib/seo';
 import OutfitBuilderClient from './OutfitBuilderClient';
 
 export const dynamic = 'force-dynamic';
@@ -27,10 +28,12 @@ const metaByLocale: Record<string, { title: string; description: string }> = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const meta = metaByLocale[locale] || metaByLocale.en;
-  return {
+  return storefrontMetadata({
+    locale,
+    path: '/outfit-builder',
     title: `${meta.title} | AboLila`,
     description: meta.description,
-  };
+  });
 }
 
 export default async function OutfitBuilderPage({ params }: Props) {

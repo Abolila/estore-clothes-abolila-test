@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { getSeoMessages, storefrontMetadata } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
 import { filterFacets } from "@/config/store.config";
 import {
@@ -20,6 +22,17 @@ export const dynamic = "force-dynamic";
 interface ProductsPageProps {
   params: Promise<{ locale: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export async function generateMetadata({ params }: ProductsPageProps): Promise<Metadata> {
+  const { locale } = await params;
+  const messages = await getSeoMessages(locale);
+  return storefrontMetadata({
+    locale,
+    path: "/products",
+    title: messages.seo.catalogTitle,
+    description: messages.seo.catalogDescription,
+  });
 }
 
 async function getFilterConfig(locale: string) {

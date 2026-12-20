@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { homeMetadata } from "@/lib/seo";
 import { ArrowRight, ArrowLeft, Truck, Banknote, Shirt } from "lucide-react";
 import { hero, homeCategories } from "@/config/store.config";
 import { prisma } from "@/lib/prisma";
@@ -12,6 +14,11 @@ import { loadBestSellers, loadNewArrivals } from "@/lib/best-sellers";
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: HomePageProps): Promise<Metadata> {
+  const { locale } = await params;
+  return homeMetadata(locale);
 }
 
 const heroScenes = hero.scenes.map((s) => s.src);

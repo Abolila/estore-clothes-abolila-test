@@ -172,7 +172,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const translation = category.translations[0];
     const name = translation?.name || category.slug;
     const messages = await getSeoMessages(locale);
-    return categoryMetadata(locale, name, messages);
+    return categoryMetadata(locale, name, messages, slug);
   } catch {
     return { title: 'Category' };
   }
