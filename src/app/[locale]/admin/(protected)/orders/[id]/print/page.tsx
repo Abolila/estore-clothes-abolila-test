@@ -77,7 +77,19 @@ async function getOrder(id: string) {
 }
 
 async function getStoreSettings() {
-  const settings = await prisma.storeSetting.findMany()
+  const settings = await prisma.storeSetting.findMany({
+    where: {
+      key: {
+        in: [
+          "store_name",
+          "store_name_ar",
+          "store_name_he",
+          "store_phone",
+          "store_address",
+        ],
+      },
+    },
+  })
   const result: Record<string, string> = {}
   settings.forEach((s) => {
     result[s.key] = s.value

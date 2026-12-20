@@ -235,7 +235,7 @@ export function validateCoupon(
     return { valid: false, error: "COUPON_LIMIT_REACHED" };
   }
 
-  if (coupon.usageLimitPerUser && customer.userId) {
+  if (coupon.usageLimitPerUser) {
     const userUsage = customer.couponUsageCount.get(coupon.id) || 0;
     if (userUsage >= coupon.usageLimitPerUser) {
       return { valid: false, error: "COUPON_USER_LIMIT_REACHED" };

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword, generateToken, setAuthCookie } from "@/lib/auth";
 import { checkLoginRateLimit } from "@/lib/login-rate-limit";
+import { ensureJwtSecret } from "@/lib/jwt-secret";
 
 export async function POST(request: NextRequest) {
   try {
@@ -53,6 +54,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    await ensureJwtSecret();
     const token = generateToken({
       userId: user.id,
       email: user.email,

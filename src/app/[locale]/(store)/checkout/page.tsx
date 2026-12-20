@@ -29,6 +29,7 @@ import { useCart } from "@/lib/cart-context";
 import { useToast } from "@/components/ui/toast";
 import { formatPrice, normalizePhone } from "@/lib/utils";
 import { getEstimatedDeliveryDate } from "@/lib/delivery-zones";
+import { getSessionId } from "@/lib/activity-tracker";
 
 type ApiZone = {
   id: string;
@@ -213,6 +214,8 @@ export default function CheckoutPage() {
           name: item.name,
         })),
         couponCode: appliedCoupon?.code,
+        sessionId: getSessionId(),
+        phone: formData.phone.replace(/\s/g, "") || undefined,
         delivery: {
           zoneId: formData.zoneId,
           cityId: formData.cityId || undefined,
@@ -253,6 +256,7 @@ export default function CheckoutPage() {
     formData.zoneId,
     formData.cityId,
     formData.address,
+    formData.phone,
     apiZones,
     locale,
     baseShipping,
@@ -272,6 +276,8 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           code: formData.couponCode.trim(),
           subtotal,
+          sessionId: getSessionId(),
+          phone: formData.phone.replace(/\s/g, "") || undefined,
           items: items.map((item) => ({
             productId: item.productId,
             variantId: item.variantId,
@@ -535,6 +541,7 @@ export default function CheckoutPage() {
             notes: formData.notes,
           },
           phone: formData.phone.replace(/\s/g, ""),
+          sessionId: getSessionId(),
           notes: formData.notes,
           couponCode: appliedCoupon?.code,
           couponDiscount: discount,
