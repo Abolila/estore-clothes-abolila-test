@@ -361,10 +361,6 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                   {distinctArea(order.shippingArea, streetFromAddress(order.shippingAddress)) && (
                     <p className="text-muted-foreground">{localizedPlace(order.shippingArea, locale) || order.shippingArea}</p>
                   )}
-                  <p className="text-muted-foreground">
-                    {placeLabel(order.shippingCity, locale)}
-                    {order.shippingZone && `, ${placeLabel(order.shippingZone, locale)}`}
-                  </p>
                 </div>
               </div>
             </CardContent>
