@@ -11,6 +11,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - Download: `pnpm image-ai:models` (now includes CLIP) or `pnpm visual-search:model`. Seed: `pnpm visual-search:seed` (300 catalog embeddings).
 - Storefront uses `onnxruntime-node` against the same weights; image-ai also exposes `POST /api/embed`.
 - i18n ar/en/he + RTL. Verified: `pnpm build`, `pnpm test:store`, Playwright upload on en/ar/he.
+- CLIP Node inference uses a single-thread sequential session and a mutex so the same photo always gets the same vector. Publish reseeds embeddings with `--force`.
 - Try: `/en/search` → Upload photo; header camera → `/en/search?photo=1`.
 
 ## AS-39 (18 Dec 2026) — Missing local model weights ✅ merged

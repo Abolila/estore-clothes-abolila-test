@@ -35,6 +35,9 @@ async function main() {
   if (!top?.slug || !top?.id) {
     throw new Error("visual search product missing id/slug");
   }
+  if (!String(top.slug).includes("tshirt")) {
+    throw new Error(`t-shirt photo ranked ${top.slug} first; expected a t-shirt product`);
+  }
   console.log(
     `visual-search-smoke: ok top=${top.slug} results=${body.products.length} embeddings=${status.embeddingCount}`,
   );
