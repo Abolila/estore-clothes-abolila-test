@@ -61,7 +61,7 @@ export default function CompleteTheLook({
                 {tOutfit(`slots.${item.outfitSlot}`)}
               </p>
               <h3 className="font-medium">{item.name}</h3>
-              <p className="text-sm">{formatPrice(item.price)}</p>
+              <p className="text-sm">{formatPrice(item.price, locale)}</p>
             </Link>
             <button
               type="button"

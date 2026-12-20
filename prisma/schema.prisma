@@ -73,6 +73,9 @@ model Product {
 
   @@index([outfitSlot])
   @@index([gender])
+  @@index([status, featured])
+  @@index([status, createdAt])
+  @@index([categoryId])
   @@map("products")
 }
 
@@ -86,6 +89,7 @@ model ProductTranslation {
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@unique([productId, locale])
+  @@index([locale, name])
   @@map("product_translations")
 }
 
@@ -103,6 +107,9 @@ model ProductVariant {
   orderItems OrderItem[]
   stockLogs  StockLog[]
 
+  @@index([productId])
+  @@index([size])
+  @@index([color])
   @@map("product_variants")
 }
 

@@ -1,5 +1,34 @@
 # AboLila store — test report
 
+**Date:** 2026-12-20  
+**Branch:** `cursor/sales-optimization-5574` (sales optimization purchase path)  
+**Environment:** local PostgreSQL + `pnpm build` / `pnpm start` on `127.0.0.1:3000`
+
+Brand: **أبوليلى** / **AboLila** / **אבוליילי**. Checkout: **cash on delivery only**.
+
+## Summary (sales optimization)
+
+| Area | Result |
+|------|--------|
+| `pnpm build` | **Pass** |
+| permissions, preview, visual-search, sales-optimization unit | **Pass** |
+| security-api-smoke, ui-ux-smoke | **Pass** |
+| full-flow, extended-screen, deep-store | **Pass** (`fail: 0`, issueCount 0) |
+| exhaustive-ui-api-pass | **Pass** (issueCount 0) |
+| money-flow-e2e | **Pass** (`fail: 0`), including COD checkout ar/en/he at 1280 and 390 |
+| contrast-audit | Soft notes only: 42 touch-target / admin overflow notes; script exit 0 |
+| click-everything | **Pass** (issueCount 0) |
+| visual-search-smoke | **Pass** |
+| sales-optimization-journeys | **178 passed, 0 failed** after restarting the server to clear the 20 orders / IP / 15 min limit consumed by the earlier scripts |
+| Browser COD path | Arabic desktop order `ABL-20261220-0S6Y`; English mobile order `ABL-20261220-BK86` |
+| `pnpm lint` | **Fail**, pre-existing: 106 problems (55 errors, 51 warnings) |
+
+A full `pnpm test:store` run reaches the journey file only after the earlier scripts have placed more than 20 orders from the same IP, so the journey duplicate-order and public-track checks return 429. Those two checks passed when the journey file was rerun on a fresh server process.
+
+---
+
+## Previous report (AS-34)
+
 **Date:** 2026-12-18  
 **Branch:** `cursor/catalog-100` (AS-34 — 100-product catalog + filters)  
 **Environment:** local PostgreSQL + `pnpm build` / `pnpm start` on `127.0.0.1:3000`  

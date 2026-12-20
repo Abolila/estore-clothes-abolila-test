@@ -151,7 +151,7 @@ export function Sidebar({
 
       <div className="border-t p-4">
         {!collapsed && (
-          <p className="text-xs text-muted-foreground">© 2024 {brandName}</p>
+          <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} {brandName}</p>
         )}
       </div>
     </aside>

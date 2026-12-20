@@ -12,8 +12,16 @@ import {
   type OutfitGender,
 } from '@/lib/outfit';
 import { formatPrice, cn } from '@/lib/utils';
-import LookPreviewLoader from '@/components/viewer/LookPreviewLoader';
+import { addToCart } from '@/lib/cart';
 import PhotoTurntable from '@/components/viewer/PhotoTurntable';
+
+interface OutfitVariant {
+  id: string;
+  size: string | null;
+  color: string | null;
+  colorHex: string | null;
+  stock: number;
+}
 
 interface OutfitItem {
   id: string;
@@ -24,6 +32,7 @@ interface OutfitItem {
   images?: string[];
   outfitSlot: string;
   colorHex: string;
+  variant?: OutfitVariant;
 }
 
 interface OutfitSuggestion {
@@ -56,13 +65,18 @@ export default function OutfitBuilderClient({ locale }: OutfitBuilderClientProps
   const [preferredColors, setPreferredColors] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [outfits, setOutfits] = useState<OutfitSuggestion[]>([]);
+  const [catalog, setCatalog] = useState<OutfitItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [openPiece, setOpenPiece] = useState<OutfitItem | null>(null);
+  const [addedId, setAddedId] = useState<string | null>(null);
   const tViewer = useTranslations('viewer');
 
   const toggle = (list: string[], value: string, setter: (v: string[]) => void) => {
     setter(list.includes(value) ? list.filter((x) => x !== value) : [...list, value]);
   };
+
+  const lookTotal = (items: OutfitItem[]) =>
+    items.reduce((sum, item) => sum + Number(item.price), 0);
 
   const suggest = useCallback(async () => {
     setLoading(true);
@@ -83,6 +97,7 @@ export default function OutfitBuilderClient({ locale }: OutfitBuilderClientProps
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed');
       setOutfits(data.outfits || []);
+      setCatalog(data.catalog || []);
       if (!data.outfits?.length) {
         setError(t('noOutfits'));
       }
@@ -93,12 +108,49 @@ export default function OutfitBuilderClient({ locale }: OutfitBuilderClientProps
     }
   }, [gender, occasions, styles, preferredColors, locale, t]);
 
+  const replacePiece = (outfitId: string, item: OutfitItem) => {
+    const alternatives = catalog.filter(
+      (c) => c.outfitSlot === item.outfitSlot && c.id !== item.id && (c.variant?.stock ?? 0) > 0,
+    );
+    if (!alternatives.length) return;
+    const next = alternatives[0];
+    setOutfits((prev) =>
+      prev.map((outfit) => {
+        if (outfit.id !== outfitId) return outfit;
+        const items = outfit.items.map((piece) => (piece.id === item.id ? next : piece));
+        return { ...outfit, items, totalPrice: lookTotal(items) };
+      }),
+    );
+  };
+
+  const addLook = (outfit: OutfitSuggestion) => {
+    let added = 0;
+    for (const item of outfit.items) {
+      if (!item.variant?.id || item.variant.stock <= 0) continue;
+      addToCart({
+        variantId: item.variant.id,
+        productId: item.id,
+        productSlug: item.slug,
+        name: item.name,
+        price: Number(item.price),
+        image: item.image ?? '',
+        size: item.variant.size ?? undefined,
+        color: item.variant.color ?? undefined,
+        colorHex: item.variant.colorHex ?? undefined,
+        maxStock: item.variant.stock,
+      });
+      added += 1;
+    }
+    if (added) setAddedId(outfit.id);
+  };
+
   return (
     <div className="max-w-5xl mx-auto space-y-[34px]">
       <header className="text-center space-y-[13px] px-[8px]">
         <p className="text-sm uppercase tracking-[0.2em] text-primary-500">{tCommon('storeName')}</p>
         <h1 className="font-display text-[34px] md:text-[55px] leading-tight">{t('title')}</h1>
         <p className="text-primary-600 max-w-2xl mx-auto text-[16px] md:text-[21px]">{t('subtitle')}</p>
+        <p className="text-sm text-primary-500">{t('suggestedNote')}</p>
       </header>
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-[34px] items-start">
@@ -227,20 +279,7 @@ export default function OutfitBuilderClient({ locale }: OutfitBuilderClientProps
                       {t('match')}: {Math.round(outfit.matchScore * 100)}%
                     </p>
                   </div>
-                  <p className="text-[21px] font-semibold">{formatPrice(outfit.totalPrice)}</p>
-                </div>
-
-                <div className="mb-[21px]">
-                  <LookPreviewLoader
-                    title={tViewer('previewLook')}
-                    autoPlay={index === 0}
-                    pieces={outfit.items.map((item) => ({
-                      slot: item.outfitSlot,
-                      name: item.name,
-                      image: item.image,
-                      colorHex: item.colorHex,
-                    }))}
-                  />
+                  <p className="text-[21px] font-semibold">{formatPrice(lookTotal(outfit.items), locale)}</p>
                 </div>
 
                 {openPiece && outfit.items.some((item) => item.id === openPiece.id) && (
@@ -269,7 +308,7 @@ export default function OutfitBuilderClient({ locale }: OutfitBuilderClientProps
 
                 <ul className="grid grid-cols-2 md:grid-cols-3 gap-[13px]">
                   {outfit.items.map((item) => (
-                    <li key={item.id} className="group space-y-[8px]">
+                    <li key={`${outfit.id}-${item.id}`} className="group space-y-[8px]">
                       <button
                         type="button"
                         onClick={() => setOpenPiece(item)}
@@ -303,12 +342,30 @@ export default function OutfitBuilderClient({ locale }: OutfitBuilderClientProps
                         <div className="p-[13px] space-y-[8px]">
                           <p className="text-xs uppercase text-primary-500">{t(`slots.${item.outfitSlot}`)}</p>
                           <p className="text-sm font-medium line-clamp-2">{item.name}</p>
-                          <p className="text-sm text-primary-600">{formatPrice(item.price)}</p>
+                          <p className="text-sm text-primary-600">{formatPrice(Number(item.price), locale)}</p>
+                          <p className="text-xs text-primary-500">
+                            {(item.variant?.stock ?? 0) > 0 ? tCommon('inStock') : tCommon('outOfStock')}
+                          </p>
                         </div>
                       </Link>
+                      <button
+                        type="button"
+                        onClick={() => replacePiece(outfit.id, item)}
+                        className="min-h-[44px] w-full rounded-lg border border-gray-300 px-[8px] text-xs hover:border-black"
+                      >
+                        {t('replace')}
+                      </button>
                     </li>
                   ))}
                 </ul>
+
+                <button
+                  type="button"
+                  onClick={() => addLook(outfit)}
+                  className="mt-[21px] w-full min-h-[44px] rounded-lg bg-black py-3 text-white"
+                >
+                  {addedId === outfit.id ? t('addedLook') : t('addLook')}
+                </button>
               </motion.article>
             ))}
           </motion.div>

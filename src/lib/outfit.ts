@@ -31,6 +31,14 @@ export const STYLES = [
   'street',
 ] as const;
 
+export interface OutfitVariant {
+  id: string;
+  size: string | null;
+  color: string | null;
+  colorHex: string | null;
+  stock: number;
+}
+
 export interface OutfitProduct {
   id: string;
   slug: string;
@@ -42,6 +50,7 @@ export interface OutfitProduct {
   colorHex: string;
   styleTags: string[];
   occasionTags: string[];
+  variant?: OutfitVariant;
 }
 
 export interface OutfitSuggestion {
@@ -66,28 +75,39 @@ export function productToOutfitItem(
   p: {
     id: string;
     slug: string;
-    price: number;
+    price: number | string;
     outfitSlot: string | null;
     styleTags: string | null;
     occasionTags: string | null;
     translations: { name: string }[];
     images: { url: string }[];
-    variants: { colorHex: string | null; stock: number }[];
+    variants: { id?: string; size?: string | null; color?: string | null; colorHex: string | null; stock: number }[];
   }
 ): OutfitProduct | null {
   if (!p.outfitSlot || !OUTFIT_SLOTS.includes(p.outfitSlot as OutfitSlot)) return null;
-  const variant = p.variants.find((v) => v.stock > 0 && v.colorHex) ?? p.variants[0];
+  const variant = p.variants.find((v) => v.stock > 0 && v.colorHex) ?? p.variants.find((v) => v.stock > 0) ?? p.variants[0];
+  const price = Number(p.price);
+  if (!Number.isFinite(price)) return null;
   return {
     id: p.id,
     slug: p.slug,
     name: p.translations[0]?.name || p.slug,
-    price: p.price,
+    price,
     image: p.images[0]?.url,
     images: p.images.map((img) => img.url).filter(Boolean),
     outfitSlot: p.outfitSlot as OutfitSlot,
     colorHex: variant?.colorHex || '#808080',
     styleTags: parseTags(p.styleTags),
     occasionTags: parseTags(p.occasionTags),
+    variant: variant?.id
+      ? {
+          id: variant.id,
+          size: variant.size ?? null,
+          color: variant.color ?? null,
+          colorHex: variant.colorHex,
+          stock: variant.stock,
+        }
+      : undefined,
   };
 }
 
@@ -175,7 +195,7 @@ export function suggestOutfits(
     }
 
     const matchScore = styleScore * 0.35 + occScore * 0.35 + colorPref * 0.15 + harmony * 0.15;
-    const totalPrice = items.reduce((s, i) => s + i.price, 0);
+    const totalPrice = items.reduce((s, i) => s + Number(i.price), 0);
 
     return {
       id: `outfit-${index}-${items.map((i) => i.id).join('-')}`,

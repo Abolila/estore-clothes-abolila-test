@@ -1,18 +1,16 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
+import {
   ChatBubbleLeftRightIcon,
   XMarkIcon,
   PaperAirplaneIcon,
-  SparklesIcon,
 } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { buildWhatsAppUrl, normalizeWhatsAppNumber } from '@/lib/whatsapp';
 
-/**
- * Chat message structure
- */
 interface Message {
   id: string;
   role: 'user' | 'bot';
@@ -21,197 +19,150 @@ interface Message {
   quickReplies?: string[];
 }
 
-/**
- * FAQ database for the bot
- */
-const FAQ_DATABASE: Record<string, { answer: string; quickReplies?: string[] }> = {
-  'shipping': {
-    answer: 'We deliver to the West Bank, Jerusalem and inside Israel. The delivery fee and time depend on your region and are shown at checkout before you confirm. Orders above the free-shipping threshold ship free.',
-    quickReplies: ['Track my order', 'Return policy', 'Contact support'],
-  },
-  'return': {
-    answer: 'Please see our Returns page for the current return and exchange policy.',
-    quickReplies: ['Start a return', 'Exchange item', 'Contact support'],
-  },
-  'size': {
-    answer: 'We recommend checking our size guide on each product page. You can also use our AI Size Advisor for personalized recommendations!',
-    quickReplies: ['Size chart', 'AI Size Advisor', 'Contact support'],
-  },
-  'payment': {
-    answer: 'We accept cash on delivery only. You pay the courier in cash when your order arrives. We do not take cards or online payments.',
-    quickReplies: ['Shipping info', 'Track order', 'Contact support'],
-  },
-  'track': {
-    answer: 'Open the Order tracking page and enter your order number and the phone number you used at checkout.',
-    quickReplies: ['Shipping info', 'Contact support'],
-  },
-  'contact': {
-    answer: 'You can reach us from the Contact page.',
-    quickReplies: ['Chat on WhatsApp', 'Shipping info', 'Size help'],
-  },
-};
-
-/**
- * Quick reply suggestions for initial state
- */
-const INITIAL_SUGGESTIONS = [
-  'Shipping info',
-  'Return policy',
-  'Size help',
-  'Track my order',
-  'Contact support',
-];
-
-/**
- * Process user message and generate bot response
- */
-function generateBotResponse(message: string): { answer: string; quickReplies?: string[] } {
-  const lowerMessage = message.toLowerCase();
-
-  // Check for FAQ keywords
-  if (lowerMessage.includes('ship') || lowerMessage.includes('delivery')) {
-    return FAQ_DATABASE['shipping'];
-  }
-  if (lowerMessage.includes('return') || lowerMessage.includes('refund')) {
-    return FAQ_DATABASE['return'];
-  }
-  if (lowerMessage.includes('size') || lowerMessage.includes('fit')) {
-    return FAQ_DATABASE['size'];
-  }
-  if (lowerMessage.includes('pay') || lowerMessage.includes('card') || lowerMessage.includes('cod')) {
-    return FAQ_DATABASE['payment'];
-  }
-  if (lowerMessage.includes('track') || lowerMessage.includes('order') || lowerMessage.includes('where')) {
-    return FAQ_DATABASE['track'];
-  }
-  if (lowerMessage.includes('contact') || lowerMessage.includes('support') || lowerMessage.includes('help') || lowerMessage.includes('human')) {
-    return FAQ_DATABASE['contact'];
-  }
-
-  // Product finding
-  if (lowerMessage.includes('find') || lowerMessage.includes('looking for') || lowerMessage.includes('need') || lowerMessage.includes('want')) {
-    return {
-      answer: 'I\'d be happy to help you find what you\'re looking for! Could you tell me more about what you need? For example: color, size, style, or occasion.',
-      quickReplies: ['Men\'s clothing', 'Women\'s clothing', 'Kids\' clothing', 'Contact support'],
-    };
-  }
-
-  // Order number detection
-  const orderMatch = message.match(/\b[A-Z0-9]{6,}\b/i);
-  if (orderMatch) {
-    return {
-      answer: `I found order ${orderMatch[0]}. Let me check the status... Your order is being processed and will ship within 1-2 business days. You'll receive a tracking number via email.`,
-      quickReplies: ['Contact support', 'Return policy'],
-    };
-  }
-
-  // Default response
-  return {
-    answer: 'I\'m here to help! You can ask me about shipping, returns, sizing, or tracking your order. For complex questions, I can connect you with our support team.',
-    quickReplies: INITIAL_SUGGESTIONS,
-  };
-}
-
 interface ChatWidgetProps {
-  /** Position on screen */
   position?: 'bottom-right' | 'bottom-left';
 }
 
-/**
- * ChatWidget - AI-powered FAQ and support chat
- * 
- * Features:
- * - FAQ bot with common questions
- * - Order status check
- * - Product finder
- * - WhatsApp handoff for complex queries
- * 
- * @example
- * ```tsx
- * <ChatWidget position="bottom-right" />
- * ```
- */
+const ORDER_RE = /\bABL-\d{8}-[A-Z0-9]{4}\b/i;
+
 export default function ChatWidget({ position = 'bottom-right' }: ChatWidgetProps) {
+  const t = useTranslations('chat');
+  const locale = useLocale();
+  const isRTL = locale === 'ar' || locale === 'he';
+  const side = isRTL ? 'bottom-left' : position;
+
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [whatsapp, setWhatsapp] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
   useEffect(() => {
-    if (isOpen && messages.length === 0) {
+    fetch('/api/store/settings/public')
+      .then((r) => r.json())
+      .then((data) => setWhatsapp(normalizeWhatsAppNumber(data.whatsapp)))
+      .catch(() => setWhatsapp(null));
+  }, []);
+
+  const suggestions = [
+    t('qShipping'),
+    t('qReturns'),
+    t('qSize'),
+    t('qPay'),
+    t('qTrack'),
+    t('qContact'),
+  ];
+
+  const openChat = () => {
+    setIsOpen(true);
+    if (messages.length === 0) {
       setMessages([{
         id: '1',
         role: 'bot',
-        content: 'Hi! 👋 I\'m AboLila\'s AI assistant. How can I help you today?',
+        content: t('greeting'),
         timestamp: new Date(),
-        quickReplies: INITIAL_SUGGESTIONS,
+        quickReplies: suggestions,
       }]);
     }
-  }, [isOpen]);
+  };
+
+  async function lookupOrder(orderNumber: string, phone?: string) {
+    if (!phone) {
+      return t('needPhone', { order: orderNumber });
+    }
+    try {
+      const res = await fetch(
+        `/api/orders/track?orderNumber=${encodeURIComponent(orderNumber)}&phone=${encodeURIComponent(phone)}`,
+      );
+      if (res.status === 404) return t('orderMissing', { order: orderNumber });
+      if (!res.ok) return t('trackUnavailable');
+      const data = await res.json();
+      const statusKey = String(data.order?.status || '').toLowerCase();
+      const status = t.has(`status.${statusKey}`) ? t(`status.${statusKey}`) : data.order?.status;
+      return t('orderFound', { order: data.order.orderNumber, status });
+    } catch {
+      return t('trackUnavailable');
+    }
+  }
+
+  async function answer(content: string): Promise<{ answer: string; quickReplies?: string[] }> {
+    const lower = content.toLowerCase();
+    const orderMatch = content.match(ORDER_RE);
+    const phoneMatch = content.match(/(\+?97[02]\d{8,9}|0\d{8,9})/);
+
+    if (orderMatch) {
+      return {
+        answer: await lookupOrder(orderMatch[0].toUpperCase(), phoneMatch?.[0]),
+        quickReplies: [t('qTrack'), t('qContact')],
+      };
+    }
+    if (/(ship|deliver|توصيل|משלוח)/i.test(content) || lower.includes('shipping')) {
+      return { answer: t('aShipping'), quickReplies: [t('qPay'), t('qTrack')] };
+    }
+    if (/(return|refund|exchange|إرجاع|החזר)/i.test(content)) {
+      return { answer: t('aReturns'), quickReplies: [t('qContact')] };
+    }
+    if (/(size|fit|مقاس|מידה)/i.test(content)) {
+      return { answer: t('aSize'), quickReplies: [t('qContact')] };
+    }
+    if (/(pay|card|cod|visa|دفع|תשלום)/i.test(content)) {
+      return { answer: t('aPay'), quickReplies: [t('qShipping')] };
+    }
+    if (/(track|order|طلب|הזמנה)/i.test(content)) {
+      return { answer: t('aTrack'), quickReplies: [t('qContact')] };
+    }
+    if (/(product|size available|منتج|מוצר)/i.test(content)) {
+      return { answer: t('aProducts'), quickReplies: [t('qSize'), t('qContact')] };
+    }
+    if (/(contact|support|help|whatsapp|تواصل|צור קשר)/i.test(content)) {
+      return { answer: t('aContact'), quickReplies: suggestions };
+    }
+    return { answer: t('aFallback'), quickReplies: suggestions };
+  }
 
   const sendMessage = async (content: string) => {
     if (!content.trim()) return;
-
-    const userMessage: Message = {
+    setMessages((prev) => [...prev, {
       id: Date.now().toString(),
       role: 'user',
       content,
       timestamp: new Date(),
-    };
-
-    setMessages(prev => [...prev, userMessage]);
+    }]);
     setInput('');
     setIsTyping(true);
-
-    // Simulate bot thinking
-    await new Promise(resolve => setTimeout(resolve, 800 + Math.random() * 400));
-
-    const response = generateBotResponse(content);
-    
-    const botMessage: Message = {
-      id: (Date.now() + 1).toString(),
+    const response = await answer(content);
+    setIsTyping(false);
+    setMessages((prev) => [...prev, {
+      id: `${Date.now()}-bot`,
       role: 'bot',
       content: response.answer,
       timestamp: new Date(),
       quickReplies: response.quickReplies,
-    };
-
-    setIsTyping(false);
-    setMessages(prev => [...prev, botMessage]);
+    }]);
   };
 
-  const handleWhatsAppHandoff = () => {
-    const whatsappUrl = 'https://wa.me/971XXXXXXXX?text=Hi,%20I%20need%20help%20with%20my%20order';
-    window.open(whatsappUrl, '_blank');
-  };
+  const waUrl = whatsapp ? buildWhatsAppUrl('general', locale, whatsapp) : null;
 
   return (
     <>
-      {/* Chat Button */}
       <motion.button
-        onClick={() => setIsOpen(true)}
+        type="button"
+        onClick={openChat}
+        aria-label={t('open')}
         className={cn(
           'fixed z-40 p-4 bg-black text-white rounded-full shadow-xl',
-          position === 'bottom-right' ? 'bottom-6 right-6' : 'bottom-6 left-6',
-          isOpen && 'hidden'
+          side === 'bottom-right' ? 'bottom-24 right-4 md:bottom-6 md:right-6' : 'bottom-24 left-4 md:bottom-6 md:left-6',
+          isOpen && 'hidden',
         )}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.95 }}
       >
         <ChatBubbleLeftRightIcon className="w-6 h-6" />
-        <span className="absolute top-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white" />
       </motion.button>
 
-      {/* Chat Window */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -220,59 +171,41 @@ export default function ChatWidget({ position = 'bottom-right' }: ChatWidgetProp
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             className={cn(
               'fixed z-50 w-96 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl overflow-hidden',
-              position === 'bottom-right' ? 'bottom-6 right-6' : 'bottom-6 left-6'
+              side === 'bottom-right' ? 'bottom-6 right-4' : 'bottom-6 left-4',
             )}
+            role="dialog"
+            aria-label={t('title')}
           >
-            {/* Header */}
             <div className="flex items-center justify-between p-4 bg-black text-white">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
-                  <SparklesIcon className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-semibold">AboLila Assistant</h3>
-                  <p className="text-xs text-white/70">AI-powered support</p>
-                </div>
+              <div>
+                <h3 className="font-semibold">{t('title')}</h3>
+                <p className="text-xs text-white/70">{t('subtitle')}</p>
               </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="p-2 hover:bg-white/20 rounded-lg transition-colors"
-              >
+              <button type="button" onClick={() => setIsOpen(false)} className="p-2 hover:bg-white/20 rounded-lg" aria-label={t('close')}>
                 <XMarkIcon className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Messages */}
             <div className="h-80 overflow-y-auto p-4 space-y-4">
               {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={cn(
-                    'flex',
-                    msg.role === 'user' ? 'justify-end' : 'justify-start'
-                  )}
-                >
-                  <div
-                    className={cn(
-                      'max-w-[80%] rounded-2xl px-4 py-2',
-                      msg.role === 'user'
-                        ? 'bg-black text-white rounded-br-none'
-                        : 'bg-primary-100 rounded-bl-none'
-                    )}
-                  >
-                    <p className="text-sm">{msg.content}</p>
+                <div key={msg.id} className={cn('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
+                  <div className={cn(
+                    'max-w-[80%] rounded-2xl px-4 py-2',
+                    msg.role === 'user' ? 'bg-black text-white rounded-br-none' : 'bg-primary-100 rounded-bl-none',
+                  )}>
+                    <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
                   </div>
                 </div>
               ))}
 
-              {/* Quick Replies */}
               {messages.length > 0 && messages[messages.length - 1].quickReplies && (
                 <div className="flex flex-wrap gap-2">
                   {messages[messages.length - 1].quickReplies!.map((reply) => (
                     <button
                       key={reply}
+                      type="button"
                       onClick={() => sendMessage(reply)}
-                      className="px-3 py-1.5 text-sm border border-primary-300 rounded-full hover:bg-primary-50 transition-colors"
+                      className="px-3 py-1.5 text-sm border border-primary-300 rounded-full hover:bg-primary-50"
                     >
                       {reply}
                     </button>
@@ -280,41 +213,20 @@ export default function ChatWidget({ position = 'bottom-right' }: ChatWidgetProp
                 </div>
               )}
 
-              {/* Typing Indicator */}
               {isTyping && (
-                <div className="flex justify-start">
-                  <div className="bg-primary-100 rounded-2xl rounded-bl-none px-4 py-3">
-                    <div className="flex gap-1">
-                      {[0, 1, 2].map((i) => (
-                        <motion.div
-                          key={i}
-                          animate={{ y: [0, -4, 0] }}
-                          transition={{ repeat: Infinity, duration: 0.6, delay: i * 0.1 }}
-                          className="w-2 h-2 bg-primary-400 rounded-full"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                <p className="text-sm text-primary-500">{t('lookingUp')}</p>
               )}
-
               <div ref={messagesEndRef} />
             </div>
 
-            {/* WhatsApp Handoff */}
-            <div className="px-4 py-2 bg-primary-50 border-t border-primary-100">
-              <button
-                onClick={handleWhatsAppHandoff}
-                className="w-full flex items-center justify-center gap-2 py-2 text-sm text-green-600 hover:text-green-700"
-              >
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-                </svg>
-                Chat with a human on WhatsApp
-              </button>
-            </div>
+            {waUrl && (
+              <div className="px-4 py-2 bg-primary-50 border-t border-primary-100">
+                <a href={waUrl} target="_blank" rel="noopener noreferrer" className="w-full flex items-center justify-center gap-2 py-2 text-sm text-green-700">
+                  {t('whatsapp')}
+                </a>
+              </div>
+            )}
 
-            {/* Input */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -326,18 +238,17 @@ export default function ChatWidget({ position = 'bottom-right' }: ChatWidgetProp
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Type a message..."
+                placeholder={t('placeholder')}
                 className="flex-1 px-4 py-2 bg-primary-50 rounded-full focus:outline-none focus:ring-2 focus:ring-black"
               />
               <button
                 type="submit"
                 disabled={!input.trim()}
                 className={cn(
-                  'p-2 rounded-full transition-colors',
-                  input.trim()
-                    ? 'bg-black text-white hover:bg-primary-800'
-                    : 'bg-primary-200 text-primary-400'
+                  'p-2 rounded-full',
+                  input.trim() ? 'bg-black text-white' : 'bg-primary-200 text-primary-400',
                 )}
+                aria-label={t('send')}
               >
                 <PaperAirplaneIcon className="w-5 h-5" />
               </button>

@@ -1,3 +1,5 @@
+import { getConfiguredWhatsAppNumber } from '@/lib/whatsapp';
+
 /** Shared cart storage (used by CartProvider and legacy addToCart helpers). */
 export const CART_STORAGE_KEY = 'abolila-cart';
 const LEGACY_CART_KEY = 'abolila_cart';
@@ -129,16 +131,18 @@ export function removeCartLine(variantId: string) {
   saveCart(getCart().filter((l) => l.variantId !== variantId));
 }
 
-/** Store WhatsApp (Palestine format, no +). Override via NEXT_PUBLIC_WHATSAPP_NUMBER */
+/** Store WhatsApp digits from env/config. Empty when unset or invalid. */
 export function getWhatsAppNumber(): string {
-  return process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '970599000000';
+  return getConfiguredWhatsAppNumber() ?? '';
 }
 
 export function buildAbandonedCartWhatsAppUrl(
   lines: CartLine[],
   locale: string,
   messageIntro: string,
-): string {
+): string | null {
+  const number = getWhatsAppNumber();
+  if (!number) return null;
   const items = lines
     .map((l) => {
       const opts = [l.size, l.color].filter(Boolean).join(', ');
@@ -146,5 +150,5 @@ export function buildAbandonedCartWhatsAppUrl(
     })
     .join('\n');
   const text = `${messageIntro}\n\n${items}`;
-  return `https://wa.me/${getWhatsAppNumber()}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }

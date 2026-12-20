@@ -7,7 +7,7 @@ export function cn(...inputs: ClassValue[]) {
 
 export function formatPrice(
   price: number | string,
-  locale: string = "ar",
+  locale: string = "en",
   currency: string = "ILS"
 ): string {
   const numPrice = typeof price === "string" ? parseFloat(price) : price;

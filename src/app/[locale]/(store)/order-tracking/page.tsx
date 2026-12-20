@@ -21,6 +21,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
+import { localizeCatalogTerm } from "@/config/store.config";
 
 interface OrderDetails {
   id: string;
@@ -60,7 +61,9 @@ const ORDER_STATUSES = [
   { status: "PENDING", icon: Clock },
   { status: "CONFIRMED", icon: CheckCircle },
   { status: "PROCESSING", icon: Package },
+  { status: "PREPARING", icon: Package },
   { status: "SHIPPED", icon: Truck },
+  { status: "OUT_FOR_DELIVERY", icon: Truck },
   { status: "DELIVERED", icon: CheckCircle },
 ];
 
@@ -359,7 +362,7 @@ export default function OrderTrackingPage() {
                                 {item.variant.size &&
                                   item.variant.color &&
                                   " / "}
-                                {item.variant.color})
+                                {localizeCatalogTerm(item.variant.color, locale)})
                               </span>
                             )}
                             <span className="text-gray-500">

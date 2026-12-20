@@ -8,6 +8,8 @@ import {
   parseProductListSearchParams,
   serializeProduct,
 } from "@/lib/product-filters";
+import { loadFilterFacets } from "@/lib/catalog-search";
+import { campaigns as configCampaigns, saleEvents as configSales } from "@/config/store.config";
 import ProductCard from "@/components/product/ProductCard";
 import FilterSidebar from "@/components/filters/FilterSidebar";
 import SortSelect from "@/components/catalog/SortSelect";
@@ -21,48 +23,9 @@ interface ProductsPageProps {
 }
 
 async function getFilterConfig(locale: string) {
-  const [categories, products] = await Promise.all([
-    prisma.category.findMany({
-      where: { parentId: null },
-      include: {
-        translations: { where: { locale } },
-        _count: { select: { products: true } },
-      },
-    }),
-    prisma.product.findMany({
-      where: { status: "ACTIVE" },
-      select: {
-        price: true,
-        variants: { select: { size: true, color: true, colorHex: true } },
-      },
-    }),
-  ]);
-
-  const sizes = Array.from(
-    new Set(
-      products.flatMap((p) => p.variants.map((v) => v.size).filter(Boolean) as string[]),
-    ),
-  );
-  const colorMap = new Map<string, string>();
-  products.forEach((p) => {
-    p.variants.forEach((v) => {
-      if (v.color && v.colorHex) colorMap.set(v.color, v.colorHex);
-    });
-  });
-  const prices = products.map((p) => Number(p.price));
-
+  const facets = await loadFilterFacets(locale);
   return {
-    categories: categories.map((c) => ({
-      slug: c.slug,
-      name: c.translations[0]?.name || c.slug,
-      count: c._count.products,
-    })),
-    sizes,
-    colors: Array.from(colorMap.entries()).map(([name, hex]) => ({ name, hex })),
-    priceRange: {
-      min: prices.length ? Math.min(...prices) : 0,
-      max: prices.length ? Math.max(...prices) : 1000,
-    },
+    ...facets,
     styles: [...filterFacets.styles],
     materials: [...filterFacets.materials],
     fits: [...filterFacets.fits],
@@ -95,6 +58,15 @@ export default async function ProductsPage({
   const t = await getTranslations();
   const tFilters = await getTranslations("filters");
   const tCatalog = await getTranslations("catalog");
+  const campaignSlug = typeof raw.campaign === "string" ? raw.campaign : "";
+  const saleSlug = typeof raw.sale === "string" ? raw.sale : "";
+  const campaign = configCampaigns.find((c) => c.slug === campaignSlug);
+  const sale = configSales.find((s) => s.slug === saleSlug);
+  const offerName = campaign
+    ? campaign.name[locale as "ar" | "en" | "he"] || campaign.name.en
+    : sale
+      ? sale.name[locale as "ar" | "en" | "he"] || sale.name.en
+      : "";
 
   let filterConfig: Awaited<ReturnType<typeof getFilterConfig>> | null = null;
   let products: Array<{
@@ -149,6 +121,11 @@ export default async function ProductsPage({
         <p className="text-primary-500">
           {tFilters("resultsCount", { count: total })}
         </p>
+        {offerName ? (
+          <p className="mt-3 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm">
+            {t("home.offerContext", { name: offerName })}
+          </p>
+        ) : null}
       </div>
 
       {dbError || !filterConfig ? (

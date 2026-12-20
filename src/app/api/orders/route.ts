@@ -163,6 +163,36 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "No items provided" }, { status: 400 });
     }
 
+    // A double submit of the last unit must return the order already created,
+    // not fail the stock check after the first request consumed that unit.
+    const requestedItems = items.map((item: { variantId: string; quantity: number }) => ({
+      productVariantId: item.variantId,
+      quantity: item.quantity,
+    }));
+    const earlyDuplicate = await prisma.order.findFirst({
+      where: {
+        phone,
+        createdAt: { gte: new Date(Date.now() - 20_000) },
+        status: "PENDING",
+      },
+      include: { items: true },
+      orderBy: { createdAt: "desc" },
+    });
+    if (earlyDuplicate) {
+      const sameItems =
+        earlyDuplicate.items.length === requestedItems.length &&
+        requestedItems.every((line: { productVariantId: string; quantity: number }) =>
+          earlyDuplicate.items.some(
+            (existing: { productVariantId: string; quantity: number }) =>
+              existing.productVariantId === line.productVariantId &&
+              existing.quantity === line.quantity,
+          ),
+        );
+      if (sameItems) {
+        return NextResponse.json(earlyDuplicate, { status: 200 });
+      }
+    }
+
     // Never trust client-supplied customerId (promo / identity abuse).
     const sessionUser = await getCurrentUser();
     const customerId = sessionUser?.id ?? null;
@@ -236,7 +266,7 @@ export async function POST(request: NextRequest) {
       baseShipping = 0;
     }
 
-    const ctx = await loadCheckoutDiscountContext(couponCode);
+    const ctx = await loadCheckoutDiscountContext(couponCode, (body.locale as string) || "en");
     const orderStats = await resolveCustomerOrderStats({
       sessionId: typeof body.sessionId === "string" ? body.sessionId : "guest",
       customerId,
@@ -287,16 +317,39 @@ export async function POST(request: NextRequest) {
           : line.amount,
     }));
 
+    const recentDuplicate = await prisma.order.findFirst({
+      where: {
+        phone,
+        createdAt: { gte: new Date(Date.now() - 20_000) },
+        status: "PENDING",
+      },
+      include: { items: true },
+      orderBy: { createdAt: "desc" },
+    });
+    if (recentDuplicate) {
+      const sameItems =
+        recentDuplicate.items.length === orderItems.length &&
+        orderItems.every((line) =>
+          recentDuplicate.items.some(
+            (existing) =>
+              existing.productVariantId === line.productVariantId &&
+              existing.quantity === line.quantity,
+          ),
+        );
+      if (sameItems) {
+        return NextResponse.json(recentDuplicate, { status: 200 });
+      }
+    }
+
     const order = await prisma.$transaction(async (tx: TransactionClient) => {
       for (const item of items) {
-        await tx.productVariant.update({
-          where: { id: item.variantId },
-          data: {
-            stock: {
-              decrement: item.quantity,
-            },
-          },
+        const updated = await tx.productVariant.updateMany({
+          where: { id: item.variantId, stock: { gte: item.quantity } },
+          data: { stock: { decrement: item.quantity } },
         });
+        if (updated.count !== 1) {
+          throw new Error("STOCK_CHANGED");
+        }
       }
 
       if (persistedCouponCode) {
@@ -356,6 +409,12 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(order, { status: 201 });
   } catch (error) {
+    if (error instanceof Error && error.message === "STOCK_CHANGED") {
+      return NextResponse.json(
+        { error: "Stock changed. Please review your bag and try again." },
+        { status: 409 },
+      );
+    }
     console.error("Error creating order:", error);
     return NextResponse.json(
       { error: "Failed to create order" },

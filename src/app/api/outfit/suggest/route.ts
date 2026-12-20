@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
       limit,
     });
 
-    return NextResponse.json({ outfits, catalogSize: catalog.length });
+    return NextResponse.json({ outfits, catalog, catalogSize: catalog.length });
   } catch (error) {
     console.error('outfit suggest', error);
     return NextResponse.json({ error: 'Failed to build outfits' }, { status: 500 });

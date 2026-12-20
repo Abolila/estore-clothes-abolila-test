@@ -1,7 +1,9 @@
-import { social, contact } from "@/config/store.config";
+import { social } from "@/config/store.config";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { StoreHeader } from "@/components/store/StoreHeader";
+import ChatWidget from "@/components/ai/ChatWidget";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 interface StoreLayoutProps {
   children: React.ReactNode;
@@ -21,6 +23,7 @@ export default async function StoreLayout({
       <StoreHeader locale={locale} storeName={storeName} />
       <main className="flex-1">{children}</main>
       <Footer locale={locale} storeName={storeName} />
+      <ChatWidget />
     </div>
   );
 }
@@ -87,9 +90,9 @@ async function Footer({
             <p className="text-sm text-gray-600">{t("codOnly")}</p>
             <p className="mt-2 text-sm text-gray-600">{t("deliveryRegions")}</p>
             <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
-              {contact.whatsapp && (
+              {buildWhatsAppUrl("general", locale) && (
                 <li>
-                  <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                  <a href={buildWhatsAppUrl("general", locale)!} target="_blank" rel="noopener noreferrer" className="hover:underline">
                     {t("whatsapp")}
                   </a>
                 </li>

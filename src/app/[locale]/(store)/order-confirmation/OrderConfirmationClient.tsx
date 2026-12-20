@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatPrice } from "@/lib/utils";
+import { localizeCatalogTerm } from "@/config/store.config";
 import { trackActivity } from "@/lib/activity-tracker";
 
 interface OrderDetails {
@@ -63,6 +64,7 @@ export default function OrderConfirmationClient() {
   const [order, setOrder] = useState<OrderDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (!orderNumber || !phoneParam) {
@@ -92,49 +94,37 @@ export default function OrderConfirmationClient() {
     }
 
     fetchOrder();
-  }, [orderNumber, phoneParam]);
+    fetch("/api/store/settings/public")
+      .then((r) => r.json())
+      .then((data) => {
+        if (!data.whatsapp) return;
+        const message = encodeURIComponent(
+          locale === "ar"
+            ? `مرحباً، لدي سؤال عن طلبي.`
+            : locale === "he"
+              ? `שלום, יש לי שאלה על ההזמנה שלי.`
+              : `Hi, I have a question about my order.`,
+        );
+        setWhatsappUrl(`https://wa.me/${data.whatsapp}?text=${message}`);
+      })
+      .catch(() => setWhatsappUrl(null));
+  }, [orderNumber, phoneParam, locale]);
 
   const handlePrint = () => {
     window.print();
   };
 
-  const getWhatsAppLink = () => {
-    const phone = "972599000000";
-    const message = encodeURIComponent(
-      locale === "ar"
-        ? `مرحباً، لقد قمت بطلب رقم ${orderNumber} وأريد التأكيد`
-        : locale === "he"
-        ? `שלום, ביצעתי הזמנה מספר ${orderNumber} ואני רוצה לאשר`
-        : `Hi, I placed order #${orderNumber} and want to confirm`
-    );
-    return `https://wa.me/${phone}?text=${message}`;
-  };
-
   const getEstimatedDelivery = () => {
-    const orderDate = order ? new Date(order.createdAt) : new Date();
-    const minDays = 2;
-    const maxDays = 5;
-    const minDate = new Date(orderDate);
-    minDate.setDate(minDate.getDate() + minDays);
-    const maxDate = new Date(orderDate);
-    maxDate.setDate(maxDate.getDate() + maxDays);
-
-    const dateOptions: Intl.DateTimeFormatOptions = {
-      weekday: "long",
-      month: "short",
-      day: "numeric",
-    };
-
-    const minStr = minDate.toLocaleDateString(
-      locale === "ar" ? "ar-SA" : locale === "he" ? "he-IL" : "en-US",
-      dateOptions
-    );
-    const maxStr = maxDate.toLocaleDateString(
-      locale === "ar" ? "ar-SA" : locale === "he" ? "he-IL" : "en-US",
-      dateOptions
-    );
-
-    return `${minStr} - ${maxStr}`;
+    if (order && "expectedDeliveryDate" in order && (order as { expectedDeliveryDate?: string | null }).expectedDeliveryDate) {
+      return new Date((order as { expectedDeliveryDate: string }).expectedDeliveryDate).toLocaleDateString(
+        locale === "ar" ? "ar" : locale === "he" ? "he" : "en",
+      );
+    }
+    return locale === "ar"
+      ? "سنتواصل معك لتأكيد موعد التوصيل."
+      : locale === "he"
+        ? "ניצור קשר לאישור מועד המשלוח."
+        : "We will contact you to confirm the delivery time.";
   };
 
   if (loading) {
@@ -280,7 +270,7 @@ export default function OrderConfirmationClient() {
                           {" "}
                           ({item.variant.size}
                           {item.variant.size && item.variant.color && " / "}
-                          {item.variant.color})
+                          {localizeCatalogTerm(item.variant.color, locale)})
                         </span>
                       )}
                       <span className="text-gray-500"> × {item.quantity}</span>
@@ -319,21 +309,19 @@ export default function OrderConfirmationClient() {
         </Card>
 
         <div className="flex flex-col gap-3 print:hidden sm:flex-row">
+          {whatsappUrl ? (
           <a
-            href={getWhatsAppLink()}
+            href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="flex-1"
           >
             <Button variant="outline" className="w-full gap-2" size="lg">
               <MessageCircle className="h-5 w-5 text-gray-700" />
-              {locale === "ar"
-                ? "تواصل عبر واتساب"
-                : locale === "he"
-                ? "צור קשר בוואטסאפ"
-                : "Contact via WhatsApp"}
+              {t("checkout.contactWhatsApp")}
             </Button>
           </a>
+          ) : null}
           <Button
             variant="outline"
             className="flex-1 gap-2"

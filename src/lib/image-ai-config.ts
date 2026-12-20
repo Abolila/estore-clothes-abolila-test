@@ -48,7 +48,15 @@ export async function loadImageAiConfig(
     return cachedConfig
   }
   const raw = await readFile(CONFIG_PATH, 'utf-8')
-  cachedConfig = JSON.parse(raw) as LocalImageAiConfig
+  const parsed = JSON.parse(raw) as LocalImageAiConfig
+  const { existsSync } = await import('fs')
+  parsed.models = parsed.models.map((model) => {
+    if (!model.file) return model
+    const filePath = path.join(process.cwd(), model.path || path.join(parsed.modelsDir || 'apps/image-ai/models', model.file))
+    const present = existsSync(filePath)
+    return { ...model, active: Boolean(model.active && present) }
+  })
+  cachedConfig = parsed
   cachedMtime = mtime
   return cachedConfig
 }

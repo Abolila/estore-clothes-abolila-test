@@ -5,6 +5,8 @@ import { brand } from "@/config/store.config";
 import { formatPrice } from "@/lib/utils";
 import type { HomeCampaign, HomeCoupon, HomeDealProduct, HomeSale } from "@/lib/load-home-promos";
 import OfferCountdown from "@/components/home/OfferCountdown";
+import { campaignHref, saleHref } from "@/lib/promo-links";
+import CouponCopyButton from "@/components/home/CouponCopyButton";
 
 function discountLabel(
   t: Awaited<ReturnType<typeof getTranslations>>,
@@ -41,7 +43,7 @@ export default async function HomePromos({
   freeShippingThreshold,
 }: {
   locale: string;
-  marquee: string[];
+  marquee: Array<{ label: string; href: string }>;
   featuredSale: HomeSale | null;
   campaigns: HomeCampaign[];
   coupons: HomeCoupon[];
@@ -75,16 +77,18 @@ export default async function HomePromos({
               <div key={copy} className="flex gap-[34px]">
                 {marquee.map((item, i) => (
                   <span key={`${copy}-${i}`} className="flex items-center gap-[34px]">
-                    <span className="tracking-wide">{item}</span>
+                    <Link href={item.href} className="tracking-wide underline-offset-4 hover:underline">
+                      {item.label}
+                    </Link>
                     <span className="text-neutral-500">·</span>
                   </span>
                 ))}
                 <span className="flex items-center gap-[34px]">
-                  <span>
+                  <Link href={`/${locale}/shipping`} className="underline-offset-4 hover:underline">
                     {t("home.freeShipMarquee", {
                       amount: `${brand.currencySymbol}${freeShippingThreshold}`,
                     })}
-                  </span>
+                  </Link>
                   <span className="text-neutral-500">·</span>
                 </span>
               </div>
@@ -124,7 +128,7 @@ export default async function HomePromos({
                 <OfferCountdown endsAt={featuredSale.endsAt} labels={countdownLabels} />
               )}
               <Link
-                href={`/${locale}/products`}
+                href={saleHref(locale, featuredSale.slug)}
                 className="btn-touch inline-flex items-center gap-2 rounded-full bg-white px-8 py-3 font-semibold text-black transition-colors hover:bg-gray-200"
               >
                 {t("home.shopSale")}
@@ -148,7 +152,7 @@ export default async function HomePromos({
               return (
                 <li key={c.slug}>
                   <Link
-                    href={`/${locale}/products`}
+                    href={campaignHref(locale, c.slug)}
                     className="group flex flex-col gap-[8px] py-[21px] transition-colors hover:bg-neutral-50 md:flex-row md:items-center md:justify-between md:gap-[21px] md:px-[13px]"
                     style={{ animationDelay: `${index * 40}ms` }}
                   >
@@ -199,6 +203,7 @@ export default async function HomePromos({
                   <p className="mt-[13px] text-xs font-semibold uppercase tracking-[0.16em] text-neutral-700">
                     {discountLabel(t, c.discountType, c.discountValue)}
                   </p>
+                  <CouponCopyButton code={c.code} />
                 </div>
               ))}
             </div>
@@ -215,7 +220,7 @@ export default async function HomePromos({
               <h2 className="text-fib-xl font-bold">{t("home.dealsTitle")}</h2>
               <p className="mt-2 text-gray-600">{t("home.dealsDesc")}</p>
             </div>
-            <Link href={`/${locale}/products`} className="link-underline text-sm font-semibold">
+            <Link href={`/${locale}/products?onSale=true`} className="link-underline text-sm font-semibold">
               {t("home.viewAll")}
             </Link>
           </div>

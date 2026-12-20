@@ -93,7 +93,7 @@ export type HomePromosPayload = {
   campaigns: HomeCampaign[];
   coupons: HomeCoupon[];
   deals: HomeDealProduct[];
-  marquee: string[];
+  marquee: Array<{ label: string; href: string }>;
   freeShippingThreshold: number;
 };
 
@@ -206,10 +206,19 @@ export async function loadHomePromos(locale: string): Promise<HomePromosPayload>
   }
 
   const marquee = [
-    ...sales.map((s) => `${s.name} · −${s.discountPct}%`),
-    ...campaigns.map((c) => c.name),
-    ...coupons.map((c) => c.code),
-    `COD`,
+    ...sales.map((s) => ({
+      label: `${s.name} · −${s.discountPct}%`,
+      href: s.slug === "shoes-flash" ? `/${locale}/category/shoes?onSale=true` : `/${locale}/products?onSale=true&sale=${encodeURIComponent(s.slug)}`,
+    })),
+    ...campaigns.map((c) => ({
+      label: c.name,
+      href: `/${locale}/products?campaign=${encodeURIComponent(c.slug)}`,
+    })),
+    ...coupons.map((c) => ({
+      label: c.code,
+      href: `/${locale}/checkout?coupon=${encodeURIComponent(c.code)}`,
+    })),
+    { label: "COD", href: `/${locale}/shipping` },
   ];
 
   return {

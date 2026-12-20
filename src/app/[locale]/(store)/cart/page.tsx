@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ShoppingBag, Trash2, Plus, Minus, ArrowRight, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/utils";
 import { deliveryZones, getZoneName } from "@/lib/delivery-zones";
-import CartAnglePreview from "@/components/viewer/CartAnglePreview";
+import { localizeCatalogTerm } from "@/config/store.config";
 
 export default function CartPage() {
   const params = useParams();
@@ -22,7 +23,75 @@ export default function CartPage() {
 
   const defaultZone = deliveryZones[0];
   const shipping = defaultZone.shippingCost;
-  const total = subtotal + shipping;
+  const [localizedNames, setLocalizedNames] = useState<Record<string, string>>({});
+  const [discountLines, setDiscountLines] = useState<
+    Array<{ name: string; amount: number; discountType: string; code?: string }>
+  >([]);
+  const [discountedShipping, setDiscountedShipping] = useState(shipping);
+  const discountTotal = discountLines
+    .filter((line) => line.discountType !== "FREE_SHIPPING")
+    .reduce((sum, line) => sum + line.amount, 0);
+  const total = Math.max(0, subtotal - discountTotal) + discountedShipping;
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all(
+      items.map(async (item) => {
+        try {
+          const res = await fetch(
+            `/api/products/slug/${encodeURIComponent(item.productSlug)}?locale=${encodeURIComponent(locale)}`,
+          );
+          if (!res.ok) return [item.productSlug, item.name] as const;
+          const data = await res.json();
+          return [item.productSlug, data.name || data.product?.name || item.name] as const;
+        } catch {
+          return [item.productSlug, item.name] as const;
+        }
+      }),
+    ).then((pairs) => {
+      if (!cancelled) setLocalizedNames(Object.fromEntries(pairs));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [items, locale]);
+
+  useEffect(() => {
+    if (items.length === 0) return;
+    fetch("/api/store/checkout/discounts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        locale,
+        items: items.map((item) => ({
+          variantId: item.variantId,
+          productId: item.productId,
+          price: item.price,
+          quantity: item.quantity,
+          name: item.name,
+        })),
+        delivery: { zoneSlug: defaultZone.id },
+      }),
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.error) return;
+        setDiscountLines(
+          (data.discounts ?? []).map(
+            (d: { name: string; amount: number; discountType: string; code?: string }) => ({
+              name: d.name,
+              amount: d.amount,
+              discountType: d.discountType,
+              code: d.code,
+            }),
+          ),
+        );
+        setDiscountedShipping(
+          typeof data.finalShipping === "number" ? data.finalShipping : shipping,
+        );
+      })
+      .catch(() => undefined);
+  }, [items, locale, defaultZone.id, shipping]);
 
   if (items.length === 0) {
     return (
@@ -44,11 +113,13 @@ export default function CartPage() {
 
   return (
     <div className="container-store py-8">
-      <h1 className="mb-8 text-fib-xl font-bold">{t("cart.title")}</h1>
+      <h1 className="mb-2 text-fib-xl font-bold">{t("cart.title")}</h1>
+      <p className="mb-8 text-gray-600">
+        {itemCount} {t("cart.itemsInCart")}
+      </p>
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <CartAnglePreview items={items} locale={locale} />
           <Card>
             <CardContent className="divide-y p-0">
               {items.map((item) => (
@@ -73,7 +144,7 @@ export default function CartPage() {
                         href={`/${locale}/products/${item.productSlug}`}
                         className="font-medium hover:underline"
                       >
-                        {item.name}
+                        {localizedNames[item.productSlug] || item.name}
                       </Link>
                       <p className="text-sm text-gray-500">
                         {item.size && `${t("product.size")}: ${item.size}`}
@@ -87,7 +158,7 @@ export default function CartPage() {
                                 style={{ backgroundColor: item.colorHex }}
                               />
                             )}
-                            {item.color}
+                            {localizeCatalogTerm(item.color, locale)}
                           </span>
                         )}
                       </p>
@@ -159,39 +230,35 @@ export default function CartPage() {
         <div>
           <Card className="sticky top-24">
             <CardContent className="p-6">
-              <h2 className="mb-4 text-lg font-semibold">
-                {locale === "ar"
-                  ? "ملخص السلة"
-                  : locale === "he"
-                  ? "סיכום עגלה"
-                  : "Cart Summary"}
-              </h2>
+              <h2 className="mb-4 text-lg font-semibold">{t("cart.summary")}</h2>
               <div className="space-y-3">
                 <div className="flex justify-between">
                   <span className="text-gray-600">
-                    {t("cart.subtotal")} ({itemCount}{" "}
-                    {locale === "ar"
-                      ? "منتجات"
-                      : locale === "he"
-                      ? "פריטים"
-                      : "items"}
-                    )
+                    {t("cart.subtotal")} ({itemCount} {t("cart.itemsInCart")})
                   </span>
                   <span>{formatPrice(subtotal, locale)}</span>
                 </div>
+                {discountLines
+                  .filter((line) => line.discountType !== "FREE_SHIPPING")
+                  .map((line) => (
+                    <div
+                      key={`${line.name}-${line.code ?? ""}`}
+                      className="flex justify-between text-sm text-gray-700"
+                    >
+                      <span>
+                        {line.name}
+                        {line.code ? ` (${line.code})` : ""}
+                      </span>
+                      <span>-{formatPrice(line.amount, locale)}</span>
+                    </div>
+                  ))}
                 <div className="flex justify-between">
                   <span className="text-gray-600">
-                    {t("cart.shipping")} ({getZoneName(defaultZone, locale)})
+                    {t("cart.shippingEstimate")} ({getZoneName(defaultZone, locale)})
                   </span>
-                  <span>{formatPrice(shipping, locale)}</span>
+                  <span>{formatPrice(discountedShipping, locale)}</span>
                 </div>
-                <p className="text-xs text-gray-500">
-                  {locale === "ar"
-                    ? "يمكن تغيير منطقة التوصيل عند إتمام الطلب"
-                    : locale === "he"
-                    ? "ניתן לשנות את אזור המשלוח בעת ההזמנה"
-                    : "You can change the delivery zone at checkout"}
-                </p>
+                <p className="text-xs text-gray-500">{t("cart.shippingEstimateHint")}</p>
                 <div className="border-t pt-3">
                   <div className="flex justify-between text-lg font-bold">
                     <span>{t("cart.total")}</span>
@@ -208,13 +275,7 @@ export default function CartPage() {
               </Link>
 
               <div className="mt-4 rounded-lg bg-gray-100 p-3 text-center">
-                <p className="text-sm font-medium text-gray-900">
-                  {locale === "ar"
-                    ? "💵 الدفع عند الاستلام - بدون مخاطر!"
-                    : locale === "he"
-                    ? "💵 תשלום במזומן במשלוח - ללא סיכון!"
-                    : "💵 Cash on Delivery - No risk!"}
-                </p>
+                <p className="text-sm font-medium text-gray-900">{t("cart.codNote")}</p>
               </div>
             </CardContent>
           </Card>

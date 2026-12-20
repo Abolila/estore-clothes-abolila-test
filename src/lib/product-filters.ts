@@ -5,6 +5,7 @@
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { publishedProductWhere } from "@/lib/product-queries";
+import { normalizeArabic } from "@/lib/utils";
 
 const csv = (v: string | null | undefined) =>
   (v ?? "")
@@ -126,23 +127,29 @@ export function buildProductWhere(
 
   if (q.search?.trim()) {
     const term = q.search.trim();
+    const variants = Array.from(new Set([term, term.toLowerCase(), normalizeArabic(term)]));
     and.push({
-      OR: [
+      OR: variants.flatMap((value) => [
         {
           translations: {
             some: {
               OR: [
-                { name: { contains: term, mode: "insensitive" } },
-                { description: { contains: term, mode: "insensitive" } },
+                { name: { contains: value, mode: "insensitive" } },
+                { description: { contains: value, mode: "insensitive" } },
               ],
             },
           },
         },
-        { variants: { some: { sku: { contains: term, mode: "insensitive" } } } },
-        { styleTags: { contains: term, mode: "insensitive" } },
-        { occasionTags: { contains: term, mode: "insensitive" } },
-        { slug: { contains: term, mode: "insensitive" } },
-      ],
+        { variants: { some: { sku: { contains: value, mode: "insensitive" } } } },
+        { styleTags: { contains: value, mode: "insensitive" } },
+        { occasionTags: { contains: value, mode: "insensitive" } },
+        { slug: { contains: value, mode: "insensitive" } },
+        {
+          category: {
+            translations: { some: { name: { contains: value, mode: "insensitive" } } },
+          },
+        },
+      ]),
     });
   }
 

@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
-import { HeartIcon, ShoppingBagIcon, SparklesIcon } from '@heroicons/react/24/outline';
+import { HeartIcon, ShoppingBagIcon } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 import ImageGallery from '@/components/product/ImageGallery';
 import PhotoTurntable from '@/components/viewer/PhotoTurntable';
@@ -13,7 +13,7 @@ import QuantitySelector from '@/components/product/QuantitySelector';
 import ProductBadges from '@/components/product/ProductBadges';
 import SocialProof from '@/components/product/SocialProof';
 import ShareProduct from '@/components/product/ShareProduct';
-import ProductRecommendations, { saveToRecentlyViewed } from '@/components/ai/ProductRecommendations';
+import { saveToRecentlyViewed } from '@/components/ai/ProductRecommendations';
 import SizeAdvisor from '@/components/ai/SizeAdvisor';
 import ProductCard from '@/components/product/ProductCard';
 import ProductAttributes from '@/components/product/ProductAttributes';
@@ -193,7 +193,7 @@ export default function ProductDetailClient({
       ? t('notifyMe')
       : !selectionComplete
         ? (needsSize && !selectedSize ? t('selectSize') : t('selectColor'))
-        : `${tCommon('addToCart')} - ${formatPrice(product.price * quantity)}`;
+                : `${tCommon('addToCart')} - ${formatPrice(product.price * quantity, locale)}`;
 
   const advisorCategory =
     product.categorySlug === 'women' || product.gender === 'women'
@@ -213,10 +213,12 @@ export default function ProductDetailClient({
             zoomOutLabel={t('zoomOut')}
             clickToZoomLabel={t('clickToZoom')}
           />
-          <div className="mt-[21px]">
-            <h2 className="mb-[8px] font-medium">{tViewer('productAngles')}</h2>
-            <PhotoTurntable images={product.images} productName={product.name} />
-          </div>
+          {product.images.length > 1 && (
+            <div className="mt-[21px]">
+              <h2 className="mb-[8px] font-medium">{tViewer('productAngles')}</h2>
+              <PhotoTurntable images={product.images} productName={product.name} />
+            </div>
+          )}
         </div>
 
         <div className="space-y-6">
@@ -234,15 +236,15 @@ export default function ProductDetailClient({
             <h1 className="font-display text-3xl md:text-4xl mb-4">{product.name}</h1>
             <div className="flex items-center gap-4">
               <span className="text-2xl md:text-3xl font-semibold">
-                {formatPrice(product.price)}
+                {formatPrice(product.price, locale)}
               </span>
               {product.comparePrice && product.comparePrice > product.price && (
                 <>
                   <span className="text-xl text-primary-400 line-through">
-                    {formatPrice(product.comparePrice)}
+                    {formatPrice(product.comparePrice, locale)}
                   </span>
                   <span className="px-2 py-1 bg-black text-white text-sm font-medium rounded">
-                    {t('saveAmount', { amount: formatPrice(product.comparePrice - product.price) })}
+                    {t('saveAmount', { amount: formatPrice(product.comparePrice - product.price, locale) })}
                   </span>
                 </>
               )}
@@ -251,13 +253,18 @@ export default function ProductDetailClient({
 
           <SocialProof stock={availableStock} />
 
-          {product.description && (
-            <div className="prose prose-sm max-w-none text-primary-600">
-              <p>{product.description}</p>
-            </div>
-          )}
-
           <hr className="border-primary-100" />
+
+          {colors.length > 0 && (
+            <ColorSelector
+              colors={colors}
+              selectedColor={selectedColor}
+              onSelect={(color) => {
+                setSelectedColor(color);
+                setSizePrompt(false);
+              }}
+            />
+          )}
 
           {sizes.length > 0 && (
             <div>
@@ -273,28 +280,14 @@ export default function ProductDetailClient({
                 gender={product.gender}
                 outfitSlot={product.outfitSlot}
               />
-              {product.categorySlug !== 'shoes' && (
-                <button
-                  type="button"
-                  onClick={() => setShowSizeAdvisor(true)}
-                  className="mt-2 flex items-center gap-2 text-sm text-primary-500 hover:text-black"
-                >
-                  <SparklesIcon className="w-4 h-4" />
-                  {t('sizeAdvisor')}
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setShowSizeAdvisor(true)}
+                className="mt-2 flex items-center gap-2 text-sm text-primary-500 hover:text-black"
+              >
+                {t('sizeAdvisor')}
+              </button>
             </div>
-          )}
-
-          {colors.length > 0 && (
-            <ColorSelector
-              colors={colors}
-              selectedColor={selectedColor}
-              onSelect={(color) => {
-                setSelectedColor(color);
-                setSizePrompt(false);
-              }}
-            />
           )}
 
           {!pairSoldOut && (
@@ -386,8 +379,6 @@ export default function ProductDetailClient({
             )}
           </div>
 
-          <ProductAttributes attributes={specifications} title={t('specifications')} />
-
           <div className="grid grid-cols-2 gap-4 py-4 border-t border-primary-100">
             <div className="flex items-center gap-3 text-sm">
               <div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center">
@@ -395,7 +386,7 @@ export default function ProductDetailClient({
               </div>
               <div>
                 <p className="font-medium">{t('freeShipping')}</p>
-                <p className="text-primary-500">{t('freeShippingOver', { amount: formatPrice(freeShippingThreshold) })}</p>
+                <p className="text-primary-500">{t('freeShippingOver', { amount: formatPrice(freeShippingThreshold, locale) })}</p>
               </div>
             </div>
             <div className="flex items-center gap-3 text-sm">
@@ -410,10 +401,16 @@ export default function ProductDetailClient({
               </div>
             </div>
           </div>
+
+          {product.description && (
+            <div className="prose prose-sm max-w-none text-primary-600">
+              <p>{product.description}</p>
+            </div>
+          )}
+
+          <ProductAttributes attributes={specifications} title={t('specifications')} />
         </div>
       </div>
-
-      <CompleteTheLook items={completeLook} locale={locale} />
 
       {relatedProducts.length > 0 && (
         <section className="mt-16 pt-8 border-t border-primary-100">
@@ -431,13 +428,17 @@ export default function ProductDetailClient({
         </section>
       )}
 
-      {product.categorySlug !== 'shoes' && (
+      <CompleteTheLook items={completeLook} locale={locale} />
+
+      {sizes.length > 0 && (
         <SizeAdvisor
           open={showSizeAdvisor}
           onClose={() => setShowSizeAdvisor(false)}
           productCategory={advisorCategory}
           availableSizes={sizes}
           onSizeSelect={setSelectedSize}
+          categorySlug={product.categorySlug}
+          outfitSlot={product.outfitSlot}
         />
       )}
 
@@ -449,6 +450,7 @@ export default function ProductDetailClient({
         label={addLabel}
         added={addedToCart}
         onClick={pairSoldOut ? scrollToOptions : handleAddToCart}
+        locale={locale}
       />
     </div>
   );

@@ -118,7 +118,7 @@ export default function QuickViewModal({ open, onClose, product, locale }: Quick
                   </div>
                   <div className="space-y-phi-3">
                     <Dialog.Title className="font-display text-2xl">{name}</Dialog.Title>
-                    <p className="text-xl font-semibold">{formatPrice(product.price)}</p>
+                    <p className="text-xl font-semibold">{formatPrice(product.price, locale)}</p>
                     {product.translations[0]?.description && (
                       <p className="text-sm text-primary-600 line-clamp-4">
                         {product.translations[0].description}
