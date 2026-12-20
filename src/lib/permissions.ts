@@ -136,6 +136,7 @@ export type AdminRouteKey =
   | 'marketing'
   | 'reports'
   | 'returns'
+  | 'stockAlerts'
   | 'media'
   | 'ai'
   | 'settings'
@@ -156,6 +157,7 @@ const ROUTE_PERMISSION: Record<AdminRouteKey, Permission> = {
   marketing: 'marketing.view',
   reports: 'reports.view',
   returns: 'orders.view',
+  stockAlerts: 'orders.view',
   media: 'marketing.view',
   ai: 'ai.view',
   settings: 'settings.view',

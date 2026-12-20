@@ -35,7 +35,7 @@ export default function ColorSelector({
   const selectedColorName = uniqueColors.find(c => c.color === selectedColor)?.color;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" id="product-color-selector">
       <label className="text-sm font-medium">
         {t('color')}: {selectedColorName && (
           <span className="text-primary-500 capitalize">{selectedColorName}</span>
@@ -51,15 +51,16 @@ export default function ColorSelector({
           return (
             <button
               key={option.color}
-              onClick={() => !isOutOfStock && onSelect(option.color)}
-              disabled={isOutOfStock}
-              title={`${option.color}${isOutOfStock ? ' (Out of Stock)' : ''}`}
+              type="button"
+              onClick={() => onSelect(option.color)}
+              aria-pressed={isSelected}
+              title={`${option.color}${isOutOfStock ? ` (${t('outOfStock')})` : ''}`}
               className={cn(
                 'relative w-10 h-10 rounded-full border-2 transition-all',
                 isSelected
                   ? 'border-black scale-110'
                   : isOutOfStock
-                  ? 'border-primary-200 opacity-50 cursor-not-allowed'
+                  ? 'border-primary-200 opacity-50'
                   : 'border-transparent hover:border-primary-400 hover:scale-105',
                 'ring-2 ring-offset-2',
                 isSelected ? 'ring-black' : 'ring-transparent'

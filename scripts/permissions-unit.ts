@@ -27,6 +27,8 @@ assert(
   !canAccessAdminRoute('STAFF', 'settlements'),
 )
 assert('MANAGER marketing route', canAccessAdminRoute('MANAGER', 'marketing'))
+assert('SUPPORT stock alerts route', canAccessAdminRoute('SUPPORT', 'stockAlerts'))
+assert('STAFF blocked from stock alerts', !canAccessAdminRoute('STAFF', 'stockAlerts'))
 
 if (failures.length) {
   console.error('permissions-unit FAIL', failures)
