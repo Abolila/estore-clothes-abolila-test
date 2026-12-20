@@ -1,7 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { brand, campaigns as configCampaigns, coupons as configCoupons, saleEvents as configSales } from "@/config/store.config";
 import { publishedProductWhere } from "@/lib/product-queries";
-import { getFreeShippingThreshold } from "@/lib/free-shipping";
+import {
+  freeShippingCouponDescription,
+  getFreeShippingThreshold,
+} from "@/lib/free-shipping";
 
 export type HomeSale = {
   slug: string;
@@ -58,7 +61,7 @@ function isLive(startsAt: Date | null | undefined, endsAt: Date | null | undefin
   return true;
 }
 
-function configFallback(locale: string) {
+function configFallback(locale: string, freeShippingThreshold: number) {
   const now = new Date();
   const sales: HomeSale[] = configSales.map((s) => ({
     slug: s.slug,
@@ -80,10 +83,14 @@ function configFallback(locale: string) {
   }));
   const coupons: HomeCoupon[] = configCoupons.map((c) => ({
     code: c.code,
-    description: pickL3(locale, c.descriptionL3.ar, c.descriptionL3.en, c.descriptionL3.he, c.description),
+    description:
+      c.discountType === "FREE_SHIPPING"
+        ? freeShippingCouponDescription(locale, freeShippingThreshold)
+        : pickL3(locale, c.descriptionL3.ar, c.descriptionL3.en, c.descriptionL3.he, c.description),
     discountType: c.discountType,
     discountValue: c.discountValue,
-    minOrderAmount: c.minOrderAmount ?? null,
+    minOrderAmount:
+      c.discountType === "FREE_SHIPPING" ? freeShippingThreshold : (c.minOrderAmount ?? null),
   }));
   return { sales, campaigns, coupons };
 }
@@ -136,6 +143,10 @@ export async function loadHomePromos(locale: string): Promise<HomePromosPayload>
       getFreeShippingThreshold(),
     ]);
 
+    if (Number.isFinite(storedThreshold) && storedThreshold >= 0) {
+      freeShippingThreshold = storedThreshold;
+    }
+
     sales = saleRows
       .filter((s) => isLive(s.startsAt, s.endsAt, now))
       .map((s) => ({
@@ -169,14 +180,21 @@ export async function loadHomePromos(locale: string): Promise<HomePromosPayload>
       .filter((c) => isLive(c.startsAt, c.expiresAt, now))
       .map((c) => {
         const cfg = configCoupons.find((x) => x.code === c.code);
+        const isFreeShipping = c.discountType === "FREE_SHIPPING";
         return {
           code: c.code,
-          description: cfg
-            ? pickL3(locale, cfg.descriptionL3.ar, cfg.descriptionL3.en, cfg.descriptionL3.he, c.description ?? "")
-            : c.description ?? c.code,
+          description: isFreeShipping
+            ? freeShippingCouponDescription(locale, freeShippingThreshold)
+            : cfg
+              ? pickL3(locale, cfg.descriptionL3.ar, cfg.descriptionL3.en, cfg.descriptionL3.he, c.description ?? "")
+              : c.description ?? c.code,
           discountType: c.discountType,
           discountValue: Number(c.discountValue),
-          minOrderAmount: c.minOrderAmount != null ? Number(c.minOrderAmount) : null,
+          minOrderAmount: isFreeShipping
+            ? freeShippingThreshold
+            : c.minOrderAmount != null
+              ? Number(c.minOrderAmount)
+              : null,
         };
       });
 
@@ -190,16 +208,12 @@ export async function loadHomePromos(locale: string): Promise<HomePromosPayload>
         comparePrice: Number(p.comparePrice),
         image: p.images[0]?.url ?? null,
       }));
-
-    if (Number.isFinite(storedThreshold) && storedThreshold >= 0) {
-      freeShippingThreshold = storedThreshold;
-    }
   } catch {
     // DB unreachable — fall back to config so the home still showcases offers.
   }
 
   if (sales.length === 0 && campaigns.length === 0 && coupons.length === 0) {
-    const fallback = configFallback(locale);
+    const fallback = configFallback(locale, freeShippingThreshold);
     sales = fallback.sales;
     campaigns = fallback.campaigns;
     coupons = fallback.coupons;

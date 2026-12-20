@@ -24,3 +24,13 @@ export function qualifiesForFreeShipping(
 ): boolean {
   return subtotal >= threshold;
 }
+
+export function freeShippingCouponDescription(
+  locale: string,
+  threshold: number,
+): string {
+  const amount = Number.isInteger(threshold) ? String(threshold) : threshold.toFixed(2);
+  if (locale === "ar") return `شحن مجاني فوق ${amount}₪`;
+  if (locale === "he") return `משלוח חינם מעל ₪${amount}`;
+  return `Free shipping over ₪${amount}`;
+}

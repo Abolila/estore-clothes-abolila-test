@@ -53,9 +53,14 @@ export async function PATCH(request: NextRequest) {
 
   const threshold = updates.find((row) => row.key === "free_shipping_threshold");
   if (threshold) {
+    const amount = Number(threshold.value);
     await prisma.autoDiscount.updateMany({
       where: { discountType: "FREE_SHIPPING" },
-      data: { conditionValue: Number(threshold.value) },
+      data: { conditionValue: amount },
+    });
+    await prisma.coupon.updateMany({
+      where: { discountType: "FREE_SHIPPING" },
+      data: { minOrderAmount: amount },
     });
   }
 

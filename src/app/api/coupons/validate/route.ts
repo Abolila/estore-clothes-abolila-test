@@ -6,6 +6,7 @@ import {
   countCouponUsesForCustomer,
   sanitizeSessionId,
 } from "@/lib/coupon-usage";
+import { getFreeShippingThreshold } from "@/lib/free-shipping";
 
 export async function POST(request: NextRequest) {
   try {
@@ -95,12 +96,18 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (coupon.minOrderAmount && subtotal < Number(coupon.minOrderAmount)) {
+    const minOrderAmount =
+      coupon.discountType === "FREE_SHIPPING"
+        ? await getFreeShippingThreshold()
+        : coupon.minOrderAmount != null
+          ? Number(coupon.minOrderAmount)
+          : 0;
+    if (minOrderAmount && subtotal < minOrderAmount) {
       return NextResponse.json(
         {
           error: "COUPON_MIN_ORDER_NOT_MET",
           valid: false,
-          minOrderAmount: Number(coupon.minOrderAmount),
+          minOrderAmount,
         },
         { status: 400 }
       );

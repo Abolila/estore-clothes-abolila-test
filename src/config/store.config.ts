@@ -91,11 +91,11 @@ export const coupons = [
   },
   {
     code: "FREESHIP",
-    description: "Free shipping over 250",
-    descriptionL3: { ar: "شحن مجاني فوق 250₪", en: "Free shipping over ₪250", he: "משלוח חינם מעל ₪250" } as L3,
+    description: "Free shipping over 350",
+    descriptionL3: { ar: "شحن مجاني فوق 350₪", en: "Free shipping over ₪350", he: "משלוח חינם מעל ₪350" } as L3,
     discountType: "FREE_SHIPPING" as const,
     discountValue: 0,
-    minOrderAmount: 250,
+    minOrderAmount: 350,
     firstOrderOnly: false,
   },
   {
