@@ -138,7 +138,9 @@ export function DeliveryBoard({
                   <div className="flex-1">
                     <p className="font-medium">{o.customerName}</p>
                     <p className="text-sm text-muted-foreground">
-                      {o.customerPhone} · {placeLabel(o.shippingCity, locale)} · {orderStatusLabel(o.status, locale)}
+                      <span dir="ltr" className="inline-block [unicode-bidi:isolate]">{o.customerPhone}</span>
+                      {' · '}
+                      {placeLabel(o.shippingCity, locale)} · {orderStatusLabel(o.status, locale)}
                     </p>
                     {o.deliveryCompany && (
                       <p className="text-sm text-purple-700">{copy.courier}: {o.deliveryCompanyRef ? deliveryCompanyLabel(o.deliveryCompanyRef, locale) : o.deliveryCompany}</p>

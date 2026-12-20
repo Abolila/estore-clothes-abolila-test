@@ -307,7 +307,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
               <p className="font-medium">{order.customerName || order.customer?.name || '—'}</p>
               <div className="flex items-center gap-2 text-sm">
                 <Phone className="h-4 w-4 text-muted-foreground" />
-                <a href={`tel:${order.phone}`} className="hover:text-primary">
+                <a href={`tel:${order.phone}`} className="hover:text-primary" dir="ltr">
                   {order.phone}
                 </a>
               </div>

@@ -252,7 +252,9 @@ export function OrdersTable({
                     <p className="font-medium">{order.customerName}</p>
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <Phone className="h-3 w-3" />
-                      {order.customerPhone}
+                      <span dir="ltr" className="inline-block [unicode-bidi:isolate]">
+                        {order.customerPhone}
+                      </span>
                     </div>
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <MapPin className="h-3 w-3" />

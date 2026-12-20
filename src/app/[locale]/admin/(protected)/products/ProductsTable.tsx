@@ -9,11 +9,9 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
-  Search,
   Edit,
   Copy,
   Trash2,
@@ -47,8 +45,8 @@ interface ProductsTableProps {
   products: Product[]
   categories: Category[]
   locale: string
-  currentStatus: string
-  searchQuery: string
+  currentStatus?: string
+  searchQuery?: string
   page: number
   totalPages: number
   canDelete?: boolean
@@ -59,15 +57,12 @@ export function ProductsTable({
   products,
   categories,
   locale,
-  currentStatus,
-  searchQuery,
   page,
   totalPages,
   canDelete = false,
   canDuplicate = false,
 }: ProductsTableProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>([])
-  const [search, setSearch] = useState(searchQuery)
   const [bulkPrice, setBulkPrice] = useState('')
   const [bulkCategoryId, setBulkCategoryId] = useState('')
   const [deleteModal, setDeleteModal] = useState<{ open: boolean; id?: string }>({
@@ -76,31 +71,17 @@ export function ProductsTable({
   const [, startTransition] = useTransition()
 
   const router = useRouter()
-  const t = useTranslations('products')
   const copy = adminCopy(locale)
-
-  const statusOptions = [
-    { value: 'ALL', label: copy.allStatus },
-    { value: 'ACTIVE', label: t('active') },
-    { value: 'DRAFT', label: t('draft') },
-    { value: 'ARCHIVED', label: t('archived') },
-  ]
 
   const productName = (product: Product) =>
     locale === 'ar' ? product.nameAr : locale === 'he' ? product.nameHe : product.nameEn
 
-  const handleSearch = () => {
-    const params = new URLSearchParams()
-    if (search) params.set('search', search)
-    if (currentStatus !== 'ALL') params.set('status', currentStatus)
-    router.push(`/${locale}/admin/products?${params}`)
-  }
-
-  const handleStatusFilter = (status: string) => {
-    const params = new URLSearchParams()
-    if (search) params.set('search', search)
-    if (status !== 'ALL') params.set('status', status)
-    router.push(`/${locale}/admin/products?${params}`)
+  const productsHref = (nextPage: number) => {
+    const params = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search)
+    if (nextPage > 1) params.set('page', String(nextPage))
+    else params.delete('page')
+    const query = params.toString()
+    return `/${locale}/admin/products${query ? `?${query}` : ''}`
   }
 
   const handleDuplicate = async (id: string) => {
@@ -234,30 +215,6 @@ export function ProductsTable({
 
   return (
     <div className="space-y-4">
-      {/* Filters */}
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="flex flex-1 items-center gap-2">
-          <Input
-            placeholder={copy.searchNameSku}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-            leftIcon={<Search className="h-4 w-4" />}
-            className="max-w-xs"
-          />
-          <Button variant="outline" onClick={handleSearch}>
-            {copy.search}
-          </Button>
-        </div>
-
-        <Select
-          options={statusOptions}
-          value={currentStatus}
-          onChange={(e) => handleStatusFilter(e.target.value)}
-          className="w-40"
-        />
-      </div>
-
       {/* Bulk Actions */}
       {selectedIds.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted p-3">
@@ -505,11 +462,7 @@ export function ProductsTable({
               size="icon"
               disabled={page <= 1}
               onClick={() => {
-                const params = new URLSearchParams()
-                if (search) params.set('search', search)
-                if (currentStatus !== 'ALL') params.set('status', currentStatus)
-                params.set('page', String(page - 1))
-                router.push(`/${locale}/admin/products?${params}`)
+                router.push(productsHref(page - 1))
               }}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -519,11 +472,7 @@ export function ProductsTable({
               size="icon"
               disabled={page >= totalPages}
               onClick={() => {
-                const params = new URLSearchParams()
-                if (search) params.set('search', search)
-                if (currentStatus !== 'ALL') params.set('status', currentStatus)
-                params.set('page', String(page + 1))
-                router.push(`/${locale}/admin/products?${params}`)
+                router.push(productsHref(page + 1))
               }}
             >
               <ChevronRight className="h-4 w-4" />
