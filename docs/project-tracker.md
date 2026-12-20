@@ -4,6 +4,12 @@ Updated: 20 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## Admin password hash sync (20 Dec 2026)
+
+- App Secret `SEED_ADMIN_PASSWORD` is bound to the published app. Login still checks the stored bcrypt hash, so rotating the secret does not change live sign-in by itself.
+- Safe path: publish and admin login rewrite only `admin@abolila-store.com` password hash from that secret when it is set. No full seed, no catalog or order wipe, email unchanged.
+- Local check: new secret login success; previous password rejected. Live hash updates only after this change is merged and the app is republished.
+
 ## Sales optimization (20 Dec 2026) — purchase path
 
 - **PR #46** from `cursor/sales-optimization-5574` @ `be7a862` against `main` @ `9a5e9a1`. Not merged. Live app updates only after merge.

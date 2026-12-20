@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { verifyPassword, generateToken, setAuthCookie } from "@/lib/auth";
 import { checkLoginRateLimit } from "@/lib/login-rate-limit";
 import { ensureJwtSecret } from "@/lib/jwt-secret";
+import { SEED_ADMIN_EMAIL } from "@/lib/seed-admin-password";
+import { syncAdminPasswordFromSecret } from "@/lib/sync-admin-password";
 
 export async function POST(request: NextRequest) {
   try {
@@ -32,6 +34,12 @@ export async function POST(request: NextRequest) {
             : undefined,
         },
       );
+    }
+
+    // App Secrets are often runtime-only on publish, so rewrite the admin hash
+    // here when SEED_ADMIN_PASSWORD is set. Only the admin email is touched.
+    if (emailKey === SEED_ADMIN_EMAIL) {
+      await syncAdminPasswordFromSecret();
     }
 
     const user = await prisma.user.findUnique({

@@ -16,6 +16,21 @@ execSync("npx prisma db push --skip-generate", {
   stdio: "inherit",
 });
 
+// Admin hash only. App Secrets may be absent at build; login also syncs at runtime.
+try {
+  console.log("publish-db-setup: syncing admin password hash when SEED_ADMIN_PASSWORD is set");
+  execSync("pnpm exec tsx scripts/sync-admin-password.ts", {
+    stdio: "inherit",
+    env: { ...process.env },
+  });
+} catch (err) {
+  console.warn(
+    "publish-db-setup: admin password sync failed",
+    String(err?.message || err).slice(0, 200),
+  );
+  process.exit(1);
+}
+
 // Idempotent overlay only: upserts settings/catalog/images; does not delete orders.
 try {
   console.log("publish-db-setup: refreshing catalog via db:seed:demo");

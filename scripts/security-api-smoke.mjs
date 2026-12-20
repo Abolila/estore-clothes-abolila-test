@@ -99,6 +99,9 @@ function staticChecks() {
   if (!publishSetup.includes('db:seed:demo')) {
     failures.push('static: publish-db-setup must refresh via db:seed:demo')
   }
+  if (!publishSetup.includes('sync-admin-password')) {
+    failures.push('static: publish-db-setup must sync only the admin password hash')
+  }
 
   const seedTs = readFileSync('prisma/seed.ts', 'utf8')
   for (const bad of ['admin123456', 'admin123', 'staff123']) {
@@ -115,7 +118,21 @@ function staticChecks() {
     failures.push('static: admin login redirect must stay under /{locale}/admin')
   }
 
+  const syncAdmin = readFileSync('src/lib/sync-admin-password.ts', 'utf8')
+  if (!syncAdmin.includes('SEED_ADMIN_PASSWORD') || !syncAdmin.includes('SEED_ADMIN_EMAIL')) {
+    failures.push('static: admin password sync must read SEED_ADMIN_PASSWORD and target the admin email')
+  }
+  if (syncAdmin.includes('console.log') && /console\.log\([^)]*secret/.test(syncAdmin)) {
+    failures.push('static: admin password sync must not log the secret')
+  }
+  if (/prisma\.user\.(delete|deleteMany|create)/.test(syncAdmin)) {
+    failures.push('static: admin password sync must not create or delete users')
+  }
+
   const loginRoute = readFileSync('src/app/api/auth/login/route.ts', 'utf8')
+  if (!loginRoute.includes('syncAdminPasswordFromSecret')) {
+    failures.push('static: login must sync the admin hash from SEED_ADMIN_PASSWORD when set')
+  }
   if (!loginRoute.includes('checkLoginRateLimit')) {
     failures.push('static: login route must rate-limit attempts')
   }
