@@ -4,6 +4,14 @@ Updated: 20 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## AS-44 (20 Dec 2026) — 5s multi-angle look and cart preview
+
+- Local 3D/orbit preview for chosen looks (outfit builder), cart angle orbit + 5s clip, and product photo turntable.
+- Caps: **5 pieces** max (cart keeps the first five; looks keep the five primary slots) and **5 seconds** then stop. No paid APIs; local mannequin GLB + catalog photos.
+- Rebased onto `main` @ `783166a` after PR #42 (local CLIP photo search), PR #43 (CLIP embed stability), and PR #44 (fashion UX first slice). Photo-search scripts, strings, CLIP model download, `visual-search-smoke`, and product-page fashion UX stay in place.
+- i18n ar/en/he + RTL. Verified after rebase: `pnpm build`, `pnpm test:store` (includes preview-unit + visual-search), Playwright on localhost: look/cart/product en/ar/he, cart of 6 lines previews 5 pieces, photo upload still returns similar products.
+- Try: `/en/outfit-builder` → Build my outfit; `/en/cart`; any `/en/products/[slug]`; `/en/search` photo upload.
+
 ## AS-45 (20 Dec 2026) — Fashion UX first slice
 
 - Product page: size-aware color/size stock; sold-out sizes stay tappable for notify-me.
