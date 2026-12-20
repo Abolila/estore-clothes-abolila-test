@@ -4,6 +4,15 @@ Updated: 20 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## AS-45 (20 Dec 2026) — Fashion UX first slice
+
+- Product page: size-aware color/size stock; sold-out sizes stay tappable for notify-me.
+- Size guide: men/women/kids/bottoms/shoes, how-to-measure, kids labels `4Y`/`6Y`/`8Y`/`10Y`, shoe EU foot length, ar/en/he + RTL.
+- Sticky mobile add-to-bag prompts for size; complete-the-look uses existing outfit slots.
+- Notify-me: phone capture for a sold-out pair, admin list at `/admin/stock-alerts` with WhatsApp deep links. No paid SMS.
+- Rebased on `main` after PR #42 (local CLIP photo search). Search/CLIP files were left untouched.
+- Try: `/en/products/demo-men-tshirt-001` (XL sold out), `/en/products/demo-kids-tshirt-057`, `/en/products/demo-shoes-sneaker-075`, `/ar` and `/he`, `/en/admin/stock-alerts`.
+
 ## AS-43 (20 Dec 2026) — Local photo similarity search
 
 - Search by photo: upload or camera on `/search` + header camera. Results are similar catalog products.
