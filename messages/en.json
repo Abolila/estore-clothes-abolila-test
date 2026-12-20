@@ -575,5 +575,29 @@
     "empty": "No products available right now. Please check back soon.",
     "emptyHint": "The catalog may still be loading. Try again shortly.",
     "resultsCount": "{count} results"
+  },
+  "viewer": {
+    "previewLook": "Look preview",
+    "play": "Play 5s preview",
+    "replay": "Replay 5s preview",
+    "pause": "Pause",
+    "orbit": "Orbit",
+    "runway": "Runway",
+    "angles": "Viewing angle",
+    "front": "Front",
+    "threeQuarter": "Three-quarter",
+    "side": "Side",
+    "back": "Back",
+    "dragHint": "Drag to view another angle",
+    "loading": "Loading 3D preview…",
+    "webglFallback": "3D view unavailable — showing photo preview",
+    "capHint": "Preview shows up to 5 pieces and plays for 5 seconds, then stops.",
+    "cartGif": "Cart angle preview",
+    "cartHint": "A 5-second orbit of up to 5 cart pieces. Drag to change the angle.",
+    "gifReady": "5-second clip ready.",
+    "viewAngles": "View angles",
+    "productAngles": "View from different angles",
+    "noImage": "No image available",
+    "close": "Close"
   }
 }

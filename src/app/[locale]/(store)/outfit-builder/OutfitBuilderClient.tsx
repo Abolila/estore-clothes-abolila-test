@@ -12,6 +12,8 @@ import {
   type OutfitGender,
 } from '@/lib/outfit';
 import { formatPrice, cn } from '@/lib/utils';
+import LookPreviewLoader from '@/components/viewer/LookPreviewLoader';
+import PhotoTurntable from '@/components/viewer/PhotoTurntable';
 
 interface OutfitItem {
   id: string;
@@ -19,6 +21,7 @@ interface OutfitItem {
   name: string;
   price: number;
   image?: string;
+  images?: string[];
   outfitSlot: string;
   colorHex: string;
 }
@@ -54,6 +57,8 @@ export default function OutfitBuilderClient({ locale }: OutfitBuilderClientProps
   const [loading, setLoading] = useState(false);
   const [outfits, setOutfits] = useState<OutfitSuggestion[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [openPiece, setOpenPiece] = useState<OutfitItem | null>(null);
+  const tViewer = useTranslations('viewer');
 
   const toggle = (list: string[], value: string, setter: (v: string[]) => void) => {
     setter(list.includes(value) ? list.filter((x) => x !== value) : [...list, value]);
@@ -225,9 +230,53 @@ export default function OutfitBuilderClient({ locale }: OutfitBuilderClientProps
                   <p className="text-[21px] font-semibold">{formatPrice(outfit.totalPrice)}</p>
                 </div>
 
+                <div className="mb-[21px]">
+                  <LookPreviewLoader
+                    title={tViewer('previewLook')}
+                    autoPlay={index === 0}
+                    pieces={outfit.items.map((item) => ({
+                      slot: item.outfitSlot,
+                      name: item.name,
+                      image: item.image,
+                      colorHex: item.colorHex,
+                    }))}
+                  />
+                </div>
+
+                {openPiece && outfit.items.some((item) => item.id === openPiece.id) && (
+                  <div className="mb-[21px] rounded-xl border border-gray-200 p-[13px]">
+                    <div className="mb-[8px] flex items-center justify-between gap-[8px]">
+                      <p className="font-medium">{openPiece.name}</p>
+                      <button
+                        type="button"
+                        className="min-h-[44px] rounded-lg border border-gray-300 px-[13px] text-sm"
+                        onClick={() => setOpenPiece(null)}
+                      >
+                        {tViewer('close')}
+                      </button>
+                    </div>
+                    <PhotoTurntable
+                      productName={openPiece.name}
+                      images={(openPiece.images?.length
+                        ? openPiece.images
+                        : openPiece.image
+                          ? [openPiece.image]
+                          : []
+                      ).map((url) => ({ url, alt: openPiece.name }))}
+                    />
+                  </div>
+                )}
+
                 <ul className="grid grid-cols-2 md:grid-cols-3 gap-[13px]">
                   {outfit.items.map((item) => (
-                    <li key={item.id} className="group">
+                    <li key={item.id} className="group space-y-[8px]">
+                      <button
+                        type="button"
+                        onClick={() => setOpenPiece(item)}
+                        className="min-h-[44px] w-full rounded-lg border border-gray-300 px-[8px] text-xs hover:border-black"
+                      >
+                        {tViewer('viewAngles')}
+                      </button>
                       <Link
                         href={`/${locale}/products/${item.slug}`}
                         className="block border border-primary-100 rounded-lg overflow-hidden hover:border-black transition-colors duration-[250ms]"

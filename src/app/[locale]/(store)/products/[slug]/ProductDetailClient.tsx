@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { HeartIcon, ShoppingBagIcon, SparklesIcon } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 import ImageGallery from '@/components/product/ImageGallery';
+import PhotoTurntable from '@/components/viewer/PhotoTurntable';
 import SizeSelector from '@/components/product/SizeSelector';
 import ColorSelector from '@/components/product/ColorSelector';
 import QuantitySelector from '@/components/product/QuantitySelector';
@@ -87,6 +88,7 @@ export default function ProductDetailClient({
 }: ProductDetailClientProps) {
   const t = useTranslations('product');
   const tCommon = useTranslations('common');
+  const tViewer = useTranslations('viewer');
 
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
@@ -211,6 +213,10 @@ export default function ProductDetailClient({
             zoomOutLabel={t('zoomOut')}
             clickToZoomLabel={t('clickToZoom')}
           />
+          <div className="mt-[21px]">
+            <h2 className="mb-[8px] font-medium">{tViewer('productAngles')}</h2>
+            <PhotoTurntable images={product.images} productName={product.name} />
+          </div>
         </div>
 
         <div className="space-y-6">

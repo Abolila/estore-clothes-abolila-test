@@ -37,6 +37,7 @@ export interface OutfitProduct {
   name: string;
   price: number;
   image?: string;
+  images?: string[];
   outfitSlot: OutfitSlot;
   colorHex: string;
   styleTags: string[];
@@ -82,6 +83,7 @@ export function productToOutfitItem(
     name: p.translations[0]?.name || p.slug,
     price: p.price,
     image: p.images[0]?.url,
+    images: p.images.map((img) => img.url).filter(Boolean),
     outfitSlot: p.outfitSlot as OutfitSlot,
     colorHex: variant?.colorHex || '#808080',
     styleTags: parseTags(p.styleTags),
