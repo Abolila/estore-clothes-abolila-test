@@ -4,11 +4,20 @@ Updated: 20 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## Store recheck fixes (20 Dec 2026) — PR #52
+
+- Open PR [#52](https://github.com/Abolila/estore-clothes-abolila-test/pull/52) on `cursor/store-function-fixes-38a8`. Not merged. Live app is unchanged until merge.
+- Recheck of `main` `ec73d4e` did not test this PR. Local production rebuild of the branch rechecked items 1–13 and 25, then fixed the remaining store failures: account page, Local AI offline status, Lookbook labels, logout label, notification panel, manifest phone and COD columns, unencoded `+` confirmation, Hebrew search and product name, reports chart and order count, footer categories, dashboard customer count, repeated street, and order tax.
+- Guest names stay as stored. COD checkout and locales `ar`, `en`, `he` stay in place.
+- A Settings password change stays in force while `SEED_ADMIN_PASSWORD` is unchanged. The hash is rewritten only when that secret itself changes.
+- Robots, sitemap, and locale titles stay with PR #50. Phone admin layout stays with PR #51.
+- Report: Project store `internal/recheck-fixes.md`.
+
 ## Admin password hash sync (20 Dec 2026)
 
 - App Secret `SEED_ADMIN_PASSWORD` is bound to the published app. Login still checks the stored bcrypt hash, so rotating the secret does not change live sign-in by itself.
-- Safe path: publish and admin login rewrite only `admin@abolila-store.com` password hash from that secret when it is set. No full seed, no catalog or order wipe, email unchanged.
-- Local check: new secret login success; previous password rejected. Live hash updates only after this change is merged and the app is republished.
+- Safe path: publish and admin login rewrite only `admin@abolila-store.com` password hash from that secret when the secret itself changed. A password the admin changed in Settings stays in force until then. No full seed, no catalog or order wipe, email unchanged.
+- Local check: changed password stayed in force; rotated secret updated the hash. Live hash updates only after this change is merged and the app is republished.
 
 ## Sales optimization (20 Dec 2026) — purchase path
 
