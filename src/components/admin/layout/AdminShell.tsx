@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
 import { cn } from '@/lib/utils'
@@ -22,6 +23,7 @@ export function AdminShell({
   }
   children: React.ReactNode
 }) {
+  const tCommon = useTranslations('common')
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -48,7 +50,7 @@ export function AdminShell({
         <button
           type="button"
           className="fixed inset-0 z-40 bg-black/50 lg:hidden print:hidden"
-          aria-label="Close menu"
+          aria-label={tCommon('close')}
           onClick={() => setMobileOpen(false)}
         />
       ) : null}
