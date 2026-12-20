@@ -132,19 +132,19 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
 
   return (
     <AdminPageGate locale={locale} route="dashboard">
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <h1 className="text-2xl font-bold">{t('dashboard')}</h1>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {stats.map((stat, index) => {
             const Icon = stat.icon
             return (
-              <Card key={index}>
+              <Card key={index} className="min-w-0">
                 <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
                       <p className="text-sm text-gray-500">{stat.title}</p>
-                      <p className="mt-1 text-2xl font-bold">{stat.value}</p>
+                      <p className="mt-1 truncate text-2xl font-bold">{stat.value}</p>
                     </div>
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
                       <Icon className="h-6 w-6 text-gray-600" />
@@ -156,8 +156,8 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
           })}
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card>
+        <div className="grid min-w-0 gap-6 lg:grid-cols-2">
+          <Card className="min-w-0">
             <CardHeader>
               <CardTitle>{recentTitle}</CardTitle>
             </CardHeader>
@@ -172,13 +172,13 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
                     <Link
                       key={order.id}
                       href={`/${locale}/admin/orders/${order.id}`}
-                      className="flex items-center justify-between rounded-lg border border-gray-200 p-4 hover:bg-gray-50"
+                      className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-gray-200 p-4 hover:bg-gray-50"
                     >
-                      <div>
-                        <p className="font-medium">{order.orderNumber}</p>
-                        <p className="text-sm text-gray-500">{order.customerName || '—'}</p>
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{order.orderNumber}</p>
+                        <p className="truncate text-sm text-gray-500">{order.customerName || '—'}</p>
                       </div>
-                      <div className="text-end">
+                      <div className="shrink-0 text-end">
                         <p className="font-bold">{formatPrice(Number(order.total), locale)}</p>
                         <span
                           className={`inline-block rounded-full px-2 py-0.5 text-xs ${
@@ -195,7 +195,7 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="min-w-0">
             <CardHeader>
               <CardTitle>{topTitle}</CardTitle>
             </CardHeader>
@@ -213,7 +213,7 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
                   data.topProducts.map((product) => (
                     <div
                       key={product.id}
-                      className="flex items-center gap-4 rounded-lg border border-gray-200 p-4"
+                      className="flex min-w-0 items-center gap-4 rounded-lg border border-gray-200 p-4"
                     >
                       <div className="h-12 w-12 shrink-0 overflow-hidden rounded bg-gray-100">
                         {product.imageUrl ? (
@@ -229,7 +229,7 @@ export default async function AdminDashboard({ params }: AdminDashboardProps) {
                         <p className="font-medium truncate">{product.name}</p>
                         <p className="text-sm text-gray-500">{salesLabel(product.sales)}</p>
                       </div>
-                      <p className="font-bold">{formatPrice(product.price, locale)}</p>
+                      <p className="shrink-0 font-bold">{formatPrice(product.price, locale)}</p>
                     </div>
                   ))
                 )}

@@ -75,11 +75,11 @@ export function AdminShell({
 
       <main
         className={cn(
-          'min-w-0 pt-16 print:ms-0 print:pt-0',
+          'min-w-0 overflow-x-hidden pt-16 print:ms-0 print:overflow-visible print:pt-0',
           collapsed ? 'lg:ms-16' : 'lg:ms-64'
         )}
       >
-        <div className="p-4 sm:p-6 print:p-0">{children}</div>
+        <div className="min-w-0 p-4 sm:p-6 print:p-0">{children}</div>
       </main>
     </div>
   )
