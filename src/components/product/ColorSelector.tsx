@@ -1,7 +1,9 @@
 'use client';
 
+import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { CheckIcon } from '@heroicons/react/24/solid';
+import { localizeCatalogTerm } from '@/config/store.config';
 import { cn } from '@/lib/utils';
 
 interface ColorOption {
@@ -22,6 +24,7 @@ export default function ColorSelector({
   onSelect,
 }: ColorSelectorProps) {
   const t = useTranslations('product');
+  const locale = (useParams().locale as string) || 'en';
 
   const uniqueColors = colors.reduce((acc, curr) => {
     if (!acc.find(c => c.color === curr.color)) {
@@ -33,12 +36,13 @@ export default function ColorSelector({
   if (uniqueColors.length === 0) return null;
 
   const selectedColorName = uniqueColors.find(c => c.color === selectedColor)?.color;
+  const selectedColorLabel = selectedColorName ? localizeCatalogTerm(selectedColorName, locale) : '';
 
   return (
     <div className="space-y-3" id="product-color-selector">
       <label className="text-sm font-medium">
         {t('color')}: {selectedColorName && (
-          <span className="text-primary-500 capitalize">{selectedColorName}</span>
+          <span className="text-primary-500">{selectedColorLabel}</span>
         )}
       </label>
 
@@ -54,7 +58,8 @@ export default function ColorSelector({
               type="button"
               onClick={() => onSelect(option.color)}
               aria-pressed={isSelected}
-              title={`${option.color}${isOutOfStock ? ` (${t('outOfStock')})` : ''}`}
+              aria-label={option.color}
+              title={`${localizeCatalogTerm(option.color, locale)}${isOutOfStock ? ` (${t('outOfStock')})` : ''}`}
               className={cn(
                 'relative w-10 h-10 rounded-full border-2 transition-all',
                 isSelected

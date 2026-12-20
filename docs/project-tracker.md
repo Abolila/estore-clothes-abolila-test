@@ -4,6 +4,18 @@ Updated: 20 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## Sales optimization (20 Dec 2026) — purchase path
+
+- Branch `cursor/sales-optimization-5574` from `main` @ `9a5e9a1`. PR against `main`; not merged.
+- Homepage has a visible search field. Sale, campaign, and offer-marquee links open the matching catalog filter. Coupon cards can copy the code.
+- Outfit look totals add numeric prices. Look #1 on the default Women / Casual / Classic outfit is ₪703.00 (₪301 + ₪225 + ₪177).
+- Arabic and Hebrew product titles, descriptions, specification values, demo color names, breadcrumb Home, and cart line names use the shopper locale. Sale discount labels follow the same locale.
+- Demo photos: `demo-men-tshirt-003` and `demo-kids-tshirt-057` use a plain tee; `demo-shoes-boot-081` uses the boot photo.
+- Cart shows the automatic discounts checkout applies, plus a delivery estimate. Mannequin look preview and cart angle preview stay unmounted on the purchase path. Photo search remains.
+- Chat answers from store facts and real order tracking. WhatsApp uses the configured public number. Checkout accepts local `05…` phones. A repeated submit returns the order already created, including when the first submit took the last unit.
+- Verified locally after `pnpm build` and `pnpm start`: store scripts before the journey file passed; `sales-optimization-journeys` **178 passed, 0 failed** after a server restart cleared the order rate limit. Arabic desktop and English mobile COD orders completed. `pnpm lint` still reports pre-existing problems (106).
+- Report: Project store `docs/sales-optimization-report.md`. Media: `media/sales-optimization/`.
+
 ## AS-44 (20 Dec 2026) — 5s multi-angle look and cart preview
 
 - Local 3D/orbit preview for chosen looks (outfit builder), cart angle orbit + 5s clip, and product photo turntable.

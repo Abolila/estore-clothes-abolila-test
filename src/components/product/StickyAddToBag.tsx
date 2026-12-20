@@ -10,6 +10,7 @@ interface StickyAddToBagProps {
   disabled?: boolean;
   added?: boolean;
   onClick: () => void;
+  locale: string;
 }
 
 export default function StickyAddToBag({
@@ -19,12 +20,13 @@ export default function StickyAddToBag({
   disabled,
   added,
   onClick,
+  locale,
 }: StickyAddToBagProps) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-primary-200 bg-white p-3 md:hidden">
       <div className="flex items-center gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold">{formatPrice(price * quantity)}</p>
+          <p className="text-sm font-semibold">{formatPrice(price * quantity, locale)}</p>
         </div>
         <button
           type="button"

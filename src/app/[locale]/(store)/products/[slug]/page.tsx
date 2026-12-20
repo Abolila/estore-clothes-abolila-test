@@ -3,10 +3,11 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { getDiscountPercent } from '@/lib/utils';
-import { brand } from '@/config/store.config';
+import { brand, localizeCatalogTerm } from '@/config/store.config';
 import { getSeoMessages, productMetadata } from '@/lib/seo';
 import { fieldLabel, getTemplateForCategory } from '@/lib/attributeTemplates';
 import { getFreeShippingThreshold } from '@/lib/free-shipping';
+import { getTranslations } from 'next-intl/server';
 import { pickCompleteLook } from '@/lib/complete-look';
 import ProductDetailClient from './ProductDetailClient';
 
@@ -42,6 +43,7 @@ async function getRelatedProducts(categoryId: string | null, currentId: string, 
       categoryId,
       id: { not: currentId },
       status: 'ACTIVE',
+      variants: { some: { stock: { gt: 0 } } },
     },
     include: {
       translations: { where: { locale } },
@@ -131,6 +133,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductDetailPage({ params }: Props) {
   const { locale, slug } = await params;
+  const tNav = await getTranslations('nav');
   
   const product = await getProduct(slug, locale);
 
@@ -158,7 +161,7 @@ export default async function ProductDetailPage({ params }: Props) {
     template?.fields.map((field) => ({
       key: field.key,
       label: fieldLabel(field, locale),
-      value: valueMap.get(field.key) ?? '',
+      value: localizeCatalogTerm(valueMap.get(field.key) ?? '', locale),
     })) ?? [];
 
   const structuredData = {
@@ -188,7 +191,7 @@ export default async function ProductDetailPage({ params }: Props) {
           <ol className="flex items-center gap-2 text-primary-500">
             <li>
               <Link href={`/${locale}`} className="hover:text-black">
-                Home
+                {tNav('home')}
               </Link>
             </li>
             <li>/</li>

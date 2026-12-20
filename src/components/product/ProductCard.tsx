@@ -127,7 +127,7 @@ export default function ProductCard({ product, locale, animationDelay = 0 }: Pro
               />
             )}
 
-            <div className="absolute top-2 left-2 flex flex-col gap-1">
+            <div className="absolute top-2 start-2 flex flex-col gap-1">
               {discount > 0 && (
                 <span className="px-2 py-1 bg-black text-white text-xs font-medium rounded">
                   -{discount}%
@@ -147,7 +147,7 @@ export default function ProductCard({ product, locale, animationDelay = 0 }: Pro
                 setIsWishlisted(toggleWishlist(product.id));
               }}
               className={cn(
-                'absolute top-2 right-2 p-2 rounded-full transition-all duration-300',
+                'absolute top-2 end-2 p-2 rounded-full transition-all duration-300',
                 isWishlisted
                   ? 'bg-black text-white'
                   : 'bg-white/80 backdrop-blur-sm hover:bg-white'
@@ -163,8 +163,9 @@ export default function ProductCard({ product, locale, animationDelay = 0 }: Pro
 
             <div
               className={cn(
-                'absolute bottom-0 left-0 right-0 p-3 flex gap-2 transition-all duration-300',
-                isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                'absolute bottom-0 left-0 right-0 flex gap-2 p-3 transition-all duration-300 md:opacity-0 md:translate-y-4',
+                isHovered ? 'md:opacity-100 md:translate-y-0' : '',
+                'opacity-100'
               )}
             >
               <button
@@ -213,13 +214,16 @@ export default function ProductCard({ product, locale, animationDelay = 0 }: Pro
             )}
 
             <div className="flex items-center gap-2">
-              <span className="font-semibold">{formatPrice(product.price)}</span>
+              <span className="font-semibold">{formatPrice(product.price, locale)}</span>
               {product.comparePrice && product.comparePrice > product.price && (
                 <span className="text-sm text-primary-400 line-through">
-                  {formatPrice(product.comparePrice)}
+                  {formatPrice(product.comparePrice, locale)}
                 </span>
               )}
             </div>
+            <p className="text-xs text-neutral-600">
+              {isOutOfStock ? t('outOfStock') : t('inStock')}
+            </p>
           </div>
         </Link>
       </motion.div>

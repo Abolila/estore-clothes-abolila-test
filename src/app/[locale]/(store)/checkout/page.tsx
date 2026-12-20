@@ -1,6 +1,6 @@
 "use client";
 
-import { brand } from "@/config/store.config";
+import { brand, localizeCatalogTerm } from "@/config/store.config";
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -27,7 +27,7 @@ import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart-context";
 import { useToast } from "@/components/ui/toast";
-import { formatPrice, validatePhone } from "@/lib/utils";
+import { formatPrice, normalizePhone } from "@/lib/utils";
 import { getEstimatedDeliveryDate } from "@/lib/delivery-zones";
 
 type ApiZone = {
@@ -74,6 +74,7 @@ interface FormData {
   phone: string;
   zoneId: string;
   cityId: string;
+  cityName: string;
   address: string;
   notes: string;
   couponCode: string;
@@ -104,6 +105,7 @@ export default function CheckoutPage() {
     phone: "",
     zoneId: "",
     cityId: "",
+    cityName: "",
     address: "",
     notes: "",
     couponCode: "",
@@ -406,8 +408,8 @@ export default function CheckoutPage() {
           ? "נדרש מספר טלפון"
           : "Phone is required";
     } else {
-      const phoneValidation = validatePhone(formData.phone.replace(/\s/g, ""));
-      if (!phoneValidation.valid) {
+      const phoneValidation = normalizePhone(formData.phone.replace(/\s/g, ""));
+      if (!phoneValidation) {
         newErrors.phone =
           locale === "ar"
             ? "رقم هاتف غير صالح (استخدم +970 أو +972)"
@@ -426,13 +428,21 @@ export default function CheckoutPage() {
           : "Select delivery zone";
     }
 
-    if (!formData.cityId) {
+    const zoneHasCities = Boolean(selectedZone?.cities.length);
+    if (zoneHasCities && !formData.cityId) {
       newErrors.cityId =
         locale === "ar"
           ? "اختر المدينة"
           : locale === "he"
           ? "בחר עיר"
           : "Select city";
+    } else if (!zoneHasCities && !formData.cityName.trim() && !formData.cityId) {
+      newErrors.cityId =
+        locale === "ar"
+          ? "أدخل المدينة"
+          : locale === "he"
+          ? "הזן עיר"
+          : "Enter city";
     }
 
     if (!formData.address.trim()) {
@@ -490,6 +500,7 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (isSubmitting) return;
     setIsSubmitting(true);
 
     try {
@@ -503,25 +514,21 @@ export default function CheckoutPage() {
           })),
           customerName: formData.name,
           shippingCity: selectedZone
-            ? cityLabel(
-                selectedZone.cities.find((c) => c.id === formData.cityId) ?? {
-                  id: "",
-                  nameAr: "",
-                  nameEn: "",
-                  nameHe: "",
-                  rate: null,
-                },
-                locale,
-              )
-            : undefined,
+            ? selectedZone.cities.find((c) => c.id === formData.cityId)
+              ? cityLabel(selectedZone.cities.find((c) => c.id === formData.cityId)!, locale)
+              : formData.cityName.trim() || undefined
+            : formData.cityName.trim() || undefined,
           shippingArea: formData.address,
           shippingAddress: {
             name: formData.name,
             zoneId: formData.zoneId,
             zoneSlug: selectedZone?.slug,
             zoneName: selectedZone ? zoneLabel(selectedZone, locale) : "",
-            cityId: formData.cityId,
-            city: selectedZone?.cities.find((c) => c.id === formData.cityId)?.nameEn,
+            cityId: formData.cityId || undefined,
+            city:
+              selectedZone?.cities.find((c) => c.id === formData.cityId)?.nameEn ||
+              formData.cityName.trim() ||
+              undefined,
             street: formData.address,
             area: formData.address,
             address: formData.address,
@@ -635,15 +642,26 @@ export default function CheckoutPage() {
                   error={errors.zoneId}
                   required
                 />
-                <Select
-                  label={t("checkout.city")}
-                  options={cityOptions}
-                  value={formData.cityId}
-                  onChange={(e) => handleChange("cityId", e.target.value)}
-                  error={errors.cityId}
-                  disabled={!formData.zoneId}
-                  required
-                />
+                {selectedZone && selectedZone.cities.length === 0 ? (
+                  <Input
+                    label={t("checkout.city")}
+                    value={formData.cityName}
+                    onChange={(e) => handleChange("cityName", e.target.value)}
+                    error={errors.cityId}
+                    required
+                    autoComplete="address-level2"
+                  />
+                ) : (
+                  <Select
+                    label={t("checkout.city")}
+                    options={cityOptions}
+                    value={formData.cityId}
+                    onChange={(e) => handleChange("cityId", e.target.value)}
+                    error={errors.cityId}
+                    disabled={!formData.zoneId}
+                    required
+                  />
+                )}
                 <Input
                   label={t("checkout.address")}
                   value={formData.address}
@@ -890,7 +908,7 @@ export default function CheckoutPage() {
                         <p className="text-xs text-gray-500">
                           {item.size && `${item.size}`}
                           {item.size && item.color && " / "}
-                          {item.color && item.color}
+                          {item.color && localizeCatalogTerm(item.color, locale)}
                           {" × "}
                           {item.quantity}
                         </p>

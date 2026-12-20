@@ -6,7 +6,9 @@ import { prisma } from "@/lib/prisma";
 import { publishedProductWhere } from "@/lib/product-queries";
 import ProductCard from "@/components/product/ProductCard";
 import HomePromos from "@/components/home/HomePromos";
+import HomeSearch from "@/components/home/HomeSearch";
 import { loadHomePromos, type HomePromosPayload } from "@/lib/load-home-promos";
+import { loadBestSellers, loadNewArrivals } from "@/lib/best-sellers";
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
@@ -46,8 +48,9 @@ export default async function HomePage({ params }: HomePageProps) {
     { icon: Banknote, title: t("home.whyCod"), desc: t("home.whyCodDesc") },
   ];
 
-  // Featured products + live marketing promos; page still renders if DB is unreachable.
   let featured: Awaited<ReturnType<typeof loadFeatured>> = [];
+  let bestsellers: Awaited<ReturnType<typeof loadBestSellers>> = { source: "none", products: [] };
+  let arrivals: Awaited<ReturnType<typeof loadNewArrivals>> = [];
   let promos: HomePromosPayload = {
     sales: [],
     featuredSale: null,
@@ -58,7 +61,12 @@ export default async function HomePage({ params }: HomePageProps) {
     freeShippingThreshold: 350,
   };
   try {
-    [featured, promos] = await Promise.all([loadFeatured(locale), loadHomePromos(locale)]);
+    [featured, bestsellers, arrivals, promos] = await Promise.all([
+      loadFeatured(locale),
+      loadBestSellers(locale),
+      loadNewArrivals(locale),
+      loadHomePromos(locale),
+    ]);
   } catch {
     try {
       promos = await loadHomePromos(locale);
@@ -69,8 +77,7 @@ export default async function HomePage({ params }: HomePageProps) {
 
   return (
     <div>
-      {/* Brand-first, full-bleed hero: one composition, slow crossfading scenes */}
-      <section className="relative min-h-[78vh] overflow-hidden bg-neutral-900 text-white">
+      <section className="relative overflow-hidden bg-neutral-900 text-white">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           {heroScenes.map((src) => (
             <div key={src} className="hero-slide">
@@ -83,17 +90,18 @@ export default async function HomePage({ params }: HomePageProps) {
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/25"
           aria-hidden="true"
         />
-        <div className="container-store relative flex min-h-[78vh] flex-col justify-end gap-5 pb-[55px] pt-[89px]">
+        <div className="container-store relative flex min-h-[52vh] flex-col justify-end gap-4 pb-10 pt-16 md:min-h-[58vh] md:pb-12">
           <p className="text-xs uppercase tracking-[0.35em] text-white/80">
             {t("home.heroEyebrow")}
           </p>
-          <h1 className="font-display text-[clamp(55px,12vw,144px)] font-bold leading-[1.05] tracking-tight">
+          <h1 className="font-display text-[clamp(40px,9vw,96px)] font-bold leading-[1.05] tracking-tight">
             {storeName}
           </h1>
-          <p className="max-w-xl text-lg leading-relaxed text-white/90 md:text-xl">
+          <p className="max-w-xl text-base leading-relaxed text-white/90 md:text-lg">
             {t("home.heroSubtitle")}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-3">
+          <HomeSearch locale={locale} />
+          <div className="mt-1 flex flex-wrap items-center gap-3">
             <Link
               href={`/${locale}/products`}
               className="btn-touch gap-2 rounded-full bg-white px-8 py-3 font-semibold text-black transition-colors hover:bg-gray-200"
@@ -102,16 +110,15 @@ export default async function HomePage({ params }: HomePageProps) {
               <Arrow className="h-5 w-5" aria-hidden="true" />
             </Link>
             <Link
-              href={`/${locale}/outfit-builder`}
+              href={`/${locale}/category/men`}
               className="btn-touch rounded-full border border-white px-8 py-3 font-semibold text-white transition-colors hover:bg-white hover:text-black"
             >
-              {t("nav.outfitBuilder")}
+              {t("home.shopNow")}
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Ads / offers / campaigns — after hero only */}
       <HomePromos
         locale={locale}
         marquee={promos.marquee}
@@ -122,17 +129,13 @@ export default async function HomePage({ params }: HomePageProps) {
         freeShippingThreshold={promos.freeShippingThreshold}
       />
 
-      {/* Categories: golden-ratio tiles */}
-      <section className="container-store py-[55px]">
+      <section className="container-store py-[34px] md:py-[55px]">
         <div className="mb-[21px] flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-fib-xl font-bold">{t("home.categories")}</h2>
             <p className="text-gray-600">{t("home.categoriesDesc")}</p>
           </div>
-          <Link
-            href={`/${locale}/products`}
-            className="link-underline text-sm font-semibold"
-          >
+          <Link href={`/${locale}/products`} className="link-underline text-sm font-semibold">
             {t("home.viewAll")}
           </Link>
         </div>
@@ -158,7 +161,7 @@ export default async function HomePage({ params }: HomePageProps) {
         </div>
       </section>
 
-      <section className="container-store py-[55px]">
+      <section className="container-store py-[34px] md:py-[55px]">
         <div className="mb-[34px] flex items-end justify-between gap-4">
           <h2 className="text-fib-xl font-bold">{t("home.featuredTitle")}</h2>
           <Link href={`/${locale}/products`} className="link-underline text-sm font-semibold">
@@ -178,7 +181,39 @@ export default async function HomePage({ params }: HomePageProps) {
         )}
       </section>
 
-      {/* Lookbook teaser */}
+      {bestsellers.source === "orders" && bestsellers.products.length > 0 && (
+        <section className="container-store py-[34px] md:py-[55px]">
+          <div className="mb-[21px]">
+            <h2 className="text-fib-xl font-bold">{t("home.bestsellers")}</h2>
+            <p className="text-gray-600">{t("home.bestsellersDesc")}</p>
+          </div>
+          <div className="product-grid">
+            {bestsellers.products.map((product, index) => (
+              <ProductCard key={product.id} product={product} locale={locale} animationDelay={index * 40} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {arrivals.length > 0 && (
+        <section className="container-store py-[34px] md:py-[55px]">
+          <div className="mb-[21px] flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-fib-xl font-bold">{t("home.newArrivals")}</h2>
+              <p className="text-gray-600">{t("home.newArrivalsDesc")}</p>
+            </div>
+            <Link href={`/${locale}/products?sort=newest`} className="link-underline text-sm font-semibold">
+              {t("home.viewAll")}
+            </Link>
+          </div>
+          <div className="product-grid">
+            {arrivals.map((product, index) => (
+              <ProductCard key={product.id} product={product} locale={locale} animationDelay={index * 40} />
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="bg-black text-white">
         <div className="container-store flex flex-col items-start justify-between gap-[21px] py-[55px] md:flex-row md:items-center">
           <div className="max-w-xl">

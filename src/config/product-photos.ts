@@ -9,8 +9,8 @@ import type { ShapeKey } from "./store.config";
 export const SHAPE_PHOTO_IDS: Record<ShapeKey, string[]> = {
   tshirt: [
     "1521572163474-6864f9cf17ab",
-    "1583743814966-8936f5b7be1a",
-    "1576566588028-4147f3842f27",
+    "1581655353564-df123a1eb820",
+    "1581655353564-df123a1eb820",
   ],
   shirt: [
     "1596755094514-f87e34085b2c",
@@ -64,8 +64,8 @@ export const SHAPE_PHOTO_IDS: Record<ShapeKey, string[]> = {
   ],
   boot: [
     "1608256246200-53e635b5b65f",
-    "1543163521-1bf539c55dd2",
-    "1603808033192-082d6919d3e1",
+    "1608256246200-53e635b5b65f",
+    "1608256246200-53e635b5b65f",
   ],
   sandal: [
     "1560343090-f0409e92791a",

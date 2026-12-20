@@ -101,7 +101,7 @@
     "notifySaving": "Saving…",
     "notifySaved": "Saved. We will contact you on this phone when the size returns.",
     "notifyError": "Could not save your request. Check the phone number and try again.",
-    "sizeAdvisor": "Size recommendation",
+    "sizeAdvisor": "Find my size from measurements",
     "saveAmount": "Save {amount}",
     "onlyLeft": "Only {count} left",
     "completeTheLook": "Complete the look",
@@ -152,7 +152,11 @@
       "shoes": "Shoes",
       "belt": "Belt",
       "boots": "Boots"
-    }
+    },
+    "suggestedNote": "Suggested combinations from the catalog — not a virtual try-on.",
+    "replace": "Replace",
+    "addLook": "Add available pieces to bag",
+    "addedLook": "Added to bag"
   },
   "filters": {
     "title": "Filters",
@@ -309,12 +313,16 @@
     "couponsTitle": "Coupon codes",
     "couponsDesc": "Enter a code at checkout. Pay cash on delivery.",
     "couponsCheckoutNote": "Codes apply at checkout — cash on delivery only.",
+    "copyCode": "Copy code",
+    "copiedCode": "Copied",
     "dealsTitle": "Marked-down deals",
     "dealsDesc": "Pieces with a live compare price from the current edit.",
     "countdownDays": "Days",
     "countdownHours": "Hrs",
     "countdownMinutes": "Min",
-    "countdownSeconds": "Sec"
+    "countdownSeconds": "Sec",
+    "shopNow": "Shop now",
+    "offerContext": "You opened this offer: {name}. Add pieces to your bag — discounts apply at checkout."
   },
   "discovery": {
     "recentlyViewed": "Recently Viewed"
@@ -364,7 +372,11 @@
     "giftWrap": "Gift Wrap",
     "giftMessage": "Gift Message",
     "addGiftMessage": "Add a gift message",
-    "tax": "Tax"
+    "tax": "Tax",
+    "shippingEstimate": "Delivery estimate",
+    "autoDiscounts": "Automatic discounts",
+    "autoDiscounts": "Automatic discounts",
+    "shippingEstimateHint": "This is an estimate until you choose a delivery area at checkout."
   },
   "checkout": {
     "title": "Checkout",
@@ -424,7 +436,7 @@
     "title": "Contact us",
     "intro": "أبوليلى / AboLila / אבוליילי — we confirm every cash-on-delivery order by phone or WhatsApp before dispatch.",
     "whatsappTitle": "WhatsApp",
-    "whatsappBody": "Message us at +972-59-900-0000 with your order number or cart screenshot. We reply in Arabic, English, or Hebrew.",
+    "whatsappBody": "Message us on WhatsApp with your order number or cart screenshot. We reply in Arabic, English, or Hebrew.",
     "hoursTitle": "Hours",
     "hoursBody": "Saturday–Thursday 10:00–19:00 (Jerusalem time). Friday: limited chat support; dispatch resumes after Shabbat.",
     "codTitle": "Cash on delivery",
@@ -520,7 +532,10 @@
       "processing": "Processing",
       "shipped": "Shipped",
       "delivered": "Delivered",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "preparing": "Preparing",
+      "out_for_delivery": "Out for delivery",
+      "returned": "Returned"
     }
   },
   "auth": {
@@ -599,5 +614,61 @@
     "productAngles": "View from different angles",
     "noImage": "No image available",
     "close": "Close"
+  },
+  "sizeGuide": {
+    "title": "Size guide",
+    "close": "Close",
+    "intro": "Compare your measurements with the garment chart. This is an estimate only.",
+    "chest": "Chest (cm)",
+    "waist": "Waist (cm)",
+    "foot": "Foot length (cm)",
+    "fit": "Usual fit",
+    "slim": "Slim",
+    "regular": "Regular",
+    "relaxed": "Relaxed",
+    "unavailable": "A size estimate is unavailable until you enter a measurement that matches this chart.",
+    "estimateLabel": "Estimated size",
+    "noGuarantee": "Fit varies by garment. We cannot guarantee a perfect fit.",
+    "useSize": "Use size {size}"
+  },
+  "chat": {
+    "open": "Open help",
+    "close": "Close",
+    "title": "AboLila help",
+    "subtitle": "FAQ assistant — not AI",
+    "greeting": "Hi. I can answer store questions from our FAQ. I never invent order status.",
+    "placeholder": "Ask about delivery, sizes, or an order number",
+    "send": "Send",
+    "lookingUp": "Checking…",
+    "whatsapp": "Chat on WhatsApp",
+    "qShipping": "Delivery",
+    "qReturns": "Returns",
+    "qSize": "Sizes",
+    "qPay": "Payment",
+    "qTrack": "Track order",
+    "qContact": "Contact",
+    "aShipping": "We deliver to the West Bank, Jerusalem and inside Israel. The fee is shown at checkout before you confirm.",
+    "aReturns": "See the Returns page for the current return and exchange policy.",
+    "aSize": "Open a product and use the size guide. Measurements give an estimate only.",
+    "aPay": "Payment is cash on delivery only. We do not take cards or online payments.",
+    "aTrack": "Enter your order number and the phone used at checkout on the Order tracking page. You can also type both here.",
+    "aProducts": "Search the catalog or open a category. Size availability is shown on each product.",
+    "aContact": "Use the Contact page or WhatsApp if it is configured.",
+    "aFallback": "Ask about products, sizes, delivery, cash on delivery, returns, or tracking.",
+    "needPhone": "I found order number {order}. Please also type the phone number used at checkout so I can look up the real status.",
+    "orderMissing": "I could not find order {order} with that phone number.",
+    "orderFound": "Order {order} is currently: {status}.",
+    "trackUnavailable": "Order tracking is unavailable right now. Try the tracking page or contact us.",
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "processing": "Processing",
+      "preparing": "Preparing",
+      "shipped": "Shipped",
+      "out_for_delivery": "Out for delivery",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled",
+      "returned": "Returned"
+    }
   }
 }

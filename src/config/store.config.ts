@@ -233,6 +233,33 @@ export type FitKey = "slim" | "regular" | "relaxed";
 export type SeasonKey = "summer" | "winter" | "all";
 export type PatternKey = "plain" | "stripes" | "dots" | "texture";
 
+const STYLE_LABEL: Record<StyleKey, L3> = {
+  casual: { en: "casual", ar: "كاجوال", he: "קז'ואל" },
+  formal: { en: "formal", ar: "رسمي", he: "רשמי" },
+  sport: { en: "sport", ar: "رياضي", he: "ספורט" },
+  streetwear: { en: "streetwear", ar: "ستريت وير", he: "סטריטוור" },
+  modest: { en: "modest", ar: "محتشم", he: "צנוע" },
+  evening: { en: "evening", ar: "سهرة", he: "ערב" },
+};
+const MATERIAL_LABEL: Record<MaterialKey, L3> = {
+  cotton: { en: "cotton", ar: "قطن", he: "כותנה" },
+  linen: { en: "linen", ar: "كتان", he: "פשתן" },
+  denim: { en: "denim", ar: "دنيم", he: "דנים" },
+  wool: { en: "wool", ar: "صوف", he: "צמר" },
+  leather: { en: "leather", ar: "جلد", he: "עור" },
+  synthetic: { en: "synthetic", ar: "قماش صناعي", he: "סינתטי" },
+};
+const FIT_LABEL: Record<FitKey, L3> = {
+  slim: { en: "slim", ar: "ضيقة", he: "צמודה" },
+  regular: { en: "regular", ar: "عادية", he: "רגילה" },
+  relaxed: { en: "relaxed", ar: "مريحة", he: "רפויה" },
+};
+const SEASON_LABEL: Record<SeasonKey, L3> = {
+  summer: { en: "summer", ar: "الصيف", he: "הקיץ" },
+  winter: { en: "winter", ar: "الشتاء", he: "החורף" },
+  all: { en: "all-season", ar: "كل المواسم", he: "כל העונות" },
+};
+
 export type DemoProduct = {
   slug: string; category: string; shape: ShapeKey; gender: "men" | "women" | "kids" | "unisex";
   price: number; comparePrice?: number; featured?: boolean; outfitSlot?: string;
@@ -450,14 +477,14 @@ function expandBase(base: BaseRow, limit: number, startIndex: number): DemoProdu
       featured,
       outfitSlot: base.slot ?? outfitSlotFor(base.shape, base.gender),
       name: {
-        en: `${label.en} ${style}`,
-        ar: `${label.ar} ${style}`,
-        he: `${label.he} ${style}`,
+        en: `${label.en} ${STYLE_LABEL[style].en}`,
+        ar: `${label.ar} ${STYLE_LABEL[style].ar}`,
+        he: `${label.he} ${STYLE_LABEL[style].he}`,
       },
       description: {
-        en: `${label.en} in ${material}, ${fit} fit — ${season} ${style} piece from AboLila.`,
-        ar: `${label.ar} من ${material} بقصّة ${fit} — قطعة ${style} لموسم ${season} من أبوليلى.`,
-        he: `${label.he} מ${material}, גזרת ${fit} — פריט ${style} לעונת ${season} מבית אבוליילי.`,
+        en: `${label.en} in ${MATERIAL_LABEL[material].en}, ${FIT_LABEL[fit].en} fit — ${SEASON_LABEL[season].en} ${STYLE_LABEL[style].en} piece from AboLila.`,
+        ar: `${label.ar} من ${MATERIAL_LABEL[material].ar} بقصّة ${FIT_LABEL[fit].ar} — قطعة ${STYLE_LABEL[style].ar} لموسم ${SEASON_LABEL[season].ar} من أبوليلى.`,
+        he: `${label.he} מ${MATERIAL_LABEL[material].he}, גזרת ${FIT_LABEL[fit].he} — פריט ${STYLE_LABEL[style].he} לעונת ${SEASON_LABEL[season].he} מבית אבוליילי.`,
       },
       colors: [c0, c1, ...(base.shape === "cap" || base.shape === "bag" ? [] : [c2])].slice(0, 3),
       sizes: base.sizes,
@@ -546,3 +573,40 @@ export const demoSocialPosts = [
 
 /** Helper used by pages: localized brand name. */
 export const brandName = (locale: string) => (brand.name as Record<string, string>)[locale] ?? brand.name.en;
+
+const COLOR_LABEL: Record<string, L3> = {
+  Black: { en: "Black", ar: "أسود", he: "שחור" },
+  White: { en: "White", ar: "أبيض", he: "לבן" },
+  Gray: { en: "Gray", ar: "رمادي", he: "אפור" },
+  Sand: { en: "Sand", ar: "رملي", he: "חול" },
+  Navy: { en: "Navy", ar: "كحلي", he: "כחול כהה" },
+  Olive: { en: "Olive", ar: "زيتي", he: "זית" },
+  Charcoal: { en: "Charcoal", ar: "فحمي", he: "פחם" },
+  Ivory: { en: "Ivory", ar: "عاجي", he: "שנהב" },
+};
+
+const CARE_LABEL: L3 = {
+  en: "Follow garment care label",
+  ar: "اتبع ملصق العناية بالقطعة",
+  he: "יש לפעול לפי תווית הטיפול",
+};
+
+function pickLocale(labels: L3, locale: string): string {
+  if (locale === "ar") return labels.ar;
+  if (locale === "he") return labels.he;
+  return labels.en;
+}
+
+/** Display label for stored catalog keys and demo color names. Unknown values stay as stored. */
+export function localizeCatalogTerm(value: string | null | undefined, locale: string): string {
+  if (!value) return "";
+  const key = value.trim();
+  const lower = key.toLowerCase();
+  if (lower in STYLE_LABEL) return pickLocale(STYLE_LABEL[lower as StyleKey], locale);
+  if (lower in MATERIAL_LABEL) return pickLocale(MATERIAL_LABEL[lower as MaterialKey], locale);
+  if (lower in FIT_LABEL) return pickLocale(FIT_LABEL[lower as FitKey], locale);
+  if (lower in SEASON_LABEL) return pickLocale(SEASON_LABEL[lower as SeasonKey], locale);
+  if (key in COLOR_LABEL) return pickLocale(COLOR_LABEL[key], locale);
+  if (key === CARE_LABEL.en) return pickLocale(CARE_LABEL, locale);
+  return key;
+}

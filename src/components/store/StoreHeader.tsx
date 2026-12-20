@@ -113,11 +113,30 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
             })}
           </nav>
 
+          <form
+            action={`/${locale}/search`}
+            method="get"
+            role="search"
+            className="relative hidden min-w-0 flex-1 max-w-xs md:block"
+          >
+            <label htmlFor="header-search" className="sr-only">
+              {tCommon("search")}
+            </label>
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" aria-hidden="true" />
+            <input
+              id="header-search"
+              type="search"
+              name="q"
+              placeholder={tCommon("searchPlaceholder")}
+              className="h-10 w-full rounded-full border border-neutral-300 bg-neutral-50 ps-9 pe-3 text-sm outline-none focus:border-black"
+            />
+          </form>
+
           {/* Plain Links — nested <button> inside <a> breaks clicks in browsers */}
           <div className="relative z-10 flex items-center gap-1">
             <Link
               href={`/${locale}/search`}
-              className={iconLinkClass}
+              className={cn(iconLinkClass, "md:hidden")}
               aria-label={tCommon("search")}
             >
               <Search className="h-5 w-5" aria-hidden="true" />

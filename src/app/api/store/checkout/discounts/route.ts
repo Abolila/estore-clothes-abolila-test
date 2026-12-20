@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
       baseShipping = 0;
     }
 
-    const ctx = await loadCheckoutDiscountContext(couponCode);
+    const ctx = await loadCheckoutDiscountContext(couponCode, locale);
     // Never trust client-supplied customerId (first-order promo abuse).
     const sessionUser = await getCurrentUser();
     const stats = await resolveCustomerOrderStats({

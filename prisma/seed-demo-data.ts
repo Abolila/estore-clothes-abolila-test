@@ -10,6 +10,7 @@ import {
   brand, contact, social, regions, deliveryCompanies, categories,
   demoProducts, demoCustomers, demoOrders, demoReturn, mediaStyles, demoSocialPosts,
 } from "../src/config/store.config";
+import { deliveryZones as configuredZones } from "../src/lib/delivery-zones";
 import { demoProductImageUrls, localLookbookPath } from "../src/config/product-photos";
 import { demoVariantStock } from "../src/lib/variant-stock";
 import { ensurePromos } from "./ensure-promos";
@@ -107,6 +108,23 @@ async function delivery() {
   for (const d of deliveryCompanies) {
     const ex = await prisma.deliveryCompany.findFirst({ where: { nameEn: d.nameEn } });
     if (!ex) await prisma.deliveryCompany.create({ data: { ...d, isActive: true } });
+  }
+  for (const r of regions) {
+    const zone = await prisma.deliveryZone.findUnique({ where: { slug: r.slug } });
+    const fallback = configuredZones.find((z) => z.id === r.slug);
+    if (!zone || !fallback) continue;
+    const existing = await prisma.deliveryCity.count({ where: { zoneId: zone.id } });
+    if (existing === 0) {
+      await prisma.deliveryCity.createMany({
+        data: fallback.cities.map((c) => ({
+          zoneId: zone.id,
+          nameAr: c.nameAr,
+          nameEn: c.nameEn,
+          nameHe: c.nameHe,
+          isActive: true,
+        })),
+      });
+    }
   }
   console.log(`✓ delivery zones (${regions.length}) + companies (${deliveryCompanies.length})`);
 }

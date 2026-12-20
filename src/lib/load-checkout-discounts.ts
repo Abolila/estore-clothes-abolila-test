@@ -41,7 +41,7 @@ function mapCampaign(row: {
   };
 }
 
-export async function loadCheckoutDiscountContext(couponCode?: string) {
+export async function loadCheckoutDiscountContext(couponCode?: string, locale = "en") {
   await ensureDiscountMatrix();
 
   const [campaigns, autoRows, matrixRows, saleEvents] = await Promise.all([
@@ -105,7 +105,12 @@ export async function loadCheckoutDiscountContext(couponCode?: string) {
       ? {
           id: saleEvents[0].id,
           slug: saleEvents[0].slug,
-          name: saleEvents[0].nameEn,
+          name:
+            locale === "ar"
+              ? saleEvents[0].nameAr
+              : locale === "he"
+                ? saleEvents[0].nameHe
+                : saleEvents[0].nameEn,
           discountPct: saleEvents[0].discountPct,
           categoryIds: saleEvents[0].categoryIds,
           productIds: saleEvents[0].productIds,
