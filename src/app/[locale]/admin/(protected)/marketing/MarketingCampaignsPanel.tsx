@@ -210,6 +210,7 @@ export function MarketingCampaignsPanel({ locale }: { locale: string }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-start">
@@ -224,6 +225,7 @@ export function MarketingCampaignsPanel({ locale }: { locale: string }) {
                   <td className="p-2">{r.sourceGroup}</td>
                   <td className="p-2">{r.targetGroup}</td>
                   <td className="p-2">
+                    <label className="inline-flex min-h-11 min-w-11 items-center justify-center">
                     <input
                       type="checkbox"
                       checked={r.allowStack}
@@ -232,12 +234,15 @@ export function MarketingCampaignsPanel({ locale }: { locale: string }) {
                           prev.map((x) => (x.id === r.id ? { ...x, allowStack: e.target.checked } : x)),
                         )
                       }
+                      aria-label={locale === 'ar' ? 'السماح بالتكديس' : locale === 'he' ? 'אפשר שילוב' : 'Allow stack'}
                     />
+                    </label>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
           <Button onClick={saveMatrix} disabled={saving}>
             {locale === 'ar' ? 'حفظ المصفوفة' : locale === 'he' ? 'שמירת המטריצה' : 'Save matrix'}
           </Button>

@@ -54,8 +54,8 @@ export default function NewProductPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
-      <Link href={`/${locale}/admin/products`}>
-        <Button variant="outline">Back</Button>
+      <Link href={`/${locale}/admin/products`} className="inline-flex min-h-11 items-center">
+        <Button variant="outline" className="min-h-11">Back</Button>
       </Link>
       <Card>
         <CardHeader>

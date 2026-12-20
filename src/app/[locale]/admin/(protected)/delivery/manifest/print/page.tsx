@@ -44,7 +44,17 @@ export default async function ManifestPrintPage({ params, searchParams }: Props)
 
   return (
     <DailyManifest
-      orders={orders}
+      orders={orders.map((order) => ({
+        id: order.id,
+        orderNumber: order.orderNumber,
+        customerName: order.customerName || '—',
+        customerPhone: order.phone,
+        shippingCity: order.shippingCity || '—',
+        shippingArea: order.shippingArea,
+        total: Number(order.total),
+        deliveryCompany: order.deliveryCompany,
+        status: order.status,
+      }))}
       companyName={companyName}
       manifestDate={manifestDate}
       locale={locale}

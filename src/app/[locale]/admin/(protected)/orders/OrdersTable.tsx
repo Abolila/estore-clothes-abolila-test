@@ -233,7 +233,7 @@ export function OrdersTable({
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/${locale}/admin/orders/${order.id}`}
-                          className="font-semibold hover:text-primary"
+                          className="inline-flex min-h-11 items-center font-semibold hover:text-primary"
                         >
                           {order.orderNumber}
                         </Link>

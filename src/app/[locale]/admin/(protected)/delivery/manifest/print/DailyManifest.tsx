@@ -46,8 +46,8 @@ export function DailyManifest({
           Print manifest
         </Button>
       </div>
-      <div className="mx-auto max-w-4xl pt-20 print:pt-0">
-        <div className="print-a5 bg-white p-8 shadow-lg print:shadow-none">
+      <div className="mx-auto max-w-4xl px-3 pt-20 print:px-0 print:pt-0">
+        <div className="print-a5 bg-white p-4 shadow-lg print:p-8 print:shadow-none">
           <header className="border-b pb-4">
             <h1 className="text-2xl font-bold">{brand} — Daily manifest</h1>
             <p className="text-sm text-gray-600">Date: {manifestDate}</p>
@@ -58,6 +58,21 @@ export function DailyManifest({
             )}
             <p className="text-sm">Orders: {orders.length}</p>
           </header>
+          <div className="mt-4 space-y-3 md:hidden print:hidden">
+            {orders.map((o, idx) => (
+              <div key={o.id} className="space-y-1 rounded-lg border p-3 text-sm">
+                <p className="font-medium">{idx + 1}. <span className="font-mono">{o.orderNumber}</span></p>
+                <p>{o.customerName}</p>
+                <p dir="ltr" className="text-start">{o.customerPhone}</p>
+                <p>{o.shippingCity}{o.shippingArea ? ` — ${o.shippingArea}` : ''}</p>
+                <p>{o.deliveryCompany || '—'}</p>
+                <p className="font-semibold">{formatPrice(o.total, locale)}</p>
+                <p>{o.status}</p>
+              </div>
+            ))}
+            <p className="pt-2 text-end font-bold">Total COD (manifest) {formatPrice(totalCod, locale)}</p>
+          </div>
+          <div className="hidden overflow-x-auto md:block print:block">
           <table className="mt-4 w-full text-sm">
             <thead>
               <tr className="border-b text-left text-gray-600">
@@ -98,6 +113,7 @@ export function DailyManifest({
               </tr>
             </tfoot>
           </table>
+          </div>
           <p className="mt-8 text-xs text-gray-500">
             Handing parcels to a courier is not recorded as collected cash. Record collections in
             Settlements after delivery.

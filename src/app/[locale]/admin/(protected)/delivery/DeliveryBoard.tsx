@@ -128,12 +128,14 @@ export function DeliveryBoard({
                   key={o.id}
                   className="flex flex-wrap items-center gap-3 rounded-lg border p-3"
                 >
-                  <input
-                    type="checkbox"
-                    checked={selected.has(o.id)}
-                    onChange={() => toggle(o.id)}
-                    aria-label={`Select ${o.orderNumber}`}
-                  />
+                  <label className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center">
+                    <input
+                      type="checkbox"
+                      checked={selected.has(o.id)}
+                      onChange={() => toggle(o.id)}
+                      aria-label={`Select ${o.orderNumber}`}
+                    />
+                  </label>
                   <div className="min-w-[120px] font-mono text-sm">{o.orderNumber}</div>
                   <div className="flex-1">
                     <p className="font-medium">{o.customerName}</p>

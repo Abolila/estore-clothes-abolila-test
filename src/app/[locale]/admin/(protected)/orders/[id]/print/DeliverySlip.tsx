@@ -173,7 +173,7 @@ export function DeliverySlip({
       <div className="flex justify-center pt-20 no-print:pt-0">
         <div
           ref={printRef}
-          className="print-a5 w-[148mm] min-h-[210mm] bg-white p-6 shadow-lg"
+            className="print-a5 w-[148mm] max-w-full min-h-[210mm] bg-white p-6 shadow-lg"
         >
           {/* Header */}
           <div className="flex items-start justify-between border-b pb-4">

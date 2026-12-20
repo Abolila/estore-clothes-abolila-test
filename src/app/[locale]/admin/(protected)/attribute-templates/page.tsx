@@ -152,9 +152,9 @@ export default function AttributeTemplatesAdminPage() {
   };
 
   return (
-    <div className="container mx-auto px-[21px] py-[34px] max-w-6xl">
-      <div className="flex items-center justify-between mb-[21px]">
-        <h1 className="font-display text-[34px]">Attribute Templates</h1>
+    <div className="mx-auto w-full max-w-6xl min-w-0 px-0 py-2">
+      <div className="mb-[21px] flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-2xl sm:text-[34px]">Attribute Templates</h1>
         <button
           type="button"
           onClick={resetNew}
@@ -234,7 +234,7 @@ export default function AttributeTemplatesAdminPage() {
               >
                 <input
                   placeholder="key"
-                  className="border border-primary-300 rounded-lg px-[8px] min-h-[44px] md:col-span-1"
+                  className="w-full min-w-0 border border-primary-300 rounded-lg px-[8px] min-h-[44px] md:col-span-1"
                   value={field.key}
                   onChange={(e) => {
                     const next = [...fields];
@@ -243,7 +243,7 @@ export default function AttributeTemplatesAdminPage() {
                   }}
                 />
                 <select
-                  className="border border-primary-300 rounded-lg px-[8px] min-h-[44px]"
+                  className="w-full min-w-0 border border-primary-300 rounded-lg px-[8px] min-h-[44px]"
                   value={field.type}
                   onChange={(e) => {
                     const next = [...fields];
@@ -257,7 +257,7 @@ export default function AttributeTemplatesAdminPage() {
                 </select>
                 <input
                   placeholder="options JSON"
-                  className="border border-primary-300 rounded-lg px-[8px] min-h-[44px] md:col-span-2"
+                  className="w-full min-w-0 border border-primary-300 rounded-lg px-[8px] min-h-[44px] md:col-span-2"
                   value={field.options}
                   onChange={(e) => {
                     const next = [...fields];
@@ -267,7 +267,7 @@ export default function AttributeTemplatesAdminPage() {
                 />
                 <input
                   placeholder="EN label"
-                  className="border border-primary-300 rounded-lg px-[8px] min-h-[44px]"
+                  className="w-full min-w-0 border border-primary-300 rounded-lg px-[8px] min-h-[44px]"
                   value={field.labelEn}
                   onChange={(e) => {
                     const next = [...fields];
@@ -277,7 +277,7 @@ export default function AttributeTemplatesAdminPage() {
                 />
                 <input
                   placeholder="AR label"
-                  className="border border-primary-300 rounded-lg px-[8px] min-h-[44px]"
+                  className="w-full min-w-0 border border-primary-300 rounded-lg px-[8px] min-h-[44px]"
                   value={field.labelAr}
                   onChange={(e) => {
                     const next = [...fields];
@@ -290,7 +290,7 @@ export default function AttributeTemplatesAdminPage() {
             <button
               type="button"
               onClick={() => setFields([...fields, emptyField()])}
-              className="text-sm underline"
+              className="inline-flex min-h-11 items-center text-sm underline"
             >
               Add field
             </button>

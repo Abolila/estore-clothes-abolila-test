@@ -49,14 +49,14 @@ export default function EditProductAttributesPage() {
   };
 
   return (
-    <div className="container mx-auto px-[21px] py-[34px] max-w-2xl">
+    <div className="mx-auto w-full max-w-2xl min-w-0">
       <Link
         href={`/${locale}/admin/product-attributes`}
-        className="text-sm text-primary-500 hover:text-black mb-[21px] inline-block"
+        className="mb-[21px] inline-flex min-h-11 items-center text-sm text-primary-500 hover:text-black"
       >
         ← Back
       </Link>
-      <h1 className="font-display text-[34px] mb-[21px]">Edit attributes</h1>
+      <h1 className="font-display text-2xl mb-[21px] sm:text-[34px]">Edit attributes</h1>
 
       {loading ? (
         <p>Loading…</p>

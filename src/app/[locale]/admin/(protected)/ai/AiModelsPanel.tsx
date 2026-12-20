@@ -99,7 +99,7 @@ export function AiModelsPanel({ locale }: { locale: string }) {
               : locale === 'he'
                 ? 'מודלים חינמיים על המעבד בלבד — בלי ממשקי ענן בתשלום. המשקלים נמצאים תחת '
                 : 'Free CPU models only — no paid cloud APIs. Weights live under '}
-            <code className="text-xs">{data?.local.modelsDir || 'apps/image-ai/models'}</code>
+            <code className="break-all text-xs">{data?.local.modelsDir || 'apps/image-ai/models'}</code>
             {locale === 'ar' ? '. الاستدلال يبقى دون اتصال.' : locale === 'he' ? '. ההסקה נשארת לא מקוונת.' : '. Inference stays offline (`IMAGE_AI_OFFLINE=1`).'}
           </p>
         </div>

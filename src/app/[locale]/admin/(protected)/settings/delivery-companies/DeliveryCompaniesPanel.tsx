@@ -114,7 +114,7 @@ export function DeliveryCompaniesPanel({ locale }: { locale: string }) {
             onChange={(e) => setForm({ ...form, notes: e.target.value })}
             className="md:col-span-2"
           />
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-sm">
             <input
               type="checkbox"
               checked={form.isActive}

@@ -149,7 +149,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={onCloseMobile}
-          className="rounded-lg p-2 hover:bg-muted lg:hidden"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-muted lg:hidden"
           aria-label={tCommon('close')}
         >
           <X className="h-5 w-5" />

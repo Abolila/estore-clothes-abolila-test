@@ -52,7 +52,7 @@ export function CustomerReceipt({
   const boxClass =
     format === 'thermal'
       ? 'print-thermal w-[80mm] bg-white p-3 text-xs'
-      : 'print-a5 w-[148mm] min-h-[210mm] bg-white p-6 shadow-lg'
+      : 'print-a5 w-[148mm] max-w-full min-h-[210mm] bg-white p-6 shadow-lg'
 
   return (
     <>

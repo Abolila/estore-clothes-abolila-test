@@ -42,7 +42,7 @@ export function CourierLabel({
   const boxClass =
     format === 'thermal'
       ? 'print-thermal w-[80mm] bg-white p-3 text-xs font-bold'
-      : 'print-a5 w-[148mm] bg-white p-4 shadow-lg'
+      : 'print-a5 w-[148mm] max-w-full bg-white p-4 shadow-lg'
 
   return (
     <>
