@@ -69,6 +69,7 @@ model Product {
   images            ProductImage[]
   attributeValues   ProductAttributeValue[]
   visualEmbeddings  ProductVisualEmbedding[]
+  stockAlerts       StockAlert[]
 
   @@index([outfitSlot])
   @@index([gender])
@@ -672,6 +673,25 @@ model CustomerAddress {
 
   @@index([userId])
   @@map("customer_addresses")
+}
+
+/// Shopper asked to be told when a sold-out size returns. Phone only — no SMS/email APIs.
+model StockAlert {
+  id        String   @id @default(cuid())
+  productId String
+  size      String
+  color     String?
+  phone     String
+  locale    String   @default("ar")
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([productId, size, phone])
+  @@map("stock_alerts")
 }
 
 model ReturnRequest {

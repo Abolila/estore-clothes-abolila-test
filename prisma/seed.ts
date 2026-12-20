@@ -8,6 +8,7 @@ import {
 } from '../src/lib/seed-admin-password';
 import { brand, demoProducts } from '../src/config/store.config';
 import { demoProductImageUrls } from '../src/config/product-photos';
+import { demoVariantStock } from '../src/lib/variant-stock';
 import { ensurePromos } from './ensure-promos';
 
 const prisma = new PrismaClient();
@@ -46,6 +47,7 @@ async function main() {
   await prisma.couponUsage.deleteMany();
   await prisma.activityLog.deleteMany();
   await prisma.auditLog.deleteMany();
+  await prisma.stockAlert.deleteMany();
   await prisma.productAttributeValue.deleteMany();
   await prisma.productVariant.deleteMany();
   await prisma.productImage.deleteMany();
@@ -302,12 +304,19 @@ async function main() {
           })),
         },
         variants: {
-          create: p.colors.flatMap((c) =>
-            p.sizes.map((size) => ({
+          create: p.colors.flatMap((c, colorIndex) =>
+            p.sizes.map((size, sizeIndex) => ({
               size,
               color: c.name,
               colorHex: c.hex,
-              stock: p.stockPerVariant,
+              stock: demoVariantStock(
+                p.stockPerVariant,
+                colorIndex,
+                sizeIndex,
+                p.sizes.length,
+                p.colors.length,
+                pi,
+              ),
               sku: `${skuPart(p.slug)}-${skuPart(c.name)}-${skuPart(size)}`,
               images: imgs,
             })),

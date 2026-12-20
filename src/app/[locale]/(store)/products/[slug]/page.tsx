@@ -6,6 +6,8 @@ import { getDiscountPercent } from '@/lib/utils';
 import { brand } from '@/config/store.config';
 import { getSeoMessages, productMetadata } from '@/lib/seo';
 import { fieldLabel, getTemplateForCategory } from '@/lib/attributeTemplates';
+import { getFreeShippingThreshold } from '@/lib/free-shipping';
+import { pickCompleteLook } from '@/lib/complete-look';
 import ProductDetailClient from './ProductDetailClient';
 
 export const dynamic = 'force-dynamic';
@@ -48,12 +50,67 @@ async function getRelatedProducts(categoryId: string | null, currentId: string, 
     },
     take: 4,
   });
-  // Prisma Decimal cannot cross the server→client boundary: send plain numbers.
   return rows.map((p) => ({
     ...p,
     price: Number(p.price),
     comparePrice: p.comparePrice != null ? Number(p.comparePrice) : null,
   }));
+}
+
+async function getCompleteLook(
+  product: {
+    id: string;
+    outfitSlot: string | null;
+    gender: string | null;
+    variants: { colorHex: string | null; stock: number }[];
+  },
+  locale: string,
+) {
+  if (!product.outfitSlot) return [];
+  const colorHex =
+    product.variants.find((v) => v.stock > 0 && v.colorHex)?.colorHex ||
+    product.variants.find((v) => v.colorHex)?.colorHex ||
+    '#808080';
+
+  const rows = await prisma.product.findMany({
+    where: {
+      status: 'ACTIVE',
+      outfitSlot: { not: null },
+      id: { not: product.id },
+      variants: { some: { stock: { gt: 0 } } },
+    },
+    include: {
+      translations: { where: { locale } },
+      images: { orderBy: { position: 'asc' }, take: 1 },
+      variants: true,
+    },
+    take: 80,
+  });
+
+  return pickCompleteLook(
+    {
+      id: product.id,
+      outfitSlot: product.outfitSlot,
+      gender: product.gender,
+      colorHex,
+    },
+    rows.map((p) => ({
+      id: p.id,
+      slug: p.slug,
+      price: Number(p.price),
+      gender: p.gender,
+      outfitSlot: p.outfitSlot,
+      translations: p.translations,
+      images: p.images,
+      variants: p.variants.map((v) => ({
+        id: v.id,
+        size: v.size,
+        color: v.color,
+        colorHex: v.colorHex,
+        stock: v.stock,
+      })),
+    })),
+  );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -81,7 +138,11 @@ export default async function ProductDetailPage({ params }: Props) {
     notFound();
   }
 
-  const relatedProducts = await getRelatedProducts(product.categoryId, product.id, locale);
+  const [relatedProducts, completeLook, freeShippingThreshold] = await Promise.all([
+    getRelatedProducts(product.categoryId, product.id, locale),
+    getCompleteLook(product, locale),
+    getFreeShippingThreshold(),
+  ]);
 
   const translation = product.translations[0];
   const categoryTranslation = product.category?.translations[0];
@@ -123,7 +184,6 @@ export default async function ProductDetailPage({ params }: Props) {
       />
 
       <div className="container mx-auto px-4 py-8">
-        {/* Breadcrumb */}
         <nav className="mb-8 text-sm">
           <ol className="flex items-center gap-2 text-primary-500">
             <li>
@@ -160,13 +220,17 @@ export default async function ProductDetailPage({ params }: Props) {
             images: product.images,
             variants: product.variants,
             categorySlug: product.category?.slug ?? '',
+            gender: product.gender,
+            outfitSlot: product.outfitSlot,
             discount,
             totalStock,
             createdAt: product.createdAt.toISOString(),
           }}
           relatedProducts={relatedProducts}
+          completeLook={completeLook}
           specifications={specifications}
           locale={locale}
+          freeShippingThreshold={freeShippingThreshold}
         />
       </div>
     </>

@@ -11,6 +11,7 @@ import {
   demoProducts, demoCustomers, demoOrders, demoReturn, mediaStyles, demoSocialPosts,
 } from "../src/config/store.config";
 import { demoProductImageUrls, localLookbookPath } from "../src/config/product-photos";
+import { demoVariantStock } from "../src/lib/variant-stock";
 import { ensurePromos } from "./ensure-promos";
 
 const prisma = new PrismaClient();
@@ -59,12 +60,24 @@ async function catalog() {
         create: { productId: prod.id, locale: loc, name: p.name[loc], description: p.description[loc] },
       });
     const imgs = [...demoProductImageUrls(p.shape, pi)];
-    for (const c of p.colors) for (const size of p.sizes) {
-      const sku = `${skuPart(p.slug)}-${skuPart(c.name)}-${skuPart(size)}`;
-      await prisma.productVariant.upsert({
-        where: { sku }, update: { color: c.name, colorHex: c.hex, size, images: imgs, stock: p.stockPerVariant },
-        create: { productId: prod.id, sku, size, color: c.name, colorHex: c.hex, stock: p.stockPerVariant, images: imgs },
-      });
+    for (let colorIndex = 0; colorIndex < p.colors.length; colorIndex++) {
+      const c = p.colors[colorIndex];
+      for (let sizeIndex = 0; sizeIndex < p.sizes.length; sizeIndex++) {
+        const size = p.sizes[sizeIndex];
+        const sku = `${skuPart(p.slug)}-${skuPart(c.name)}-${skuPart(size)}`;
+        const stock = demoVariantStock(
+          p.stockPerVariant,
+          colorIndex,
+          sizeIndex,
+          p.sizes.length,
+          p.colors.length,
+          pi,
+        );
+        await prisma.productVariant.upsert({
+          where: { sku }, update: { color: c.name, colorHex: c.hex, size, images: imgs, stock },
+          create: { productId: prod.id, sku, size, color: c.name, colorHex: c.hex, stock, images: imgs },
+        });
+      }
     }
     await prisma.productImage.deleteMany({ where: { productId: prod.id } });
     await prisma.productImage.createMany({

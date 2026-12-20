@@ -53,6 +53,7 @@ const adminPaths = (loc) => [
   `/${loc}/admin/settings/permissions`,
   `/${loc}/admin/settings/delivery-companies`,
   `/${loc}/admin/ai`,
+  `/${loc}/admin/stock-alerts`,
   `/${loc}/admin/attribute-templates`,
   `/${loc}/admin/product-attributes`,
   `/${loc}/admin/translations`,

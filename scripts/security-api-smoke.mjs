@@ -159,6 +159,7 @@ await expectBlocked('GET /api/admin/reports', '/api/admin/reports')
 await expectBlocked('GET /api/admin/customers', '/api/admin/customers')
 await expectBlocked('GET /api/admin/inventory', '/api/admin/inventory')
 await expectBlocked('GET /api/admin/returns', '/api/admin/returns')
+await expectBlocked('GET /api/admin/stock-alerts', '/api/admin/stock-alerts')
 await expectBlocked('GET /api/admin/media', '/api/admin/media')
 await expectBlocked('POST /api/admin/social', '/api/admin/social', {
   method: 'POST',
