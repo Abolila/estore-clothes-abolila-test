@@ -19,7 +19,7 @@ WORKDIR /models
 COPY models/manifest.json /models/manifest.json
 COPY scripts/update_models.py /tmp/update_models.py
 # Fake layout so update_models.py ROOT/models resolves correctly.
-# Download ALL free registered weights (u2net + Real-ESRGAN) at build time.
+# Download ALL free registered weights (u2net + CLIP + Real-ESRGAN) at build time.
 RUN mkdir -p /tmp/image-ai/models /tmp/image-ai/scripts \
     && cp /models/manifest.json /tmp/image-ai/models/manifest.json \
     && cp /tmp/update_models.py /tmp/image-ai/scripts/update_models.py \

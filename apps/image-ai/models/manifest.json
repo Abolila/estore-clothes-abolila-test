@@ -54,6 +54,19 @@
       "license": "BSD-3-Clause",
       "origin": "Tencent ARC Real-ESRGAN (community ONNX)",
       "notes": "Compact SRVGGNetCompact 4× for anime/WebP frames. Optional."
+    },
+    {
+      "id": "clip-vit-b32-vision",
+      "name": "CLIP ViT-B/32 vision (quantized ONNX)",
+      "capability": "embed",
+      "required": true,
+      "filename": "clip-vit-b32-vision.onnx",
+      "url": "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523/onnx/vision_model_quantized.onnx",
+      "md5": "f4f4e42828171ccd945ef40e183053c0",
+      "sha256": "583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299",
+      "license": "MIT (OpenAI CLIP weights; Xenova ONNX export)",
+      "origin": "openai/clip-vit-base-patch32 via Xenova/clip-vit-base-patch32",
+      "notes": "Local image embeddings for photo similarity search. Setup-time download only; IMAGE_AI_OFFLINE never fetches at query time."
     }
   ]
 }

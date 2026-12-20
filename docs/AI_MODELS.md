@@ -9,10 +9,11 @@ Weights are vendored under `apps/image-ai/models/` (gitignored ONNX files). Down
 ## Quick start (local / Codespaces)
 
 ```bash
-# From repo root — required u2net + all free Real-ESRGAN ONNX (pinned URLs+sha256)
+# From repo root — required u2net + CLIP vision + all free Real-ESRGAN ONNX (pinned URLs+sha256)
 pnpm image-ai:models -- --all
 pnpm image-ai:models:verify
 pnpm image-ai:smoke
+pnpm visual-search:seed   # catalog photo embeddings (local CLIP, no cloud)
 
 # Start the service
 cd apps/image-ai && IMAGE_AI_API_KEY=dev-key IMAGE_AI_OFFLINE=1 python main.py
@@ -99,12 +100,13 @@ We do **not** commit weight files to git (size). Use the script, Docker build st
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `GET` | `/health` | Includes `offline`, `local_weights` (`u2net_present`, path) |
+| `GET` | `/health` | Includes `offline`, `local_weights` (`u2net_present`, `clip_present`, path) |
+| `POST` | `/api/embed` | Local CLIP image embedding (multipart `file`); offline ONNX only |
 | `GET` | `/api/models` | List models, `file_present`, `usable`, checksums |
 | `POST` | `/api/models/activate` | Body: `{"capability":"upscale","model_id":"realesrgan-x4plus-anime"}` |
 | `POST` | `/api/models/reload` | Re-read YAML after editing files or adding ONNX |
 
-Capabilities: `upscale` (Pillow or ONNX) and `background` (`rembg-u2net` when `u2net.onnx` is present).
+Capabilities: `upscale` (Pillow or ONNX), `background` (`rembg-u2net` when `u2net.onnx` is present), and `embed` (`clip-vit-b32-vision` for photo search).
 
 ## Offline mode (live / Codespaces)
 
@@ -126,7 +128,20 @@ active:
 
 When Real-ESRGAN weights are present (`pnpm image-ai:models -- --all`), `/api/upscale`, `/api/enhance` (with `upscale=true`), and the **enhanced** variation use the active ONNX model. If the file is missing, the registry falls back to Pillow LANCZOS automatically.
 
-Background removal needs the one required local file: `models/u2net.onnx` (never downloaded at request time when `IMAGE_AI_OFFLINE=1`).
+Background removal needs the required local file: `models/u2net.onnx` (never downloaded at request time when `IMAGE_AI_OFFLINE=1`).
+
+## Photo similarity search (CLIP)
+
+Shoppers can photograph or upload a product on `/search` (header camera). The Next.js store embeds the query **locally** with quantized CLIP ViT-B/32 ONNX (`clip-vit-b32-vision.onnx`) and ranks catalog products by cosine similarity. No cloud vision API is called at query time.
+
+```bash
+pnpm image-ai:models                 # downloads required u2net + CLIP (checksummed)
+pnpm visual-search:seed              # write ProductVisualEmbedding rows
+```
+
+Update CLIP later: `pnpm image-ai:models -- clip-vit-b32-vision` then `pnpm visual-search:seed -- --force`.
+
+The image-ai service also exposes `POST /api/embed` for the same local encoder. Storefront search does **not** need the Python process: Next uses `onnxruntime-node` against the same weights file.
 
 ## Not in scope
 

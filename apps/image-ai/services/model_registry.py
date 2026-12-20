@@ -9,9 +9,9 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from services.local_paths import models_dir, offline_mode, u2net_onnx_path
+from services.local_paths import clip_onnx_path, models_dir, offline_mode, u2net_onnx_path
 
-CAPABILITIES = ("upscale", "background")
+CAPABILITIES = ("upscale", "background", "embed")
 
 
 @dataclass
@@ -36,6 +36,8 @@ class ModelDefinition:
         # Absolute / env-override friendly: rembg u2net uses models_dir()
         if self.id == "rembg-u2net":
             return u2net_onnx_path()
+        if self.id == "clip-vit-b32-vision":
+            return clip_onnx_path()
         candidate = Path(self.path)
         if candidate.is_absolute():
             return candidate.resolve()
@@ -73,8 +75,13 @@ class ModelRegistry:
 
         self.version = int(data.get("version", 1))
         self.active = dict(data.get("active") or {})
+        defaults = {
+            "upscale": "pillow-lanczos",
+            "background": "rembg-u2net",
+            "embed": "clip-vit-b32-vision",
+        }
         for cap in CAPABILITIES:
-            self.active.setdefault(cap, "pillow-lanczos" if cap == "upscale" else "rembg-u2net")
+            self.active.setdefault(cap, defaults[cap])
 
         if self.local_path.is_file():
             with open(self.local_path, "r", encoding="utf-8") as f:
@@ -223,11 +230,14 @@ class ModelRegistry:
 
     def offline_status(self) -> Dict[str, Any]:
         rembg = self.get_model("rembg-u2net")
+        clip = self.get_model("clip-vit-b32-vision")
         return {
             "offline": offline_mode(),
             "models_dir": str(models_dir()),
             "u2net_present": rembg is not None and self.is_file_present(rembg),
             "u2net_path": str(u2net_onnx_path()),
+            "clip_present": clip is not None and self.is_file_present(clip),
+            "clip_path": str(clip_onnx_path()),
         }
 
     def active_upscale_model(self) -> ModelDefinition:

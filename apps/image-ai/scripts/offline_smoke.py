@@ -115,6 +115,22 @@ def main() -> int:
         print(f"OK offline smoke: Real-ESRGAN upscale via {active.id}")
     else:
         print(f"OK offline smoke: Pillow upscale (no Real-ESRGAN ONNX active)")
+
+    from services.clip_embed import get_clip_embed_service
+    from services.local_paths import clip_onnx_path
+
+    clip_path = clip_onnx_path()
+    if not clip_path.is_file():
+        print(f"FAIL: missing {clip_path} — run pnpm image-ai:models", file=sys.stderr)
+        return 1
+    clip = get_clip_embed_service()
+    with _BlockPoochAndUrlopen():
+        vec = clip.embed_image(img)
+    if len(vec) != 512:
+        print(f"FAIL: CLIP dim {len(vec)} != 512", file=sys.stderr)
+        return 1
+    print("OK offline smoke: CLIP vision embedding (HTTP/pooch blocked)")
+    print(f"  model={clip_path}")
     return 0
 
 

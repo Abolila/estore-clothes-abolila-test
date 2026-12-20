@@ -4,19 +4,21 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build && node scripts/publish-db-setup.mjs",
+    "build": "prisma generate && node scripts/ensure-visual-search-model.mjs && next build && node scripts/publish-db-setup.mjs",
     "postinstall": "prisma generate",
     "start": "next start",
     "lint": "eslint",
     "db:seed": "prisma db seed",
-    "test:store": "pnpm exec tsx scripts/permissions-unit.ts && node scripts/security-api-smoke.mjs && node scripts/ui-ux-smoke.mjs && node scripts/full-flow-walkthrough.mjs && node scripts/extended-screen-pass.mjs && node scripts/deep-store-test.mjs && node scripts/exhaustive-ui-api-pass.mjs && node scripts/money-flow-e2e.mjs && node scripts/contrast-audit.mjs && node scripts/click-everything.mjs",
+    "test:store": "pnpm exec tsx scripts/permissions-unit.ts && pnpm exec tsx scripts/visual-search-unit.ts && node scripts/security-api-smoke.mjs && node scripts/ui-ux-smoke.mjs && node scripts/full-flow-walkthrough.mjs && node scripts/extended-screen-pass.mjs && node scripts/deep-store-test.mjs && node scripts/exhaustive-ui-api-pass.mjs && node scripts/money-flow-e2e.mjs && node scripts/contrast-audit.mjs && node scripts/click-everything.mjs && node scripts/visual-search-smoke.mjs",
     "images:demo": "tsx scripts/generate-demo-images.ts",
     "images:photos": "tsx scripts/fetch-product-photos.ts",
     "db:seed:demo": "tsx prisma/seed-demo-data.ts",
     "image-ai:models": "python3 apps/image-ai/scripts/update_models.py",
     "image-ai:models:list": "python3 apps/image-ai/scripts/update_models.py --list",
     "image-ai:models:verify": "python3 apps/image-ai/scripts/update_models.py --verify",
-    "image-ai:smoke": "python3 apps/image-ai/scripts/offline_smoke.py"
+    "image-ai:smoke": "python3 apps/image-ai/scripts/offline_smoke.py",
+    "visual-search:model": "node scripts/ensure-visual-search-model.mjs",
+    "visual-search:seed": "tsx scripts/seed-visual-embeddings.ts"
   },
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.10.4",
@@ -35,6 +37,7 @@
     "negotiator": "^1.1.0",
     "next": "16.5.3",
     "next-intl": "^4.17.4",
+    "onnxruntime-node": "1.22.0",
     "prisma": "^5.22.0",
     "qrcode.react": "^4.2.0",
     "react": "19.3.1",

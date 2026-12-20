@@ -30,6 +30,7 @@ from services import (
     VariationsService,
     VariationType,
     get_model_registry,
+    get_clip_embed_service,
 )
 from services.background_removal import BackgroundType
 from services.local_paths import configure_rembg_home, offline_mode
@@ -115,6 +116,7 @@ upscaling = UpscalingService(registry=model_registry)
 enhancement = EnhancementService()
 # Variations share the same upscale path so Real-ESRGAN is used when active/present.
 variations = VariationsService(upscaling=upscaling)
+clip_embed = get_clip_embed_service()
 
 
 variation_sessions: Dict[str, Dict] = {}
@@ -190,6 +192,7 @@ async def health_check():
             "enhancement": True,
             "variations": True,
             "model_registry": True,
+            "visual_search": bool(weights.get("clip_present")),
         },
         active_models=dict(model_registry.active),
         offline=offline,
@@ -272,6 +275,47 @@ async def reload_models():
         active=meta["active"],
         reloaded_at=datetime.utcnow().isoformat() + "Z",
     )
+
+
+class EmbedResponse(BaseModel):
+    model_id: str
+    dim: int
+    embedding: List[float]
+    offline: bool = True
+
+
+@app.post("/api/embed", response_model=EmbedResponse)
+async def embed_image(file: UploadFile = File(...)):
+    """
+    Compute a local CLIP image embedding for photo similarity search.
+
+    Uses vendored `clip-vit-b32-vision.onnx` only. Never downloads weights
+    when IMAGE_AI_OFFLINE=1 (default).
+    """
+    data = await file.read()
+    is_valid, message = validate_image(data, file.filename)
+    if not is_valid:
+        raise HTTPException(status_code=400, detail=message)
+    if not clip_embed.ready:
+        raise HTTPException(
+            status_code=503,
+            detail="CLIP weights missing. Run: pnpm image-ai:models (setup only).",
+        )
+    try:
+        image = load_image(data)
+        vector = clip_embed.embed_image(image)
+        return EmbedResponse(
+            model_id="clip-vit-b32-vision",
+            dim=len(vector),
+            embedding=vector,
+            offline=offline_mode(),
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Embedding error: {str(e)}")
 
 
 @app.post("/api/enhance")

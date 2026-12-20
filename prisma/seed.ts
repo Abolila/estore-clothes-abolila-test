@@ -496,6 +496,16 @@ async function main() {
     console.log(`✓ Seeded ${Object.keys(flat).length} translations for ${locale}`);
   }
 
+  try {
+    const { spawnSync } = await import('node:child_process');
+    const embed = spawnSync('pnpm', ['visual-search:seed'], { stdio: 'inherit', env: process.env });
+    if (embed.status !== 0) {
+      console.warn('⚠ visual search embeddings skipped');
+    }
+  } catch (err) {
+    console.warn('⚠ visual search embeddings skipped', err);
+  }
+
   console.log('\n✅ Database seeded successfully!');
   console.log(`   - 5 categories, ${demoProducts.length} ACTIVE products from store.config (real photos via pnpm images:photos)`);
   console.log('   - Delivery zones, coupons, campaigns, gift wrap');

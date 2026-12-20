@@ -50,7 +50,8 @@ cp .env.example .env.local   # or cp .env.production.example .env for deploy tem
 docker compose up -d            # optional: local PostgreSQL + Adminer (+ image-ai)
 pnpm prisma generate
 pnpm prisma db push
-pnpm image-ai:models            # download local u2net (~168MB, setup only)
+pnpm image-ai:models            # download local u2net + CLIP (~250MB, setup only)
+pnpm visual-search:seed         # embed catalog photos for search-by-image
 pnpm dev
 ```
 
@@ -92,6 +93,7 @@ pnpm start               # Production server
 pnpm lint                # ESLint
 pnpm prisma studio       # Database GUI
 pnpm image-ai:models     # Download/refresh local free ONNX weights
+pnpm visual-search:seed  # Seed CLIP embeddings for catalog photos
 pnpm image-ai:models:list
 pnpm image-ai:smoke      # Offline rembg smoke test
 ```

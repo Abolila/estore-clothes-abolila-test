@@ -127,7 +127,11 @@ def download_model(model: Dict[str, Any], record: bool = False, optional_skip: b
     print(f"  → {dest}")
 
     try:
-        with urllib.request.urlopen(url, timeout=120) as resp:
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "abolila-image-ai-model-update/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=300) as resp:
             total = resp.headers.get("Content-Length")
             total_i = int(total) if total and total.isdigit() else None
             with tempfile.NamedTemporaryFile(dir=MODELS_DIR, delete=False) as tmp:

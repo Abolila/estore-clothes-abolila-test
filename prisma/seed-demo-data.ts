@@ -203,6 +203,13 @@ async function main() {
     return;
   }
   await settings(); await catalog(); await delivery(); await promos(); await ordersAndOps(); await mediaAndSocial();
+  try {
+    const { spawnSync } = await import("node:child_process");
+    const embed = spawnSync("pnpm", ["visual-search:seed"], { stdio: "inherit", env: process.env });
+    if (embed.status !== 0) console.warn("⚠ visual search embeddings skipped");
+  } catch (err) {
+    console.warn("⚠ visual search embeddings skipped", err);
+  }
   console.log(
     "Done. Demo customers use SEED_STAFF_PASSWORD / SEED_ADMIN_PASSWORD when set (else ephemeral).",
   );
