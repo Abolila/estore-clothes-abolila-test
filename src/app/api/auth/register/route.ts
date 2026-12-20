@@ -1,9 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, generateToken, setAuthCookie } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { ensureJwtSecret } from "@/lib/jwt-secret";
 
 export async function POST(request: NextRequest) {
   try {
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      request.headers.get("x-real-ip") ||
+      "unknown";
+    const rate = checkRateLimit(`register:${ip}`, 10, 15 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many registration attempts. Try again later." },
+        {
+          status: 429,
+          headers: rate.retryAfterSec
+            ? { "Retry-After": String(rate.retryAfterSec) }
+            : undefined,
+        },
+      );
+    }
+
     const body = await request.json();
     const { email, password, name, phone } = body;
 
@@ -45,6 +64,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    await ensureJwtSecret();
     const token = generateToken({
       userId: user.id,
       email: user.email,

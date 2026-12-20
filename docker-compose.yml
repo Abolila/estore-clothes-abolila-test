@@ -34,7 +34,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      IMAGE_AI_API_KEY: ${IMAGE_AI_API_KEY:-dev-local-image-ai-key}
+      IMAGE_AI_API_KEY: ${IMAGE_AI_API_KEY:-}
       IMAGE_AI_OFFLINE: "1"
       CORS_ORIGINS: ${IMAGE_AI_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       U2NET_HOME: /app/models

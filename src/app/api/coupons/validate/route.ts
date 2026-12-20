@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionId } from "@/lib/activity-tracker";
+import { getCurrentUser } from "@/lib/auth";
+import { resolveCustomerOrderStats } from "@/lib/customer-order-stats";
+import {
+  countCouponUsesForCustomer,
+  sanitizeSessionId,
+} from "@/lib/coupon-usage";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { code, subtotal, items, sessionId, userId } = body;
+    const { code, subtotal, items } = body;
 
     if (!code) {
       return NextResponse.json(
@@ -15,12 +20,7 @@ export async function POST(request: NextRequest) {
     }
 
     const coupon = await prisma.coupon.findUnique({
-      where: { code: code.toUpperCase() },
-      include: {
-        usages: {
-          where: userId ? { userId } : { sessionId },
-        },
-      },
+      where: { code: String(code).toUpperCase() },
     });
 
     if (!coupon) {
@@ -60,34 +60,50 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (coupon.usageLimitPerUser && coupon.usages.length >= coupon.usageLimitPerUser) {
-      return NextResponse.json(
-        { error: "COUPON_USER_LIMIT_REACHED", valid: false },
-        { status: 400 }
-      );
-    }
+    // Never trust a client-supplied user id for coupon limits.
+    const sessionUser = await getCurrentUser();
+    const sessionId = sanitizeSessionId(body.sessionId);
+    const phone = typeof body.phone === "string" ? body.phone : null;
 
-    if (coupon.minOrderAmount && subtotal < Number(coupon.minOrderAmount)) {
-      return NextResponse.json(
-        { 
-          error: "COUPON_MIN_ORDER_NOT_MET", 
-          valid: false,
-          minOrderAmount: Number(coupon.minOrderAmount),
-        },
-        { status: 400 }
-      );
-    }
-
-    if (coupon.firstOrderOnly && userId) {
-      const previousOrders = await prisma.order.count({
-        where: { customerId: userId },
+    if (coupon.usageLimitPerUser) {
+      const used = await countCouponUsesForCustomer({
+        couponId: coupon.id,
+        couponCode: coupon.code,
+        customerId: sessionUser?.id ?? null,
+        phone,
+        sessionId,
       });
-      if (previousOrders > 0) {
+      if (used >= coupon.usageLimitPerUser) {
+        return NextResponse.json(
+          { error: "COUPON_USER_LIMIT_REACHED", valid: false },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (coupon.firstOrderOnly) {
+      const stats = await resolveCustomerOrderStats({
+        sessionId: sessionId ?? "guest",
+        customerId: sessionUser?.id ?? null,
+        phone,
+      });
+      if (!stats.isFirstOrder) {
         return NextResponse.json(
           { error: "COUPON_FIRST_ORDER_ONLY", valid: false },
           { status: 400 }
         );
       }
+    }
+
+    if (coupon.minOrderAmount && subtotal < Number(coupon.minOrderAmount)) {
+      return NextResponse.json(
+        {
+          error: "COUPON_MIN_ORDER_NOT_MET",
+          valid: false,
+          minOrderAmount: Number(coupon.minOrderAmount),
+        },
+        { status: 400 }
+      );
     }
 
     if (coupon.categoryIds.length > 0 && items) {

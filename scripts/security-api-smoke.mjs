@@ -23,11 +23,11 @@ function staticChecks() {
   }
 
   const jwtSecretTs = readFileSync('src/lib/jwt-secret.ts', 'utf8')
-  if (!jwtSecretTs.includes('DATABASE_URL')) {
-    failures.push('static: jwt-secret must derive a secret when JWT_SECRET unset (Grok Build)')
+  if (jwtSecretTs.includes('DATABASE_URL') || jwtSecretTs.includes('abolila-jwt-v1')) {
+    failures.push('static: jwt-secret must not derive the signing secret from DATABASE_URL')
   }
-  if (!jwtSecretTs.includes('abolila-jwt-v1')) {
-    failures.push('static: jwt-secret derivation namespace missing')
+  if (!jwtSecretTs.includes('ensureJwtSecret') || !jwtSecretTs.includes('jwt_signing_secret')) {
+    failures.push('static: jwt-secret must persist a generated signing secret when JWT_SECRET is unset')
   }
 
   const nextConfig = readFileSync('next.config.ts', 'utf8')
@@ -57,10 +57,25 @@ function staticChecks() {
   if (discounts.includes('body.customerId')) {
     failures.push('static: checkout discounts must not trust body.customerId')
   }
+  if (!discounts.includes('loadCouponUsageCount') || !discounts.includes('userId: sessionUser?.id')) {
+    failures.push('static: checkout discounts must load coupon usage and session customer id')
+  }
+  if (discounts.includes('couponUsageCount: new Map')) {
+    failures.push('static: checkout discounts must not price coupons with an empty usage map')
+  }
 
   const ordersRoute = readFileSync('src/app/api/orders/route.ts', 'utf8')
   if (!ordersRoute.includes('getCurrentUser()') || !ordersRoute.includes('checkRateLimit')) {
     failures.push('static: POST /api/orders must use session customer + rate limit')
+  }
+  if (!ordersRoute.includes('loadCouponUsageCount') || !ordersRoute.includes('userId: customerId')) {
+    failures.push('static: POST /api/orders must load coupon usage and session customer id')
+  }
+  if (ordersRoute.includes('couponUsageCount: new Map')) {
+    failures.push('static: POST /api/orders must not price coupons with an empty usage map')
+  }
+  if (!ordersRoute.includes('couponUsage.create')) {
+    failures.push('static: POST /api/orders must record coupon usage')
   }
   if (/=\s*body[\s\S]{0,200}customerId/.test(ordersRoute) || /customerId[\s\S]{0,80}=\s*body/.test(ordersRoute)) {
     failures.push('static: POST /api/orders must not trust body.customerId')
@@ -103,6 +118,11 @@ function staticChecks() {
   const loginRoute = readFileSync('src/app/api/auth/login/route.ts', 'utf8')
   if (!loginRoute.includes('checkLoginRateLimit')) {
     failures.push('static: login route must rate-limit attempts')
+  }
+
+  const registerRoute = readFileSync('src/app/api/auth/register/route.ts', 'utf8')
+  if (!registerRoute.includes('checkRateLimit')) {
+    failures.push('static: register route must rate-limit attempts')
   }
 }
 

@@ -35,5 +35,5 @@ pnpm image-ai:models -- --all || echo "WARN: image-ai model download skipped (ne
 pnpm visual-search:seed || echo "WARN: visual search embeddings skipped"
 
 echo "Setup complete. Run: pnpm dev"
-echo "Optional image AI: cd apps/image-ai && pip install -r requirements.txt && IMAGE_AI_API_KEY=dev-local-image-ai-key python main.py"
+echo "Optional image AI: cd apps/image-ai && pip install -r requirements.txt && IMAGE_AI_API_KEY=<your-key> python main.py"
 echo "  or: docker compose up -d --build image-ai"

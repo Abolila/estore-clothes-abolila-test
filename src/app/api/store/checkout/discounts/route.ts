@@ -6,6 +6,10 @@ import { quoteDeliveryFee } from "@/lib/delivery-pricing";
 import type { CartItem } from "@/lib/discounts";
 import { resolveCustomerOrderStats } from "@/lib/customer-order-stats";
 import { getCurrentUser } from "@/lib/auth";
+import {
+  loadCouponUsageCount,
+  sanitizeSessionId,
+} from "@/lib/coupon-usage";
 
 export async function POST(request: NextRequest) {
   try {
@@ -30,16 +34,33 @@ export async function POST(request: NextRequest) {
     const ctx = await loadCheckoutDiscountContext(couponCode, locale);
     // Never trust client-supplied customerId (first-order promo abuse).
     const sessionUser = await getCurrentUser();
+    const sessionId = sanitizeSessionId(body.sessionId) ?? "guest";
+    const phone =
+      typeof body.phone === "string"
+        ? body.phone
+        : typeof deliveryInput.phone === "string"
+          ? deliveryInput.phone
+          : null;
     const stats = await resolveCustomerOrderStats({
-      sessionId: typeof body.sessionId === "string" ? body.sessionId : "guest",
+      sessionId,
       customerId: sessionUser?.id ?? null,
-      phone: body.phone ?? deliveryInput.phone ?? null,
+      phone,
     });
+    const couponUsageCount = ctx.coupon
+      ? await loadCouponUsageCount({
+          couponId: ctx.coupon.id,
+          couponCode: ctx.coupon.code,
+          customerId: sessionUser?.id ?? null,
+          phone,
+          sessionId,
+        })
+      : new Map<string, number>();
     const customer = {
-      sessionId: typeof body.sessionId === "string" ? body.sessionId : "guest",
+      userId: sessionUser?.id,
+      sessionId,
       orderCount: stats.orderCount,
       isFirstOrder: stats.isFirstOrder,
-      couponUsageCount: new Map<string, number>(),
+      couponUsageCount,
     };
 
     const calc = calculateDiscountsWithCampaigns({

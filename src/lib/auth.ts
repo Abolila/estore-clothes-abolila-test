@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { prisma } from "./prisma";
 import type { User, UserRole } from "@prisma/client";
 import { hasPermission, isAdminPanelRole, type Permission } from "./permissions";
-import { getJwtSecret } from "./jwt-secret";
+import { ensureJwtSecret, getJwtSecret } from "./jwt-secret";
 
 export interface AuthUser {
   id: string;
@@ -45,6 +45,7 @@ export function verifyToken(token: string): JWTPayload | null {
 }
 
 export async function getCurrentUser(): Promise<Omit<User, "password"> | null> {
+  await ensureJwtSecret();
   const cookieStore = await cookies();
   const token = cookieStore.get("auth-token")?.value;
 
@@ -114,6 +115,7 @@ export async function getSession(): Promise<AuthUser | null> {
 }
 
 export async function createSession(userId: string): Promise<string> {
+  await ensureJwtSecret();
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) {
     throw new Error("User not found");

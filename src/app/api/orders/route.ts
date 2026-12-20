@@ -18,6 +18,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { normalizePhone } from "@/lib/utils";
 import { resolveCustomerOrderStats } from "@/lib/customer-order-stats";
 import { checkRateLimit } from "@/lib/rate-limit";
+import {
+  loadCouponUsageCount,
+  sanitizeSessionId,
+} from "@/lib/coupon-usage";
 
 type TransactionClient = Omit<
   typeof prisma,
@@ -267,19 +271,30 @@ export async function POST(request: NextRequest) {
     }
 
     const ctx = await loadCheckoutDiscountContext(couponCode, (body.locale as string) || "en");
+    const sessionId = sanitizeSessionId(body.sessionId) ?? "guest";
     const orderStats = await resolveCustomerOrderStats({
-      sessionId: typeof body.sessionId === "string" ? body.sessionId : "guest",
+      sessionId,
       customerId,
       phone,
     });
+    const couponUsageCount = ctx.coupon
+      ? await loadCouponUsageCount({
+          couponId: ctx.coupon.id,
+          couponCode: ctx.coupon.code,
+          customerId,
+          phone,
+          sessionId,
+        })
+      : new Map<string, number>();
     const discountCalc = calculateDiscountsWithCampaigns({
       items: cartItems,
       baseShipping,
       customer: {
-        sessionId: typeof body.sessionId === "string" ? body.sessionId : "guest",
+        userId: customerId ?? undefined,
+        sessionId,
         orderCount: orderStats.orderCount,
         isFirstOrder: orderStats.isFirstOrder,
-        couponUsageCount: new Map<string, number>(),
+        couponUsageCount,
       },
       coupon: ctx.coupon,
       autoDiscounts: ctx.autoDiscounts,
@@ -298,7 +313,7 @@ export async function POST(request: NextRequest) {
     const total = Math.round((discountCalc.finalSubtotal + shipping + giftWrap + taxAmount) * 100) / 100;
 
     const couponLine = discountCalc.discounts.find((d) => d.type === "coupon");
-    const persistedCouponCode = couponLine?.code ?? couponCode ?? null;
+    const persistedCouponCode = couponLine?.code ?? null;
     const persistedCouponDiscount =
       couponLine && couponLine.discountType !== "FREE_SHIPPING"
         ? couponLine.amount
@@ -352,20 +367,7 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      if (persistedCouponCode) {
-        await tx.coupon
-          .update({
-            where: { code: persistedCouponCode },
-            data: {
-              usedCount: { increment: 1 },
-            },
-          })
-          .catch(() => {
-            // Coupon might not exist, that's ok
-          });
-      }
-
-      return tx.order.create({
+      const created = await tx.order.create({
         data: {
           orderNumber: generateOrderNumber(),
           customerId,
@@ -405,6 +407,63 @@ export async function POST(request: NextRequest) {
           items: true,
         },
       });
+
+      if (persistedCouponCode && ctx.coupon) {
+        if (ctx.coupon.usageLimitPerUser) {
+          const usageOr: Array<{ userId: string } | { sessionId: string }> = [];
+          if (customerId) usageOr.push({ userId: customerId });
+          if (sessionId !== "guest") usageOr.push({ sessionId });
+          const orderOr: Array<{ customerId: string } | { phone: string }> = [];
+          if (customerId) orderOr.push({ customerId });
+          orderOr.push({ phone });
+          const [priorUsages, priorOrders] = await Promise.all([
+            usageOr.length
+              ? tx.couponUsage.findMany({
+                  where: { couponId: ctx.coupon.id, OR: usageOr },
+                  select: { orderId: true },
+                })
+              : Promise.resolve([]),
+            tx.order.findMany({
+              where: {
+                couponCode: ctx.coupon.code,
+                status: { not: "CANCELLED" },
+                id: { not: created.id },
+                OR: orderOr,
+              },
+              select: { id: true },
+            }),
+          ]);
+          const priorIds = new Set(priorOrders.map((row) => row.id));
+          if (priorUsages.length > 0) {
+            const usageOrders = await tx.order.findMany({
+              where: {
+                id: { in: priorUsages.map((row) => row.orderId) },
+                status: { not: "CANCELLED" },
+              },
+              select: { id: true },
+            });
+            for (const row of usageOrders) priorIds.add(row.id);
+          }
+          if (priorIds.size >= ctx.coupon.usageLimitPerUser) {
+            throw new Error("COUPON_USER_LIMIT_REACHED");
+          }
+        }
+        await tx.coupon.update({
+          where: { id: ctx.coupon.id },
+          data: { usedCount: { increment: 1 } },
+        });
+        await tx.couponUsage.create({
+          data: {
+            couponId: ctx.coupon.id,
+            orderId: created.id,
+            userId: customerId,
+            sessionId: sessionId === "guest" ? null : sessionId,
+            discount: persistedCouponDiscount ?? 0,
+          },
+        });
+      }
+
+      return created;
     });
 
     return NextResponse.json(order, { status: 201 });
@@ -413,6 +472,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "Stock changed. Please review your bag and try again." },
         { status: 409 },
+      );
+    }
+    if (error instanceof Error && error.message === "COUPON_USER_LIMIT_REACHED") {
+      return NextResponse.json(
+        { error: "You've already used this coupon" },
+        { status: 400 },
       );
     }
     console.error("Error creating order:", error);
