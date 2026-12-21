@@ -14,11 +14,10 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 
 ## AS-61 — Private republish leftover main (21 Dec 2026)
 
-- Target: private `abolila-store` on current `main` `4cb3e51` (AS-60 leftover fixes + PR #56 local Postgres env; tag `stable-2026-12-21.2` on `73c73b9`).
-- App stays **private**. Owner approved folder-replace confirm; agent re-proposed private update for `4cb3e51`.
-- **Still not verified live** — Auto-Publish will not apply while another run’s live folder diffs remain; Grok Build Publish/Republish confirm is still required for the pending proposal. Until that lands, live keeps the previous version.
-- Confirm: Grok Build app pill / [agent page](https://cursor.com/agents/bc-a4352004-03f2-5230-94fd-e57f76d138a8).
-- Report: Project store `internal/leftover-fixes-2026-12-21.md`.
+- Target: private `abolila-store` on current `main` (AS-60 leftovers + PR #56 local Postgres env; tag `stable-2026-12-21.2` on `73c73b9`).
+- App stays **private**. Credential literals that blocked security review are fixed (PR #56). Latest re-propose: `awaitingUser: true` / `needs_confirm` on `235a354`; Auto-Publish skipped because another publish was still finishing.
+- **Live is not new main yet.** Only remaining step: human Grok Build **Publish / Republish** on the app card (or [agent page](https://cursor.com/agents/bc-a4352004-03f2-5230-94fd-e57f76d138a8)), keep Private.
+- Diagnosis: Project store `internal/publish-block-diagnosis.md`. Leftovers: `internal/leftover-fixes-2026-12-21.md`.
 
 ## Combined landing (21 Dec 2026)
 
