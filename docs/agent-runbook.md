@@ -34,12 +34,13 @@ After a tested `main`, Cursor tags `stable-YYYY-MM-DD.N`.
 
 ### Commands
 ```bash
-pnpm install && pnpm exec prisma generate
-pnpm exec prisma db push && pnpm db:seed        # needs SEED_ADMIN_PASSWORD / SEED_STAFF_PASSWORD / JWT_SECRET in .env
+pnpm init:store                                  # deps, env, prisma generate, schema, safe seed if catalog empty
 pnpm exec playwright install chromium            # once
 pnpm build
+pnpm start                                       # safe cache cleanup, keeps production .next
 pnpm test:store                                  # whole suite
 pnpm exec tsc --noEmit && pnpm lint
+# Shop wipe is separate: CONFIRM_SHOP_RESET=YES-RESET-ABOLILA pnpm reset:shop
 ```
 
 ## 5. Definition of done (checklist for every PR)
@@ -66,7 +67,7 @@ node -e 'const k=o=>Object.entries(o).flatMap(([a,b])=>typeof b==="object"?k(b).
 ```
 
 ## 8. Local / online preview
-- **Codespaces (free tier):** open `https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=Abolila/estore-clothes-abolila-test`, then `bash .devcontainer/setup.sh` and `pnpm dev` (port 3000 → "Open in Browser").
+- **Codespaces (free tier):** open `https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=Abolila/estore-clothes-abolila-test`, then `bash .devcontainer/setup.sh` (calls `pnpm init:store`) and `pnpm dev` (port 3000 → "Open in Browser").
 - **Live:** Cursor republishes to Grok Build (`https://abolila-store.apps.grok.bot`, private).
 
 ## 9. Phase-A kit (design chat history)

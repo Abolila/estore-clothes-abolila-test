@@ -1,6 +1,6 @@
 # AboLila — status
 
-Updated: 21 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**.
+Updated: 21 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Cleanup/init scripts are on the AS-64 branch pending review.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
@@ -143,11 +143,21 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - Verified on `main` @ `1d8ebda` at the time (later `38e3a8e` docs). Claude package was missing then; now applied in AS-27.
 - App secrets: `SEED_ADMIN_PASSWORD` + `IMAGE_AI_API_KEY` **bound**. Real product photos still pending.
 
+## AS-64 — Cleanup and init scripts (21 Dec 2026)
+
+- **Init:** `pnpm init:store` (`scripts/init-project.sh`) — env files, dependency install, Postgres, `prisma generate`, schema apply (`db push` because this repo has no migrations folder), seed only when the catalog is empty. Does not print `SEED_ADMIN_PASSWORD` and does not set `admin`/`admin`.
+- **Cleanup:** `pnpm clean` / `scripts/clean-run.sh` — stale `.next` (dev), caches, temp run files, leftover Next.js on port 3000 from this checkout. `pnpm start` uses `--mode=start` and keeps the production build.
+- **Wired:** `predev` and `prestart` run the safe cleanup. `SKIP_CLEAN=1` skips it.
+- **Preserved:** database, orders, `public/uploads`, `public/images`, `.env`, `node_modules`.
+- **Reset:** `CONFIRM_SHOP_RESET=YES-RESET-ABOLILA pnpm reset:shop` only. Not part of start.
+- **Docs:** README getting-started and script list; `docs/agent-runbook.md`.
+
 ## Codespaces / local dev
 
 - **Create:** https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=Abolila/estore-clothes-abolila-test
-- **Setup:** `bash .devcontainer/setup.sh` (Postgres via Docker in Codespaces, `pnpm install`, `prisma generate`, `db push`, **`prisma db seed`** — full demo catalog)
-- **Run:** `pnpm dev` → store at port **3000** (`/ar`, `/en`, `/he`)
+- **Setup:** `bash .devcontainer/setup.sh` or `pnpm init:store` (Postgres, `pnpm install`, `prisma generate`, schema apply, safe seed when the catalog is empty)
+- **Run:** `pnpm dev` (safe cleanup, then store at port **3000** (`/ar`, `/en`, `/he`))
+- **Reset shop data:** `CONFIRM_SHOP_RESET=YES-RESET-ABOLILA pnpm reset:shop` — not part of start
 
 ## Release tags
 
