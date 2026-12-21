@@ -6,9 +6,11 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 
 ## Leftover fixes (21 Dec 2026)
 
-- Branch `cursor/leftover-admin-locale-ai-38a8`: phone admin menu scroll (`min-h-0` + reorder Reports/Media/stock alerts/Local AI), courier label resolution for stored English names, care attribute as select + locale labels, translations table/cards page-locale-first, Local AI/Product Image Studio honest offline UX (generate disabled; no invented keys).
+- [#53](https://github.com/Abolila/estore-clothes-abolila-test/pull/53) merged → `main` `73c73b9`, tagged `stable-2026-12-21.2`.
+- Phone admin menu scroll (`min-h-0` + reorder Reports/Media/stock alerts/Local AI), courier label resolution for stored English names, care attribute as select + locale labels, translations table/cards page-locale-first, Local AI/Product Image Studio honest offline UX (generate disabled; no invented keys).
 - `IMAGE_AI_URL` is still unset on this host; only `IMAGE_AI_API_KEY` is bound — generation stays offline until a real service URL is configured.
-- Private republish of `main` `18d6855` proposed again; still **awaiting owner Grok Build confirm** (folder-replace approved; Auto-Publish blocked by other-run live folder diffs). App stays **private**.
+- Private republish of updated `main` proposed again; still **awaiting owner Grok Build confirm** (folder-replace approved; Auto-Publish blocked by other-run live folder diffs). App stays **private**.
+- Local retest: phone menu 390px, Local AI offline, image studio disabled generate, Arabic care label, courier ar/he mapping, COD ar `ABL-20261221-T9O0`.
 - Report: Project store `internal/leftover-fixes-2026-12-21.md`.
 
 ## Combined landing (21 Dec 2026)
