@@ -4,6 +4,15 @@ Updated: 21 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## AS-62 — Supplier invoice photo receiving (21 Dec 2026)
+
+- PR on `cursor/supplier-invoice-receiving-1752` — **open for review; do not merge/publish unless owner asks.** Keep `abolila-store` private.
+- Admin `/{locale}/admin/receiving`: camera/upload invoice + count photos, supplier metadata, match lines to variant SKUs, propose draft qty from invoice (honest offline — no fake vision counts), confirm actual qty, then commit stock + `StockLog` `RECEIVING` with discrepancy audit.
+- Prisma: `Supplier`, `SupplierInvoice`, `SupplierInvoicePhoto`, `SupplierReceivingLine`. Reuses inventory permissions (WAREHOUSE).
+- `IMAGE_AI_URL` / count model unset → offline banner; photo docs + manual confirm still work. Future hook: `IMAGE_AI_COUNT_URL`.
+- Verified: unit + DB smoke, `tsc`, `pnpm build`, API smoke (create → photo → line → propose → confirm → commit, stock +5), ar/en admin pages 200.
+- Design/test notes: Project store `internal/supplier-invoice-receiving.md`.
+
 ## AS-60 — Leftover fixes (21 Dec 2026) ✅ merged
 
 - [#53](https://github.com/Abolila/estore-clothes-abolila-test/pull/53) merged → `main` `73c73b9`, tagged `stable-2026-12-21.2`.
