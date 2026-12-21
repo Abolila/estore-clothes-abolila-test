@@ -9,7 +9,8 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - Merged in order: [#52](https://github.com/Abolila/estore-clothes-abolila-test/pull/52) at `7ab7c93`, [#51](https://github.com/Abolila/estore-clothes-abolila-test/pull/51) at `da15c1b`, [#50](https://github.com/Abolila/estore-clothes-abolila-test/pull/50) at `29baed5`.
 - Conflict resolution kept the store fixes, the 390px admin layout, and the robots, sitemap, and locale titles.
 - Local production rebuild after the merge: guest COD checkout in ar/en/he, order confirm and cancel, confirmation and tracking city/discount/tax, receipt amounts, settings save, staff denial, robots.txt, sitemap.xml, locale titles, and phone admin at 390px.
-- Live app `abolila-store` stays **private**. Tag after the tested main is published: `stable-2026-12-21.1`.
+- Tested `main` `f2a5793` is tagged `stable-2026-12-21.1`.
+- Live app `abolila-store` stays **private**. The private republish of `f2a5793` is waiting for owner confirmation. Until that confirm, the live app keeps its previous version.
 - Report: Project store `internal/merge-publish-2026-12-21.md`.
 
 ## Store recheck fixes (20 Dec 2026) — PR #52
