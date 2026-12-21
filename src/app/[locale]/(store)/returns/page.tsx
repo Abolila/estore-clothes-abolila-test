@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
-import { getSeoMessages } from '@/lib/seo';
+import { getSeoMessages, storefrontMetadata } from '@/lib/seo';
 import { ReturnRequestForm } from './ReturnRequestForm';
 
 export const dynamic = 'force-dynamic';
@@ -13,10 +13,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   setRequestLocale(locale);
   const m = await getSeoMessages(locale);
-  return {
+  return storefrontMetadata({
+    locale,
+    path: '/returns',
     title: m.seo.returnsTitle,
     description: m.seo.returnsDescription,
-  };
+  });
 }
 
 export default async function ReturnsPage({ params }: Props) {

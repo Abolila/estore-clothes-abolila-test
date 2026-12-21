@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
-import { getSeoMessages } from '@/lib/seo';
+import { getSeoMessages, storefrontMetadata } from '@/lib/seo';
 import WishlistClient from './WishlistClient';
 
 export const dynamic = 'force-dynamic';
@@ -13,10 +13,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   setRequestLocale(locale);
   const m = await getSeoMessages(locale);
-  return {
+  return storefrontMetadata({
+    locale,
+    path: '/wishlist',
     title: m.seo.wishlistTitle,
     description: m.seo.wishlistDescription,
-  };
+    index: false,
+  });
 }
 
 export default async function WishlistPage({ params }: Props) {

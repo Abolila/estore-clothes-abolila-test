@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { getSeoMessages, storefrontMetadata } from '@/lib/seo';
 import ProductCard from '@/components/product/ProductCard';
 import FilterSidebar from '@/components/filters/FilterSidebar';
 import SearchPageClient from './SearchPageClient';
@@ -25,14 +26,24 @@ interface Props {
   searchParams: Promise<SearchFilters>;
 }
 
-export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const { locale } = await params;
   const resolved = await searchParams;
   const query = resolved.q || '';
+  const messages = await getSeoMessages(locale);
+  const title = query
+    ? messages.seo.searchQueryTitle.replace('{query}', query)
+    : messages.seo.searchTitle;
+  const description = query
+    ? messages.seo.searchQueryDescription.replace('{query}', query)
+    : messages.seo.searchDescription;
 
-  return {
-    title: query ? `Search: ${query} | AboLila` : 'Search | AboLila',
-    description: query ? `Search results for "${query}"` : 'Search products at AboLila',
-  };
+  return storefrontMetadata({
+    locale,
+    path: '/search',
+    title,
+    description,
+  });
 }
 
 export default async function SearchPage({ params, searchParams }: Props) {

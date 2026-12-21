@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { getDiscountPercent } from '@/lib/utils';
 import { brand, localizeCatalogTerm } from '@/config/store.config';
-import { getSeoMessages, productMetadata } from '@/lib/seo';
+import { absoluteUrl, getSeoMessages, localeUrl, productMetadata } from '@/lib/seo';
 import { fieldLabel, getTemplateForCategory } from '@/lib/attributeTemplates';
 import { getFreeShippingThreshold } from '@/lib/free-shipping';
 import { getTranslations } from 'next-intl/server';
@@ -128,7 +128,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = translation?.description || '';
   const messages = await getSeoMessages(locale);
 
-  return productMetadata(name, description, messages, product.images[0]?.url);
+  return productMetadata({
+    locale,
+    slug,
+    name,
+    description,
+    messages,
+    image: product.images[0]?.url,
+  });
 }
 
 export default async function ProductDetailPage({ params }: Props) {
@@ -169,13 +176,15 @@ export default async function ProductDetailPage({ params }: Props) {
     '@type': 'Product',
     name: translation?.name || product.slug,
     description: translation?.description,
-    image: product.images.map(img => img.url),
+    image: product.images.map((img) => absoluteUrl(img.url)),
     sku: product.slug,
+    url: localeUrl(locale, `/products/${slug}`),
     offers: {
       '@type': 'Offer',
       price,
       priceCurrency: brand.currency,
       availability: totalStock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      url: localeUrl(locale, `/products/${slug}`),
     },
   };
 
