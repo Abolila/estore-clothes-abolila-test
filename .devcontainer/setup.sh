@@ -7,15 +7,46 @@ if [[ ! -f .env.local ]]; then
   cp .env.example .env.local
 fi
 
-# Prisma CLI reads .env (not .env.local). Codespaces also sets DATABASE_URL in remoteEnv.
+# Prisma CLI reads .env (not .env.local). Passwords come from env / .env — never hardcode.
 if [[ ! -f .env ]]; then
   cp .env.example .env
 fi
-if [[ -z "${DATABASE_URL:-}" ]]; then
+
+ensure_local_db_env() {
+  local pass user db
   set -a
   # shellcheck source=/dev/null
   source .env
   set +a
+  user="${POSTGRES_USER:-postgres}"
+  db="${POSTGRES_DB:-abolila_store}"
+  pass="${POSTGRES_PASSWORD:-}"
+  if [[ -z "$pass" ]]; then
+    pass="$(openssl rand -base64 24 | tr -d '/+=' | head -c 32)"
+    if grep -q '^POSTGRES_PASSWORD=' .env; then
+      sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=${pass}|" .env
+    else
+      printf '\nPOSTGRES_PASSWORD=%s\n' "$pass" >> .env
+    fi
+  fi
+  if [[ -z "${DATABASE_URL:-}" ]]; then
+    local url="postgresql://${user}:${pass}@127.0.0.1:5432/${db}"
+    if grep -q '^DATABASE_URL=' .env; then
+      sed -i "s|^DATABASE_URL=.*|DATABASE_URL=${url}|" .env
+    else
+      printf '\nDATABASE_URL=%s\n' "$url" >> .env
+    fi
+  fi
+  set -a
+  # shellcheck source=/dev/null
+  source .env
+  set +a
+}
+
+ensure_local_db_env
+if [[ -z "${DATABASE_URL:-}" || -z "${POSTGRES_PASSWORD:-}" ]]; then
+  echo "ERROR: DATABASE_URL and POSTGRES_PASSWORD must be set in .env for local Postgres." >&2
+  exit 1
 fi
 
 corepack enable
