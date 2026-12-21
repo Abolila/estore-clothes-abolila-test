@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react'
 import Image from 'next/image'
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@/components/admin/ui'
 import { useRouter } from 'next/navigation'
+import { pickLocale } from '@/lib/admin-copy'
 
 interface Variation {
   id: string
@@ -19,8 +20,9 @@ interface Props {
   existingImages: { id: string; url: string; thumbnailUrl: string | null }[]
 }
 
-export function ProductImageStudio({ productId, existingImages }: Props) {
+export function ProductImageStudio({ productId, locale, existingImages }: Props) {
   const router = useRouter()
+  const L = (en: string, ar: string, he: string) => pickLocale(locale, en, ar, he)
   const [file, setFile] = useState<File | null>(null)
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [variations, setVariations] = useState<Variation[]>([])
@@ -31,7 +33,7 @@ export function ProductImageStudio({ productId, existingImages }: Props) {
 
   const generate = useCallback(async () => {
     if (!file) {
-      setError('Choose a product photo first')
+      setError(L('Choose a product photo first', 'اختر صورة للمنتج أولاً', 'בחרו קודם תמונת מוצר'))
       return
     }
     setLoading(true)
@@ -57,10 +59,14 @@ export function ProductImageStudio({ productId, existingImages }: Props) {
       setSessionId(body.sessionId)
       setVariations(body.variations)
       if (body.variations.length >= 3) {
-        setNotice(`Generated ${body.variations.length} variations. Pick one to save.`)
+        setNotice(L(
+          `Generated ${body.variations.length} variations. Pick one to save.`,
+          `تم إنشاء ${body.variations.length} تنويعات. اختر واحدة للحفظ.`,
+          `נוצרו ${body.variations.length} וריאציות. בחרו אחת לשמירה.`
+        ))
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Request failed')
+      setError(e instanceof Error ? e.message : L('Request failed', 'فشل الطلب', 'הבקשה נכשלה'))
     } finally {
       setLoading(false)
     }
@@ -82,12 +88,12 @@ export function ProductImageStudio({ productId, existingImages }: Props) {
       })
       if (!res.ok) {
         const body = await res.json()
-        throw new Error(body.error || 'Save failed')
+        throw new Error(body.error || L('Save failed', 'فشل الحفظ', 'השמירה נכשלה'))
       }
-      setNotice('Original image saved.')
+      setNotice(L('Original image saved.', 'تم حفظ الصورة الأصلية.', 'התמונה המקורית נשמרה.'))
       router.refresh()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Save failed')
+      setError(e instanceof Error ? e.message : L('Save failed', 'فشل الحفظ', 'השמירה נכשלה'))
     } finally {
       setLoading(false)
     }
@@ -111,12 +117,16 @@ export function ProductImageStudio({ productId, existingImages }: Props) {
       })
       if (!res.ok) {
         const body = await res.json()
-        throw new Error(body.error || 'Save failed')
+        throw new Error(body.error || L('Save failed', 'فشل الحفظ', 'השמירה נכשלה'))
       }
-      setNotice(`Saved "${selected?.label}" as product image.`)
+      setNotice(L(
+        `Saved "${selected?.label}" as product image.`,
+        `تم حفظ "${selected?.label}" كصورة للمنتج.`,
+        `"${selected?.label}" נשמרה כתמונת מוצר.`
+      ))
       router.refresh()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Save failed')
+      setError(e instanceof Error ? e.message : L('Save failed', 'فشل الحفظ', 'השמירה נכשלה'))
     } finally {
       setLoading(false)
     }
@@ -126,12 +136,15 @@ export function ProductImageStudio({ productId, existingImages }: Props) {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>AI image variations</CardTitle>
+          <CardTitle>{L('AI image variations', 'تنويعات صور الذكاء الاصطناعي', 'וריאציות תמונה של בינה')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Request 3–5 styles: clean background, enhanced, studio, lifestyle, high contrast. Uses
-            the local image service when online; otherwise save the original manually.
+            {L(
+              'Request 3–5 styles: clean background, enhanced, studio, lifestyle, high contrast. Uses the local image service when online; otherwise save the original manually.',
+              'اطلب 3–5 أنماط: خلفية نظيفة، محسّنة، استوديو، أسلوب حياة، تباين عالٍ. يُستخدم خدمة الصور المحلية عند الاتصال، وإلا احفظ الأصل يدوياً.',
+              'בקשו 3–5 סגנונות: רקע נקי, משופר, סטודיו, לייפסטייל, ניגודיות גבוהה. השירות המקומי משמש כשהוא מחובר; אחרת שמרו את המקור ידנית.'
+            )}
           </p>
           <input
             type="file"
@@ -140,14 +153,14 @@ export function ProductImageStudio({ productId, existingImages }: Props) {
           />
           <div className="flex flex-wrap gap-2">
             <Button onClick={generate} isLoading={loading} disabled={!file}>
-              Generate variations
+              {L('Generate variations', 'إنشاء التنويعات', 'יצירת וריאציות')}
             </Button>
             <Button variant="outline" onClick={saveManual} disabled={!file || loading}>
-              Save original only
+              {L('Save original only', 'حفظ الأصل فقط', 'שמירת המקור בלבד')}
             </Button>
             {selectedId && (
               <Button variant="success" onClick={saveSelection} isLoading={loading}>
-                Use selected variation
+                {L('Use selected variation', 'استخدام التنويع المحدد', 'שימוש בוריאציה שנבחרה')}
               </Button>
             )}
           </div>
@@ -186,7 +199,7 @@ export function ProductImageStudio({ productId, existingImages }: Props) {
       {existingImages.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Current images</CardTitle>
+            <CardTitle>{L('Current images', 'الصور الحالية', 'תמונות נוכחיות')}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-3">
             {existingImages.map((img) => (

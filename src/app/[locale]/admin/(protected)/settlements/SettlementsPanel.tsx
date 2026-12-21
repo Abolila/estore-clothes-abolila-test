@@ -130,11 +130,11 @@ export function SettlementsPanel({ locale }: { locale: string }) {
           <CardTitle>{copy.courierSettlements}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <Select
               value={companyId}
               onChange={(e) => setCompanyId(e.target.value)}
-              className="w-56"
+              className="w-full sm:w-56"
               placeholder={copy.deliveryCompany}
               options={companies.map((c) => ({
                 value: c.id,
@@ -146,20 +146,32 @@ export function SettlementsPanel({ locale }: { locale: string }) {
               placeholder={copy.amountReceived}
               value={receivedAmount}
               onChange={(e) => setReceivedAmount(e.target.value)}
-              className="w-56"
+              className="w-full sm:w-56"
             />
-            <Button onClick={createSettlement} disabled={!companyId}>
+            <Button onClick={createSettlement} disabled={!companyId} className="w-full sm:w-auto">
               {copy.createSettlement}
             </Button>
           </div>
+          <div className="space-y-3 md:hidden">
+            {settlements.map((s) => (
+              <div key={s.id} className="space-y-1 rounded-lg border p-3 text-sm">
+                <p className="font-medium">{new Date(s.createdAt).toLocaleDateString(locale)}</p>
+                <p>{locale === 'ar' ? s.deliveryCompany.nameAr : locale === 'he' ? s.deliveryCompany.nameHe : s.deliveryCompany.nameEn}</p>
+                <p>{copy.expected}: {formatPrice(s.expectedAmount, locale)}</p>
+                <p>{copy.received}: {formatPrice(s.receivedAmount, locale)}</p>
+                <p>{s.status === 'PENDING' ? (locale === 'ar' ? 'قيد الانتظار' : locale === 'he' ? 'ממתין' : 'Pending') : s.status === 'SETTLED' ? (locale === 'ar' ? 'مسوّاة' : locale === 'he' ? 'הוסדר' : 'Settled') : s.status === 'DISPUTED' ? (locale === 'ar' ? 'متنازع عليها' : locale === 'he' ? 'במחלוקת' : 'Disputed') : s.status}</p>
+              </div>
+            ))}
+          </div>
+          <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b text-left text-muted-foreground">
-                <th className="py-2">{copy.date}</th>
-                <th>{copy.company}</th>
-                <th>{copy.expected}</th>
-                <th>{copy.received}</th>
-                <th>{copy.status}</th>
+              <tr className="border-b text-start text-muted-foreground">
+                <th className="py-2 text-start">{copy.date}</th>
+                <th className="text-start">{copy.company}</th>
+                <th className="text-start">{copy.expected}</th>
+                <th className="text-start">{copy.received}</th>
+                <th className="text-start">{copy.status}</th>
               </tr>
             </thead>
             <tbody>
@@ -174,6 +186,7 @@ export function SettlementsPanel({ locale }: { locale: string }) {
               ))}
             </tbody>
           </table>
+          </div>
         </CardContent>
       </Card>
     </div>

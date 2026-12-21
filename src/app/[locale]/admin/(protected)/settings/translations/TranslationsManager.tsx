@@ -247,24 +247,24 @@ export function TranslationsManager({
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-3">
+        <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center">
           <Input
             placeholder={L('Search keys or values...', 'ابحث في المفاتيح أو القيم...', 'חיפוש מפתחות או ערכים...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             leftIcon={<Search className="h-4 w-4" />}
-            className="w-64"
+            className="w-full sm:w-64"
           />
           <Select
             options={localeOptions}
             value={filterLocale}
             onChange={(e) => setFilterLocale(e.target.value)}
-            className="w-40"
+            className="w-full sm:w-40"
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {bulkMode ? (
             <>
               <Button variant="outline" onClick={() => { setBulkMode(false); setBulkEdits({}) }}>
@@ -301,8 +301,79 @@ export function TranslationsManager({
         className="hidden"
       />
 
+      {/* Mobile cards */}
+      <div className="space-y-3 md:hidden">
+        {filteredKeys.length === 0 ? (
+          <p className="rounded-lg border px-4 py-8 text-center text-muted-foreground">
+            {L('No translations found', 'لا توجد ترجمات', 'לא נמצאו תרגומים')}
+          </p>
+        ) : (
+          filteredKeys.map((key) => {
+            const isEditing = editingKey === key
+            const values = data[key] || {}
+            const locales = (['en', 'ar', 'he'] as const).filter(
+              (loc) => filterLocale === 'all' || filterLocale === loc
+            )
+            return (
+              <div key={key} className="space-y-3 rounded-lg border p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="min-w-0 break-all font-mono text-sm">{key}</p>
+                  {!bulkMode && (
+                    isEditing ? (
+                      <div className="flex shrink-0 items-center gap-1">
+                        <Button variant="ghost" size="icon" className="h-11 w-11" onClick={saveEdit} aria-label={L('Save', 'حفظ', 'שמירה')}>
+                          <Check className="h-4 w-4 text-green-600" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-11 w-11" onClick={cancelEdit} aria-label={L('Cancel', 'إلغاء', 'ביטול')}>
+                          <X className="h-4 w-4 text-red-600" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={() => startEdit(key)} aria-label={L('Edit', 'تعديل', 'עריכה')}>
+                        <Edit2 className="h-4 w-4" />
+                      </Button>
+                    )
+                  )}
+                </div>
+                {locales.map((loc) => {
+                  const rtl = loc === 'ar' || loc === 'he'
+                  const label = loc === 'en'
+                    ? L('English', 'الإنجليزية', 'אנגלית')
+                    : loc === 'ar'
+                      ? 'العربية'
+                      : 'עברית'
+                  return (
+                    <label key={loc} className="block space-y-1">
+                      <span className="text-xs text-muted-foreground">{label}</span>
+                      {bulkMode ? (
+                        <Input
+                          value={bulkEdits[key]?.[loc] ?? values[loc]?.value ?? ''}
+                          onChange={(e) => updateBulkEdit(key, loc, e.target.value)}
+                          className="text-sm"
+                          dir={rtl ? 'rtl' : 'ltr'}
+                        />
+                      ) : isEditing ? (
+                        <Input
+                          value={editValues[loc] ?? ''}
+                          onChange={(e) => setEditValues((v) => ({ ...v, [loc]: e.target.value }))}
+                          dir={rtl ? 'rtl' : 'ltr'}
+                        />
+                      ) : (
+                        <span className="block break-words text-sm" dir={rtl ? 'rtl' : 'ltr'}>
+                          {values[loc]?.value || '-'}
+                        </span>
+                      )}
+                    </label>
+                  )
+                })}
+              </div>
+            )
+          })
+        )}
+      </div>
+
       {/* Translations Table */}
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="hidden overflow-x-auto rounded-lg border md:block">
         <table className="w-full">
           <thead className="bg-muted/50">
             <tr>

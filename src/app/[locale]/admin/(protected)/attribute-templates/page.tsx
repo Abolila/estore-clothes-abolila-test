@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { pickLocale } from '@/lib/admin-copy';
 
 interface FieldRow {
   key: string;
@@ -44,6 +45,17 @@ const emptyField = (): FieldRow => ({
 
 export default function AttributeTemplatesAdminPage() {
   const { locale } = useParams();
+  const pageLocale = String(locale || 'en');
+  const L = (en: string, ar: string, he: string) => pickLocale(pageLocale, en, ar, he);
+  const categoryName = (value: string) => {
+    if (!value) return L('All categories', 'كل الفئات', 'כל הקטגוריות');
+    return pickLocale(
+      pageLocale,
+      value,
+      value === 'men' ? 'رجال' : value === 'women' ? 'نساء' : value === 'kids' ? 'أطفال' : value === 'shoes' ? 'أحذية' : value === 'accessories' ? 'إكسسوارات' : value,
+      value === 'men' ? 'גברים' : value === 'women' ? 'נשים' : value === 'kids' ? 'ילדים' : value === 'shoes' ? 'נעליים' : value === 'accessories' ? 'אביזרים' : value,
+    );
+  };
   const [templates, setTemplates] = useState<Template[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -124,7 +136,7 @@ export default function AttributeTemplatesAdminPage() {
         });
       } else {
         if (!slug.trim()) {
-          setMessage('Slug required for new template');
+          setMessage(L('Slug required for new template', 'المعرّف مطلوب للقالب الجديد', 'נדרש מזהה לתבנית חדשה'));
           setSaving(false);
           return;
         }
@@ -134,41 +146,41 @@ export default function AttributeTemplatesAdminPage() {
           body: JSON.stringify({ ...payload, slug: slug.trim() }),
         });
       }
-      setMessage('Saved');
+      setMessage(L('Saved', 'تم الحفظ', 'נשמר'));
       resetNew();
       await load();
     } catch {
-      setMessage('Save failed');
+      setMessage(L('Save failed', 'فشل الحفظ', 'השמירה נכשלה'));
     } finally {
       setSaving(false);
     }
   };
 
   const remove = async (id: string) => {
-    if (!confirm('Delete this template?')) return;
+    if (!confirm(L('Delete this template?', 'حذف هذا القالب؟', 'למחוק את התבנית?'))) return;
     await fetch(`/api/attribute-templates/${id}`, { method: 'DELETE' });
     await load();
     if (selectedId === id) resetNew();
   };
 
   return (
-    <div className="container mx-auto px-[21px] py-[34px] max-w-6xl">
-      <div className="flex items-center justify-between mb-[21px]">
-        <h1 className="font-display text-[34px]">Attribute Templates</h1>
+    <div className="mx-auto w-full max-w-6xl min-w-0 px-0 py-2">
+      <div className="mb-[21px] flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-2xl sm:text-[34px]">{L('Attribute Templates', 'قوالب الخصائص', 'תבניות מאפיינים')}</h1>
         <button
           type="button"
           onClick={resetNew}
           className="flex items-center gap-[8px] min-h-[44px] px-[13px] border border-black rounded-lg hover:bg-black hover:text-white transition-colors"
         >
           <PlusIcon className="w-5 h-5" />
-          New template
+          {L('New template', 'قالب جديد', 'תבנית חדשה')}
         </button>
       </div>
 
       <div className="grid lg:grid-cols-[280px_1fr] gap-[34px]">
         <aside className="space-y-[8px]">
           {loading ? (
-            <p className="text-primary-500">Loading…</p>
+            <p className="text-primary-500">{L('Loading…', 'جاري التحميل…', 'טוען…')}</p>
           ) : (
             templates.map((t) => (
               <button
@@ -182,8 +194,14 @@ export default function AttributeTemplatesAdminPage() {
                     : 'border-primary-200 hover:border-primary-400'
                 )}
               >
-                <p className="font-medium">{t.name}</p>
-                <p className="text-xs text-primary-500">{t.categorySlug || 'all categories'}</p>
+                <p className="font-medium">{
+                  t.name === 'Apparel specifications'
+                    ? L(t.name, 'مواصفات الملابس', 'מפרט ביגוד')
+                    : t.name === 'Footwear specifications'
+                      ? L(t.name, 'مواصفات الأحذية', 'מפרט הנעלה')
+                      : t.name
+                }</p>
+                <p className="text-xs text-primary-500">{categoryName(t.categorySlug || '')}</p>
               </button>
             ))
           )}
@@ -192,7 +210,7 @@ export default function AttributeTemplatesAdminPage() {
         <div className="bg-white border border-primary-200 rounded-xl p-[21px] space-y-[21px]">
           <div className="grid md:grid-cols-2 gap-[13px]">
             <label className="block space-y-[8px]">
-              <span className="text-sm text-primary-600">Name</span>
+              <span className="text-sm text-primary-600">{L('Name', 'الاسم', 'שם')}</span>
               <input
                 className="w-full border border-primary-300 rounded-lg px-[13px] min-h-[44px]"
                 value={name}
@@ -200,7 +218,7 @@ export default function AttributeTemplatesAdminPage() {
               />
             </label>
             <label className="block space-y-[8px]">
-              <span className="text-sm text-primary-600">Category (optional)</span>
+              <span className="text-sm text-primary-600">{L('Category (optional)', 'الفئة (اختياري)', 'קטגוריה (אופציונלי)')}</span>
               <select
                 className="w-full border border-primary-300 rounded-lg px-[13px] min-h-[44px]"
                 value={categorySlug}
@@ -208,14 +226,14 @@ export default function AttributeTemplatesAdminPage() {
               >
                 {CATEGORIES.map((c) => (
                   <option key={c || 'all'} value={c}>
-                    {c || 'All categories'}
+                    {categoryName(c)}
                   </option>
                 ))}
               </select>
             </label>
             {!selectedId && (
               <label className="block space-y-[8px] md:col-span-2">
-                <span className="text-sm text-primary-600">Slug</span>
+                <span className="text-sm text-primary-600">{L('Slug', 'المعرّف', 'מזהה')}</span>
                 <input
                   className="w-full border border-primary-300 rounded-lg px-[13px] min-h-[44px]"
                   value={slug}
@@ -226,15 +244,15 @@ export default function AttributeTemplatesAdminPage() {
           </div>
 
           <div className="space-y-[13px]">
-            <h2 className="font-medium">Fields</h2>
+            <h2 className="font-medium">{L('Fields', 'الحقول', 'שדות')}</h2>
             {fields.map((field, index) => (
               <div
                 key={index}
                 className="grid md:grid-cols-6 gap-[8px] items-end border border-primary-100 rounded-lg p-[13px]"
               >
                 <input
-                  placeholder="key"
-                  className="border border-primary-300 rounded-lg px-[8px] min-h-[44px] md:col-span-1"
+                  placeholder={L('key', 'المفتاح', 'מפתח')}
+                  className="w-full min-w-0 border border-primary-300 rounded-lg px-[8px] min-h-[44px] md:col-span-1"
                   value={field.key}
                   onChange={(e) => {
                     const next = [...fields];
@@ -243,7 +261,7 @@ export default function AttributeTemplatesAdminPage() {
                   }}
                 />
                 <select
-                  className="border border-primary-300 rounded-lg px-[8px] min-h-[44px]"
+                  className="w-full min-w-0 border border-primary-300 rounded-lg px-[8px] min-h-[44px]"
                   value={field.type}
                   onChange={(e) => {
                     const next = [...fields];
@@ -251,13 +269,13 @@ export default function AttributeTemplatesAdminPage() {
                     setFields(next);
                   }}
                 >
-                  <option value="text">text</option>
-                  <option value="number">number</option>
-                  <option value="select">select</option>
+                  <option value="text">{L('text', 'نص', 'טקסט')}</option>
+                  <option value="number">{L('number', 'رقم', 'מספר')}</option>
+                  <option value="select">{L('select', 'اختيار', 'בחירה')}</option>
                 </select>
                 <input
-                  placeholder="options JSON"
-                  className="border border-primary-300 rounded-lg px-[8px] min-h-[44px] md:col-span-2"
+                  placeholder={L('options JSON', 'خيارات JSON', 'אפשרויות JSON')}
+                  className="w-full min-w-0 border border-primary-300 rounded-lg px-[8px] min-h-[44px] md:col-span-2"
                   value={field.options}
                   onChange={(e) => {
                     const next = [...fields];
@@ -266,8 +284,8 @@ export default function AttributeTemplatesAdminPage() {
                   }}
                 />
                 <input
-                  placeholder="EN label"
-                  className="border border-primary-300 rounded-lg px-[8px] min-h-[44px]"
+                  placeholder={L('EN label', 'تسمية إنجليزية', 'תווית באנגלית')}
+                  className="w-full min-w-0 border border-primary-300 rounded-lg px-[8px] min-h-[44px]"
                   value={field.labelEn}
                   onChange={(e) => {
                     const next = [...fields];
@@ -276,8 +294,8 @@ export default function AttributeTemplatesAdminPage() {
                   }}
                 />
                 <input
-                  placeholder="AR label"
-                  className="border border-primary-300 rounded-lg px-[8px] min-h-[44px]"
+                  placeholder={L('AR label', 'تسمية عربية', 'תווית בערבית')}
+                  className="w-full min-w-0 border border-primary-300 rounded-lg px-[8px] min-h-[44px]"
                   value={field.labelAr}
                   onChange={(e) => {
                     const next = [...fields];
@@ -290,9 +308,9 @@ export default function AttributeTemplatesAdminPage() {
             <button
               type="button"
               onClick={() => setFields([...fields, emptyField()])}
-              className="text-sm underline"
+              className="inline-flex min-h-11 items-center text-sm underline"
             >
-              Add field
+              {L('Add field', 'إضافة حقل', 'הוספת שדה')}
             </button>
           </div>
 
@@ -303,7 +321,7 @@ export default function AttributeTemplatesAdminPage() {
               onClick={save}
               className="min-h-[44px] px-[21px] bg-black text-white rounded-lg disabled:opacity-50"
             >
-              {saving ? 'Saving…' : 'Save template'}
+              {saving ? L('Saving…', 'جاري الحفظ…', 'שומר…') : L('Save template', 'حفظ القالب', 'שמירת תבנית')}
             </button>
             {selectedId && (
               <button
@@ -312,12 +330,12 @@ export default function AttributeTemplatesAdminPage() {
                 className="min-h-[44px] px-[13px] border border-red-500 text-red-600 rounded-lg flex items-center gap-[8px]"
               >
                 <TrashIcon className="w-4 h-4" />
-                Delete
+                {L('Delete', 'حذف', 'מחיקה')}
               </button>
             )}
             {message && <span className="text-sm text-primary-600">{message}</span>}
             <a href={`/${locale}/admin/product-attributes`} className="ms-auto text-sm link-underline">
-              Edit product values →
+              {L('Edit product values', 'تعديل قيم المنتجات', 'עריכת ערכי מוצרים')}
             </a>
           </div>
         </div>

@@ -55,6 +55,19 @@
   [dir="ltr"] {
     text-align: left;
   }
+
+  input[type="checkbox"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 767px) {
+    input[type="checkbox"] {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
 }
 
 @layer utilities {

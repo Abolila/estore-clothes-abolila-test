@@ -17,10 +17,17 @@ import { DeliverySlip } from './DeliverySlip'
 import { CustomerReceipt } from './CustomerReceipt'
 import { CourierLabel } from './CourierLabel'
 import { distinctArea, streetFromAddress } from '@/lib/format-address'
+import { placeLabel } from '@/lib/admin-copy'
 
 interface PrintPageProps {
   params: Promise<{ locale: string; id: string }>
   searchParams: Promise<{ format?: 'a5' | 'thermal'; doc?: 'slip' | 'receipt' | 'label' }>
+}
+
+function localizedPlace(value: unknown, locale: string): string {
+  if (typeof value !== 'string' || !value.trim()) return ''
+  const label = placeLabel(value, locale)
+  return label === '—' ? value.trim() : label
 }
 
 function formatShippingAddress(addr: unknown): string {
@@ -33,10 +40,16 @@ function toPrintOrder(order: NonNullable<Awaited<ReturnType<typeof getOrder>>>, 
     orderNumber: order.orderNumber,
     customerName: order.customerName ?? '—',
     customerPhone: order.phone,
+    customerPhoneSecondary: null,
     shippingAddress: formatShippingAddress(order.shippingAddress),
-    shippingCity: order.shippingCity ?? '',
-    shippingArea: distinctArea(order.shippingArea, streetFromAddress(order.shippingAddress)) || null,
-    deliveryCompany: null as string | null,
+    shippingCity: localizedPlace(order.shippingCity, locale) || order.shippingCity || '',
+    shippingArea: distinctArea(
+      localizedPlace(order.shippingArea, locale) || order.shippingArea,
+      streetFromAddress(order.shippingAddress),
+    ) || null,
+    deliveryInstructions: order.notes ?? null,
+    deliveryCompany: order.deliveryCompany ?? null,
+    trackingNumber: order.trackingNumber ?? null,
     total: Number(order.total),
     subtotal: Number(order.subtotal),
     shippingCost: Number(order.shipping),
@@ -48,7 +61,7 @@ function toPrintOrder(order: NonNullable<Awaited<ReturnType<typeof getOrder>>>, 
       const tr =
         item.variant?.product?.translations?.find((t) => t.locale === locale) ||
         item.variant?.product?.translations?.[0]
-      const name = tr?.name ?? 'Product'
+      const name = tr?.name ?? (locale === 'ar' ? 'منتج' : locale === 'he' ? 'מוצר' : 'Product')
       return {
         nameEn: name,
         nameAr: name,

@@ -43,7 +43,7 @@ export function InventoryClient({ locale }: { locale: string }) {
       <h1 className="text-2xl font-bold">{copy.inventory}</h1>
       <div className="flex flex-wrap items-center gap-3">
         <Input placeholder={copy.searchSkuProduct} value={q} onChange={(e) => setQ(e.target.value)} className="max-w-xs" />
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} /> {fillCopy(copy.lowStockOnly, { count: LOW })}</label>
+        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} /> {fillCopy(copy.lowStockOnly, { count: LOW })}</label>
         {msg && <span role="status" className="text-sm text-muted-foreground">{msg}</span>}
       </div>
       <div className="space-y-3 md:hidden">

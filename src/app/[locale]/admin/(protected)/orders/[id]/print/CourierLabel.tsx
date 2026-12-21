@@ -3,6 +3,7 @@
 import { useRef } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { formatPrice } from '@/lib/utils'
+import { pickLocale } from '@/lib/admin-copy'
 import { Button } from '@/components/admin/ui'
 import { Printer, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
@@ -39,38 +40,39 @@ export function CourierLabel({
   const printRef = useRef<HTMLDivElement>(null)
   const storeName = storeDisplayName(storeSettings, locale)
   const pieces = order.items.reduce((s, i) => s + i.quantity, 0)
+  const L = (en: string, ar: string, he: string) => pickLocale(locale, en, ar, he)
   const boxClass =
     format === 'thermal'
       ? 'print-thermal w-[80mm] bg-white p-3 text-xs font-bold'
-      : 'print-a5 w-[148mm] bg-white p-4 shadow-lg'
+      : 'print-a5 w-[148mm] max-w-full bg-white p-4 shadow-lg'
 
   return (
     <>
-      <div className="no-print fixed inset-x-0 top-0 z-50 flex items-center justify-between bg-background p-4 shadow">
+      <div className="no-print sticky top-16 z-20 flex flex-wrap items-center justify-between gap-2 border-b bg-background px-3 py-2 shadow">
         <Link href={`/${locale}/admin/orders/${order.id}`}>
           <Button variant="ghost" leftIcon={<ArrowLeft className="h-4 w-4" />}>
-            Back
+            {L('Back', 'رجوع', 'חזרה')}
           </Button>
         </Link>
         <Button onClick={() => window.print()} leftIcon={<Printer className="h-4 w-4" />}>
-          Print label
+          {L('Print label', 'طباعة الملصق', 'הדפסת מדבקה')}
         </Button>
       </div>
-      <div className="flex justify-center pt-20">
+      <div className="flex justify-center px-3 pt-4 print:px-0 print:pt-0">
         <div ref={printRef} className={boxClass}>
           <div className="flex justify-between border-2 border-black p-2">
             <div>
               <p className="text-lg">{storeName}</p>
               <p className="text-sm font-mono">{order.orderNumber}</p>
-              {order.deliveryCompany && <p className="text-sm">Courier: {order.deliveryCompany}</p>}
-              {order.trackingNumber && <p className="text-xs">Ref: {order.trackingNumber}</p>}
+              {order.deliveryCompany && <p className="text-sm">{L('Courier', 'شركة التوصيل', 'שליח')}: {order.deliveryCompany}</p>}
+              {order.trackingNumber && <p className="text-xs">{L('Ref', 'المرجع', 'אסמכתא')}: {order.trackingNumber}</p>}
             </div>
             <QRCodeSVG value={order.orderNumber} size={64} />
           </div>
           <div className="mt-3 border-2 border-black p-3">
             <p className="text-xl">{order.customerName}</p>
-            <p className="text-lg">{order.customerPhone}</p>
-            {order.customerPhoneSecondary && <p>{order.customerPhoneSecondary}</p>}
+            <p className="text-lg" dir="ltr">{order.customerPhone}</p>
+            {order.customerPhoneSecondary && <p dir="ltr">{order.customerPhoneSecondary}</p>}
             <p className="mt-2 text-base font-normal">{order.shippingAddress}</p>
             {order.shippingArea && <p className="font-normal">{order.shippingArea}</p>}
             <p>{order.shippingCity}</p>
@@ -79,8 +81,8 @@ export function CourierLabel({
             )}
           </div>
           <div className="mt-3 flex justify-between border-2 border-black p-2 text-lg">
-            <span>COD {formatPrice(order.total, locale)}</span>
-            <span>{pieces} pcs</span>
+            <span>{L('COD', 'الدفع عند الاستلام', 'מזומן במסירה')} {formatPrice(order.total, locale)}</span>
+            <span>{pieces} {L('pcs', 'قطع', 'פריטים')}</span>
           </div>
         </div>
       </div>

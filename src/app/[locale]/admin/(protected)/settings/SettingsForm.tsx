@@ -141,11 +141,16 @@ export function SettingsForm({ locale, initialSettings, initialZones }: Settings
           <Input
             label={locale === "ar" ? "البريد الإلكتروني" : locale === "he" ? "אימייל" : "Email"}
             type="email"
+            dir="ltr"
+            className="text-start"
             value={settings.store_email ?? ""}
             onChange={(e) => setSettings((s) => ({ ...s, store_email: e.target.value }))}
           />
           <Input
             label={locale === "ar" ? "رقم الهاتف" : locale === "he" ? "מספר טלפון" : "Phone Number"}
+            type="tel"
+            dir="ltr"
+            className="text-start [unicode-bidi:isolate]"
             value={settings.store_phone ?? ""}
             onChange={(e) => setSettings((s) => ({ ...s, store_phone: e.target.value }))}
           />

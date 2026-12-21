@@ -68,21 +68,31 @@ export function ReportsClient({ locale }: { locale: string }) {
             <CardHeader><CardTitle>{copy.revenuePerDay}</CardTitle></CardHeader>
             <CardContent>
               {series.every((d) => d.orders === 0) ? <p className="text-muted-foreground">{copy.noOrdersPeriod}</p> : (
-                <div className="overflow-x-auto">
-                  <div className="flex h-48 items-end gap-1" role="img" aria-label={copy.revenuePerDay}>
-                    {series.map((d, index) => (
-                      <div key={d.date} className="flex h-full w-6 shrink-0 flex-col justify-end" title={`${d.date}: ${formatPrice(d.revenue, locale)}`}>
-                        <div
-                          className={`w-full rounded-t ${d.revenue > 0 ? "bg-sky-700" : "bg-slate-200"}`}
-                          style={{ height: `${d.revenue > 0 ? Math.max(12, (d.revenue / max) * 100) : 4}%` }}
-                        />
-                        <span className="mt-1 h-4 truncate text-center text-[10px] text-muted-foreground">
-                          {index % 5 === 0 || d.revenue > 0 ? d.date.slice(5) : ""}
-                        </span>
-                      </div>
+                <>
+                  <ul className="space-y-2 md:hidden">
+                    {series.map((d) => (
+                      <li key={d.date} className="flex items-center justify-between gap-3 text-sm">
+                        <span className="text-muted-foreground">{d.date}</span>
+                        <span className="font-medium">{formatPrice(d.revenue, locale)}</span>
+                      </li>
                     ))}
+                  </ul>
+                  <div className="hidden overflow-x-auto md:block">
+                    <div className="flex h-48 items-end gap-1" role="img" aria-label={copy.revenuePerDay}>
+                      {series.map((d, index) => (
+                        <div key={d.date} className="flex h-full w-6 shrink-0 flex-col justify-end" title={`${d.date}: ${formatPrice(d.revenue, locale)}`}>
+                          <div
+                            className={`w-full rounded-t ${d.revenue > 0 ? "bg-sky-700" : "bg-slate-200"}`}
+                            style={{ height: `${d.revenue > 0 ? Math.max(12, (d.revenue / max) * 100) : 4}%` }}
+                          />
+                          <span className="mt-1 h-4 truncate text-center text-[10px] text-muted-foreground">
+                            {index % 5 === 0 || d.revenue > 0 ? d.date.slice(5) : ""}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                </>
               )}
             </CardContent>
           </Card>

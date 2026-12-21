@@ -277,12 +277,15 @@ export function ProductsTable({
         {products.map((product) => (
           <div key={product.id} className="rounded-lg border p-3">
             <div className="flex items-start gap-3">
-              <input
-                type="checkbox"
-                checked={selectedIds.includes(product.id)}
-                onChange={() => toggleSelect(product.id)}
-                className="mt-1 rounded border-gray-300"
-              />
+              <label className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center">
+                <input
+                  type="checkbox"
+                  checked={selectedIds.includes(product.id)}
+                  onChange={() => toggleSelect(product.id)}
+                  className="rounded border-gray-300"
+                  aria-label={productName(product)}
+                />
+              </label>
               <div className="min-w-0 flex-1">
                 <p className="font-medium break-words">{productName(product)}</p>
                 <p className="max-w-full overflow-x-auto text-xs text-muted-foreground">{skuText(product.sku)}</p>

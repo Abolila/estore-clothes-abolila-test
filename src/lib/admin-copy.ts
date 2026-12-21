@@ -517,6 +517,12 @@ export function adminCopy(locale: string): AdminCopy {
   return COPY[localeOf(locale)]
 }
 
+export function pickLocale(locale: string, en: string, ar: string, he: string): string {
+  if (locale === 'ar') return ar
+  if (locale === 'he') return he
+  return en
+}
+
 export function fillCopy(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''))
 }
@@ -540,6 +546,10 @@ const FACET_LABELS: Record<string, Record<AdminLocale, string>> = {
   summer: { en: 'Summer', ar: 'صيف', he: 'קיץ' },
   winter: { en: 'Winter', ar: 'شتاء', he: 'חורף' },
   all: { en: 'All seasons', ar: 'كل المواسم', he: 'כל העונות' },
+  men: { en: 'Men', ar: 'رجال', he: 'גברים' },
+  women: { en: 'Women', ar: 'نساء', he: 'נשים' },
+  kids: { en: 'Kids', ar: 'أطفال', he: 'ילדים' },
+  unisex: { en: 'Unisex', ar: 'للجنسين', he: 'יוניסקס' },
 }
 
 const COLOR_LABELS: Record<string, Record<AdminLocale, string>> = {
