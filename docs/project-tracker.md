@@ -1,12 +1,20 @@
 # AboLila — status
 
-Updated: 20 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**.
+Updated: 21 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## Combined landing (21 Dec 2026)
+
+- Merged in order: [#52](https://github.com/Abolila/estore-clothes-abolila-test/pull/52) at `7ab7c93`, [#51](https://github.com/Abolila/estore-clothes-abolila-test/pull/51) at `da15c1b`, [#50](https://github.com/Abolila/estore-clothes-abolila-test/pull/50) at `29baed5`.
+- Conflict resolution kept the store fixes, the 390px admin layout, and the robots, sitemap, and locale titles.
+- Local production rebuild after the merge: guest COD checkout in ar/en/he, order confirm and cancel, confirmation and tracking city/discount/tax, receipt amounts, settings save, staff denial, robots.txt, sitemap.xml, locale titles, and phone admin at 390px.
+- Live app `abolila-store` stays **private**. Tag after the tested main is published: `stable-2026-12-21.1`.
+- Report: Project store `internal/merge-publish-2026-12-21.md`.
+
 ## Store recheck fixes (20 Dec 2026) — PR #52
 
-- Open PR [#52](https://github.com/Abolila/estore-clothes-abolila-test/pull/52) on `cursor/store-function-fixes-38a8`. Not merged. Live app is unchanged until merge.
+- PR [#52](https://github.com/Abolila/estore-clothes-abolila-test/pull/52) on `cursor/store-function-fixes-38a8`. Merged to `main` on 21 Dec 2026.
 - Recheck of `main` `ec73d4e` did not test this PR. Local production rebuild of the branch rechecked items 1–13 and 25, then fixed the remaining store failures: account page, Local AI offline status, Lookbook labels, logout label, notification panel, manifest phone and COD columns, unencoded `+` confirmation, Hebrew search and product name, reports chart and order count, footer categories, dashboard customer count, repeated street, and order tax.
 - Guest names stay as stored. COD checkout and locales `ar`, `en`, `he` stay in place.
 - A Settings password change stays in force while `SEED_ADMIN_PASSWORD` is unchanged. The hash is rewritten only when that secret itself changes.
@@ -127,6 +135,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 
 ## Release tags
 
+- `stable-2026-12-21.1` — merged store fixes, phone admin, and SEO on tested `main`
 - `stable-2026-12-18.17` — AS-39 missing local Real-ESRGAN + u2net weights (PR #40)
 - `stable-2026-12-18.16` — (prior stable on main)
 - `stable-2026-12-18.14` — AS-36 local free AI models offline (PR #35)
