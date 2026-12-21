@@ -29,6 +29,7 @@
     }
   },
   "remoteEnv": {
-    "DATABASE_URL": "postgresql://postgres:password@localhost:5432/abolila_store?schema=public"
+    "DATABASE_URL": "${localEnv:DATABASE_URL}",
+    "POSTGRES_PASSWORD": "${localEnv:POSTGRES_PASSWORD}"
   }
 }
