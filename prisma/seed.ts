@@ -200,8 +200,9 @@ async function main() {
           },
           {
             key: 'care',
-            type: 'text',
+            type: 'select',
             sortOrder: 4,
+            options: JSON.stringify(['Follow garment care label']),
             translations: {
               create: [
                 { locale: 'en', label: 'Care' },

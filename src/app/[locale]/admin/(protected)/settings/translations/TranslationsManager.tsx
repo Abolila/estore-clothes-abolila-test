@@ -311,7 +311,9 @@ export function TranslationsManager({
           filteredKeys.map((key) => {
             const isEditing = editingKey === key
             const values = data[key] || {}
-            const locales = (['en', 'ar', 'he'] as const).filter(
+            const localeOrder =
+              locale === 'ar' ? (['ar', 'en', 'he'] as const) : locale === 'he' ? (['he', 'en', 'ar'] as const) : (['en', 'ar', 'he'] as const)
+            const locales = localeOrder.filter(
               (loc) => filterLocale === 'all' || filterLocale === loc
             )
             return (
@@ -380,21 +382,26 @@ export function TranslationsManager({
               <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
                 {L('Key', 'المفتاح', 'מפתח')}
               </th>
-              {(filterLocale === 'all' || filterLocale === 'en') && (
-                <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
-                  {L('English', 'الإنجليزية', 'אנגלית')}
-                </th>
-              )}
-              {(filterLocale === 'all' || filterLocale === 'ar') && (
-                <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground" dir="rtl">
-                  العربية
-                </th>
-              )}
-              {(filterLocale === 'all' || filterLocale === 'he') && (
-                <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground" dir="rtl">
-                  עברית
-                </th>
-              )}
+              {(locale === 'ar'
+                ? (['ar', 'en', 'he'] as const)
+                : locale === 'he'
+                  ? (['he', 'en', 'ar'] as const)
+                  : (['en', 'ar', 'he'] as const)
+              )
+                .filter((loc) => filterLocale === 'all' || filterLocale === loc)
+                .map((loc) => (
+                  <th
+                    key={loc}
+                    className="px-4 py-3 text-start text-sm font-medium text-muted-foreground"
+                    dir={loc === 'en' ? 'ltr' : 'rtl'}
+                  >
+                    {loc === 'en'
+                      ? L('English', 'الإنجليزية', 'אנגלית')
+                      : loc === 'ar'
+                        ? 'العربية'
+                        : 'עברית'}
+                  </th>
+                ))}
               {!bulkMode && (
                 <th className="w-20 px-4 py-3"></th>
               )}
@@ -411,72 +418,41 @@ export function TranslationsManager({
               filteredKeys.map((key) => {
                 const isEditing = editingKey === key
                 const values = data[key] || {}
+                const tableLocales =
+                  locale === 'ar'
+                    ? (['ar', 'en', 'he'] as const)
+                    : locale === 'he'
+                      ? (['he', 'en', 'ar'] as const)
+                      : (['en', 'ar', 'he'] as const)
 
                 return (
                   <tr key={key} className="border-t hover:bg-muted/30">
                     <td className="px-4 py-3 font-mono text-sm">{key}</td>
-                    
-                    {(filterLocale === 'all' || filterLocale === 'en') && (
-                      <td className="px-4 py-3">
-                        {bulkMode ? (
-                          <Input
-                            value={bulkEdits[key]?.en ?? values.en?.value ?? ''}
-                            onChange={(e) => updateBulkEdit(key, 'en', e.target.value)}
-                            className="text-sm"
-                          />
-                        ) : isEditing ? (
-                          <Input
-                            value={editValues.en}
-                            onChange={(e) => setEditValues((v) => ({ ...v, en: e.target.value }))}
-                          />
-                        ) : (
-                          <span className="text-sm">{values.en?.value || '-'}</span>
-                        )}
-                      </td>
-                    )}
-                    
-                    {(filterLocale === 'all' || filterLocale === 'ar') && (
-                      <td className="px-4 py-3" dir="rtl">
-                        {bulkMode ? (
-                          <Input
-                            value={bulkEdits[key]?.ar ?? values.ar?.value ?? ''}
-                            onChange={(e) => updateBulkEdit(key, 'ar', e.target.value)}
-                            className="text-sm"
-                            dir="rtl"
-                          />
-                        ) : isEditing ? (
-                          <Input
-                            value={editValues.ar}
-                            onChange={(e) => setEditValues((v) => ({ ...v, ar: e.target.value }))}
-                            dir="rtl"
-                          />
-                        ) : (
-                          <span className="text-sm">{values.ar?.value || '-'}</span>
-                        )}
-                      </td>
-                    )}
-                    
-                    {(filterLocale === 'all' || filterLocale === 'he') && (
-                      <td className="px-4 py-3" dir="rtl">
-                        {bulkMode ? (
-                          <Input
-                            value={bulkEdits[key]?.he ?? values.he?.value ?? ''}
-                            onChange={(e) => updateBulkEdit(key, 'he', e.target.value)}
-                            className="text-sm"
-                            dir="rtl"
-                          />
-                        ) : isEditing ? (
-                          <Input
-                            value={editValues.he}
-                            onChange={(e) => setEditValues((v) => ({ ...v, he: e.target.value }))}
-                            dir="rtl"
-                          />
-                        ) : (
-                          <span className="text-sm">{values.he?.value || '-'}</span>
-                        )}
-                      </td>
-                    )}
-                    
+                    {tableLocales
+                      .filter((loc) => filterLocale === 'all' || filterLocale === loc)
+                      .map((loc) => {
+                        const rtl = loc === 'ar' || loc === 'he'
+                        return (
+                          <td key={loc} className="px-4 py-3" dir={rtl ? 'rtl' : 'ltr'}>
+                            {bulkMode ? (
+                              <Input
+                                value={bulkEdits[key]?.[loc] ?? values[loc]?.value ?? ''}
+                                onChange={(e) => updateBulkEdit(key, loc, e.target.value)}
+                                className="text-sm"
+                                dir={rtl ? 'rtl' : 'ltr'}
+                              />
+                            ) : isEditing ? (
+                              <Input
+                                value={editValues[loc] ?? ''}
+                                onChange={(e) => setEditValues((v) => ({ ...v, [loc]: e.target.value }))}
+                                dir={rtl ? 'rtl' : 'ltr'}
+                              />
+                            ) : (
+                              <span className="text-sm">{values[loc]?.value || '-'}</span>
+                            )}
+                          </td>
+                        )
+                      })}
                     {!bulkMode && (
                       <td className="px-4 py-3">
                         {isEditing ? (

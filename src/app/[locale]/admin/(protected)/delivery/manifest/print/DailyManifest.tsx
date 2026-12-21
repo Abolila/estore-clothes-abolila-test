@@ -5,7 +5,7 @@ import { formatPrice } from '@/lib/utils'
 import { orderStatusLabel, pickLocale } from '@/lib/admin-copy'
 import { Printer, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
-import { storeDisplayName } from '@/lib/delivery'
+import { resolveDeliveryCompanyLabel, storeDisplayName } from '@/lib/delivery'
 
 export type ManifestOrder = {
   id: string
@@ -93,7 +93,7 @@ export function DailyManifest({
                 <p>{o.customerName}</p>
                 <p dir="ltr" className="text-start">{o.customerPhone}</p>
                 <p>{o.shippingCity}{o.shippingArea ? ` — ${o.shippingArea}` : ''}</p>
-                <p>{o.deliveryCompany || '—'}</p>
+                <p>{resolveDeliveryCompanyLabel(o.deliveryCompany, locale)}</p>
                 <p className="font-semibold">{formatPrice(o.total, locale)}</p>
                 <p>{orderStatusLabel(o.status, locale)}</p>
               </div>
@@ -127,7 +127,7 @@ export function DailyManifest({
                     {o.shippingCity}
                     {o.shippingArea ? ` — ${o.shippingArea}` : ''}
                   </td>
-                  <td className="pe-3">{o.deliveryCompany || '—'}</td>
+                  <td className="pe-3">{resolveDeliveryCompanyLabel(o.deliveryCompany, locale)}</td>
                   <td className="whitespace-nowrap pe-3 text-end">{formatPrice(o.total, locale)}</td>
                   <td className="whitespace-nowrap ps-3">{orderStatusLabel(o.status, locale)}</td>
                 </tr>

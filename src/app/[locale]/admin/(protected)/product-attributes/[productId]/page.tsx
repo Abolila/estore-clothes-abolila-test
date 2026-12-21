@@ -5,12 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { facetLabel, pickLocale } from '@/lib/admin-copy';
 
-function optionLabel(value: string, locale: string) {
-  if (value === 'Follow garment care label') {
-    return pickLocale(locale, value, 'اتبع ملصق العناية بالقطعة', 'יש לפעול לפי תווית הטיפול בבגד')
-  }
-  return facetLabel(value, locale)
-}
+const CARE_VALUE = 'Follow garment care label'
 
 interface AttributeField {
   key: string;
@@ -18,6 +13,16 @@ interface AttributeField {
   type: string;
   options: string[] | null;
   value: string;
+}
+
+function optionLabel(value: string, locale: string) {
+  return facetLabel(value, locale)
+}
+
+function fieldAsSelect(attr: AttributeField): string[] | null {
+  if (attr.type === 'select' && attr.options?.length) return attr.options
+  if (attr.key === 'care') return [CARE_VALUE]
+  return null
 }
 
 export default function EditProductAttributesPage() {
@@ -83,7 +88,7 @@ export default function EditProductAttributesPage() {
           {attributes.map((attr, index) => (
             <label key={attr.key} className="block space-y-[8px]">
               <span className="text-sm font-medium">{attr.label}</span>
-              {attr.type === 'select' && attr.options?.length ? (
+              {fieldAsSelect(attr) ? (
                 <select
                   className="w-full border border-primary-300 rounded-lg min-h-[44px] px-[13px]"
                   value={attr.value}
@@ -94,7 +99,7 @@ export default function EditProductAttributesPage() {
                   }}
                 >
                   <option value="">—</option>
-                  {attr.options.map((opt) => (
+                  {fieldAsSelect(attr)!.map((opt) => (
                     <option key={opt} value={opt}>
                       {optionLabel(opt, pageLocale)}
                     </option>

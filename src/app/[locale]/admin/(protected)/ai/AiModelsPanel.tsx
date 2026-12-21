@@ -103,9 +103,14 @@ export function AiModelsPanel({ locale }: { locale: string }) {
             {locale === 'ar' ? '. الاستدلال يبقى دون اتصال.' : locale === 'he' ? '. ההסקה נשארת לא מקוונת.' : '. Inference stays offline (`IMAGE_AI_OFFLINE=1`).'}
           </p>
         </div>
-        <Button onClick={reload} isLoading={reloading}>
-          {locale === 'ar' ? 'إعادة تحميل الإعداد' : locale === 'he' ? 'טעינת הגדרות מחדש' : 'Reload config'}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => void load()} isLoading={loading && !!data}>
+            {locale === 'ar' ? 'إعادة التحقق' : locale === 'he' ? 'בדיקה מחדש' : 'Recheck status'}
+          </Button>
+          <Button onClick={reload} isLoading={reloading} disabled={!data?.service.available}>
+            {locale === 'ar' ? 'إعادة تحميل الإعداد' : locale === 'he' ? 'טעינת הגדרות מחדש' : 'Reload config'}
+          </Button>
+        </div>
       </div>
 
       {message && (
@@ -114,7 +119,7 @@ export function AiModelsPanel({ locale }: { locale: string }) {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>{locale === 'ar' ? 'خدمة الصور' : locale === 'he' ? 'שירות תמונות' : 'Image service'}</CardTitle>
+          <CardTitle>{locale === 'ar' ? 'حالة الخدمة' : locale === 'he' ? 'סטטוס השירות' : 'Service status'}</CardTitle>
           <div className="flex gap-2">
             <Badge variant={data?.service.available ? 'success' : 'warning'}>
               {data?.service.available
@@ -151,20 +156,26 @@ export function AiModelsPanel({ locale }: { locale: string }) {
             <>
               <p>
                 {locale === 'ar'
-                  ? 'خدمة الصور غير متصلة. توليد صور المنتجات لا يعمل على هذا الخادم الآن.'
+                  ? 'توليد صور المنتجات غير متاح على هذا الخادم الآن. يمكنك مراجعة قائمة النماذج أدناه وإدارة الصور يدوياً من صفحة المنتج.'
                   : locale === 'he'
-                    ? 'שירות התמונות לא מחובר. יצירת תמונות מוצר אינה יכולה לרוץ בשרת הזה כעת.'
-                    : 'Image service is offline. Product image generation cannot run on this server right now.'}
+                    ? 'יצירת תמונות מוצר אינה זמינה בשרת הזה כעת. אפשר לעיין ברשימת המודלים למטה ולנהל תמונות ידנית מדף המוצר.'
+                    : 'Product image generation cannot run on this server right now. Review the model list below, or manage images manually on the product page.'}
               </p>
               <p>
-                {(data?.service.error === 'fetch failed'
-                  ? (locale === 'ar' ? 'تعذّر الاتصال بالخدمة' : locale === 'he' ? 'החיבור לשירות נכשל' : 'The image service did not answer.')
-                  : data?.service.error) ||
-                  (locale === 'ar'
-                    ? 'الخدمة غير متاحة — قائمة النماذج أدناه ما زالت تعكس الإعداد المحلي.'
-                    : locale === 'he'
-                      ? 'השירות לא זמין — רשימת המודלים למטה עדיין משקפת את ההגדרה המקומית.'
-                      : 'Service unreachable — model list below still reflects local configuration.')}
+                {typeof data?.service.error === 'string' && data.service.error.includes('not configured')
+                  ? (locale === 'ar'
+                      ? 'IMAGE_AI_URL غير مضبوط — لا مفتاح ولا عنوان خدمة يمكن اختراعه من هنا.'
+                      : locale === 'he'
+                        ? 'IMAGE_AI_URL לא מוגדר — אין ליצור כאן מפתח או כתובת שירות.'
+                        : 'IMAGE_AI_URL is not configured — no API key or service URL is invented here.')
+                  : data?.service.error === 'fetch failed'
+                    ? (locale === 'ar' ? 'تعذّر الاتصال بالخدمة.' : locale === 'he' ? 'החיבור לשירות נכשל.' : 'The image service did not answer.')
+                    : data?.service.error ||
+                      (locale === 'ar'
+                        ? 'الخدمة غير متاحة — قائمة النماذج أدناه ما زالت تعكس الإعداد المحلي.'
+                        : locale === 'he'
+                          ? 'השירות לא זמין — רשימת המודלים למטה עדיין משקפת את ההגדרה המקומית.'
+                          : 'Service unreachable — model list below still reflects local configuration.')}
               </p>
             </>
           )}
