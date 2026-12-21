@@ -16,6 +16,7 @@ import { prisma } from '@/lib/db'
 import { DeliverySlip } from './DeliverySlip'
 import { CustomerReceipt } from './CustomerReceipt'
 import { CourierLabel } from './CourierLabel'
+import { distinctArea, streetFromAddress } from '@/lib/format-address'
 
 interface PrintPageProps {
   params: Promise<{ locale: string; id: string }>
@@ -23,12 +24,7 @@ interface PrintPageProps {
 }
 
 function formatShippingAddress(addr: unknown): string {
-  if (typeof addr === 'string') return addr
-  if (addr && typeof addr === 'object') {
-    const a = addr as Record<string, unknown>
-    return [a.street, a.city, a.area].filter(Boolean).join(', ') || '—'
-  }
-  return '—'
+  return streetFromAddress(addr) || '—'
 }
 
 function toPrintOrder(order: NonNullable<Awaited<ReturnType<typeof getOrder>>>, locale: string) {
@@ -39,8 +35,13 @@ function toPrintOrder(order: NonNullable<Awaited<ReturnType<typeof getOrder>>>, 
     customerPhone: order.phone,
     shippingAddress: formatShippingAddress(order.shippingAddress),
     shippingCity: order.shippingCity ?? '',
+    shippingArea: distinctArea(order.shippingArea, streetFromAddress(order.shippingAddress)) || null,
     deliveryCompany: null as string | null,
     total: Number(order.total),
+    subtotal: Number(order.subtotal),
+    shippingCost: Number(order.shipping),
+    tax: Number(order.taxAmount),
+    discount: Number(order.discount),
     paymentMethod: order.paymentMethod,
     createdAt: order.createdAt,
     items: order.items.map((item) => {
@@ -54,6 +55,7 @@ function toPrintOrder(order: NonNullable<Awaited<ReturnType<typeof getOrder>>>, 
         size: item.variant?.size ?? null,
         color: item.variant?.color ?? null,
         quantity: item.quantity,
+        price: Number(item.price),
       }
     }),
   }

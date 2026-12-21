@@ -12,6 +12,7 @@ type Props = {
     discount: number;
     shipping: number;
     giftWrap: number;
+    taxAmount: number;
     total: number;
     deliveryFeeNote?: string | null;
   };
@@ -23,6 +24,7 @@ const labels = {
     shipping: "رسوم التوصيل",
     discount: "الخصم",
     giftWrap: "تغليف هدية",
+    tax: "الضريبة",
     subtotal: "المجموع الفرعي",
     total: "الإجمالي",
     note: "ملاحظة التعديل",
@@ -34,6 +36,7 @@ const labels = {
     shipping: "דמי משלוח",
     discount: "הנחה",
     giftWrap: "אריזת מתנה",
+    tax: "מס",
     subtotal: "סכום ביניים",
     total: 'סה"כ',
     note: "הערת עריכה",
@@ -45,6 +48,7 @@ const labels = {
     shipping: "Delivery fee",
     discount: "Discount",
     giftWrap: "Gift wrap",
+    tax: "Tax",
     subtotal: "Subtotal",
     total: "Total",
     note: "Adjustment note",
@@ -63,7 +67,7 @@ export function OrderInvoiceAdjust({ orderId, locale, initial }: Props) {
     Math.max(
       0,
       Math.round(
-        (next.subtotal - next.discount + next.shipping + next.giftWrap) * 100,
+        (next.subtotal - next.discount + next.shipping + next.giftWrap + next.taxAmount) * 100,
       ) / 100,
     );
 
@@ -141,6 +145,14 @@ export function OrderInvoiceAdjust({ orderId, locale, initial }: Props) {
               }),
             }))
           }
+        />
+        <Input
+          label={t.tax}
+          type="number"
+          min={0}
+          step="0.01"
+          value={form.taxAmount}
+          readOnly
         />
         <Input
           label={t.giftWrap}

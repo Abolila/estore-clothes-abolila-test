@@ -55,7 +55,8 @@ export function SettlementsPanel({ locale }: { locale: string }) {
   }, [])
 
   async function recordCash(orderId: string) {
-    const amount = Number(recordAmount[orderId])
+    const order = orders.find((row) => row.id === orderId)
+    const amount = Number(recordAmount[orderId] ?? order?.total)
     if (!amount || amount <= 0) return
     await fetch(`/api/orders/${orderId}/cash-collection`, {
       method: 'POST',

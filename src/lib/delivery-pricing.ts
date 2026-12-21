@@ -136,8 +136,13 @@ export function computeOrderTotal(input: {
   discount: number;
   shipping: number;
   giftWrap: number;
+  taxAmount?: number;
 }): number {
   const total =
-    input.subtotal - input.discount + input.shipping + input.giftWrap;
+    input.subtotal -
+    input.discount +
+    input.shipping +
+    input.giftWrap +
+    (input.taxAmount ?? 0);
   return Math.max(0, Math.round(total * 100) / 100);
 }

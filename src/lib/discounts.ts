@@ -182,11 +182,11 @@ export const DEFAULT_AUTO_DISCOUNTS: Omit<AutoDiscount, "id">[] = [
   },
   {
     name: "Free Shipping",
-    description: "Free shipping on orders over ₪200",
+    description: "Free shipping on orders over ₪350",
     discountType: "FREE_SHIPPING",
     discountValue: 0,
     condition: "MIN_CART_VALUE",
-    conditionValue: 200,
+    conditionValue: 350,
     categoryIds: [],
     priority: 5,
     stackable: true,

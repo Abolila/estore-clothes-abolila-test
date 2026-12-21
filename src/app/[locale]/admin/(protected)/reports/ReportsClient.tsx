@@ -28,7 +28,17 @@ export function ReportsClient({ locale }: { locale: string }) {
   }, [days, locale])
   useEffect(() => { const t = setTimeout(load, 0); return () => clearTimeout(t) }, [load])
 
-  const max = Math.max(1, ...(data?.daily.map((d) => d.revenue) ?? [1]))
+  const series = (() => {
+    if (!data) return []
+    const byDate = new Map(data.daily.map((d) => [d.date, d]))
+    const out: { date: string; revenue: number; orders: number }[] = []
+    for (let i = data.days - 1; i >= 0; i--) {
+      const date = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10)
+      out.push(byDate.get(date) ?? { date, revenue: 0, orders: 0 })
+    }
+    return out
+  })()
+  const max = Math.max(1, ...series.map((d) => d.revenue))
   const kpi = (label: string, value: string) => (
     <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-bold">{value}</p></CardContent></Card>
   )
@@ -57,13 +67,21 @@ export function ReportsClient({ locale }: { locale: string }) {
           <Card>
             <CardHeader><CardTitle>{copy.revenuePerDay}</CardTitle></CardHeader>
             <CardContent>
-              {data.daily.length === 0 ? <p className="text-muted-foreground">{copy.noOrdersPeriod}</p> : (
-                <div className="flex h-40 items-end gap-1" role="img" aria-label="Daily revenue bar chart">
-                  {data.daily.map((d) => (
-                    <div key={d.date} className="group relative h-full flex-1" title={`${d.date}: ${formatPrice(d.revenue, locale)}`}>
-                      <div className="absolute inset-x-0 bottom-0 rounded-t bg-primary" style={{ height: `${Math.max(3, (d.revenue / max) * 100)}%` }} />
-                    </div>
-                  ))}
+              {series.every((d) => d.orders === 0) ? <p className="text-muted-foreground">{copy.noOrdersPeriod}</p> : (
+                <div className="overflow-x-auto">
+                  <div className="flex h-48 items-end gap-1" role="img" aria-label={copy.revenuePerDay}>
+                    {series.map((d, index) => (
+                      <div key={d.date} className="flex h-full w-6 shrink-0 flex-col justify-end" title={`${d.date}: ${formatPrice(d.revenue, locale)}`}>
+                        <div
+                          className={`w-full rounded-t ${d.revenue > 0 ? "bg-sky-700" : "bg-slate-200"}`}
+                          style={{ height: `${d.revenue > 0 ? Math.max(12, (d.revenue / max) * 100) : 4}%` }}
+                        />
+                        <span className="mt-1 h-4 truncate text-center text-[10px] text-muted-foreground">
+                          {index % 5 === 0 || d.revenue > 0 ? d.date.slice(5) : ""}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </CardContent>

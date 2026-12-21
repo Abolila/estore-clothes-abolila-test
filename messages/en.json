@@ -550,7 +550,8 @@
     "hasAccount": "Already have an account?",
     "loginTitle": "Admin sign in",
     "loginSubtitle": "Enter your email and password to open the dashboard",
-    "invalidCredentials": "Incorrect email or password"
+    "invalidCredentials": "Incorrect email or password",
+    "logout": "Logout"
   },
   "orders": {
     "searchOrders": "Search orders"

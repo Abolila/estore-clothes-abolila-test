@@ -56,6 +56,15 @@ export async function GET(request: NextRequest) {
       where.status = status;
     }
 
+    const search = searchParams.get("search")?.trim();
+    if (search) {
+      where.OR = [
+        { orderNumber: { contains: search, mode: "insensitive" } },
+        { customerName: { contains: search, mode: "insensitive" } },
+        { phone: { contains: search, mode: "insensitive" } },
+      ];
+    }
+
     const [orders, total] = await Promise.all([
       prisma.order.findMany({
         where,

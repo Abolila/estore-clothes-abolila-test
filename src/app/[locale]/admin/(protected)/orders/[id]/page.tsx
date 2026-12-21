@@ -16,6 +16,7 @@ import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/db'
 import { formatPrice, formatDate } from '@/lib/utils'
 import { adminCopy, colorLabel, orderStatusLabel, placeLabel } from '@/lib/admin-copy'
+import { distinctArea, streetFromAddress } from '@/lib/format-address'
 import { Card, CardHeader, CardTitle, CardContent, Badge, Button } from '@/components/admin/ui'
 import { OrderStatusButtons } from './OrderStatusButtons'
 import { OrderInvoiceAdjust } from '@/components/admin/orders/OrderInvoiceAdjust'
@@ -47,6 +48,7 @@ function orderLabels(locale: string) {
       subtotal: 'المجموع',
       shipping: 'التوصيل',
       discount: 'خصم',
+      tax: 'الضريبة',
       total: 'الإجمالي',
       timeline: 'الجدول الزمني',
       customer: 'العميل',
@@ -64,6 +66,7 @@ function orderLabels(locale: string) {
       subtotal: 'סכום ביניים',
       shipping: 'משלוח',
       discount: 'הנחה',
+      tax: 'מס',
       total: 'סה״כ',
       timeline: 'ציר זמן',
       customer: 'לקוח',
@@ -80,6 +83,7 @@ function orderLabels(locale: string) {
     subtotal: 'Subtotal',
     shipping: 'Delivery',
     discount: 'Discount',
+    tax: 'Tax',
     total: 'Total',
     timeline: 'Timeline',
     customer: 'Customer',
@@ -106,13 +110,12 @@ function formatShippingAddress(addr: unknown, locale: string): string {
   if (addr && typeof addr === 'object') {
     const a = addr as Record<string, unknown>
     const street = typeof a.street === 'string' ? a.street.trim() : ''
-    const area = typeof a.area === 'string' ? a.area.trim() : ''
-    return [
-      street,
-      localizedPlace(a.city, locale),
-      area,
-      localizedPlace(a.zone ?? a.zoneSlug, locale),
-    ].filter(Boolean).join(', ') || '—'
+    const area = distinctArea(typeof a.area === 'string' ? a.area : '', street)
+    const city = localizedPlace(a.city, locale)
+    const zone = localizedPlace(a.zone ?? a.zoneSlug, locale)
+    return [street, city, area, zone]
+      .filter((part, index, parts) => part && parts.findIndex((item) => item.toLowerCase() === part.toLowerCase()) === index)
+      .join(', ') || '—'
   }
   return '—'
 }
@@ -279,6 +282,12 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                       <span>-{formatPrice(order.discount, locale)}</span>
                     </div>
                   )}
+                  {Number(order.taxAmount) > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span>{t.tax}</span>
+                      <span>{formatPrice(order.taxAmount, locale)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between border-t pt-2 text-lg font-bold">
                     <span>{t.total}</span>
                     <span>{formatPrice(order.total, locale)}</span>
@@ -296,6 +305,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
               discount: Number(order.discount),
               shipping: Number(order.shipping),
               giftWrap: Number(order.giftWrap),
+              taxAmount: Number(order.taxAmount),
               total: Number(order.total),
               deliveryFeeNote: order.deliveryFeeNote,
             }}
@@ -348,13 +358,9 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                 <MapPin className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
                 <div>
                   <p>{formatShippingAddress(order.shippingAddress, locale)}</p>
-                  {order.shippingArea && (
+                  {distinctArea(order.shippingArea, streetFromAddress(order.shippingAddress)) && (
                     <p className="text-muted-foreground">{localizedPlace(order.shippingArea, locale) || order.shippingArea}</p>
                   )}
-                  <p className="text-muted-foreground">
-                    {placeLabel(order.shippingCity, locale)}
-                    {order.shippingZone && `, ${placeLabel(order.shippingZone, locale)}`}
-                  </p>
                 </div>
               </div>
             </CardContent>

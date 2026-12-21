@@ -47,6 +47,7 @@ interface SearchResult {
   id: string
   title: string
   subtitle?: string
+  href: string
 }
 
 const LANGUAGES = [
@@ -64,10 +65,13 @@ export function Header({ locale, user, brandName, sidebarCollapsed, onMenuClick 
   const [showSearch, setShowSearch] = useState(false)
   const [showUserMenu, setShowUserMenu] = useState(false)
   const [showLangMenu, setShowLangMenu] = useState(false)
+  const [showNotifications, setShowNotifications] = useState(false)
+  const [notifications, setNotifications] = useState<Array<{ id: string; kind: string; title: string; href: string }>>([])
 
   const searchRef = useRef<HTMLDivElement>(null)
   const userMenuRef = useRef<HTMLDivElement>(null)
   const langMenuRef = useRef<HTMLDivElement>(null)
+  const notifyRef = useRef<HTMLDivElement>(null)
 
   const router = useRouter()
   const pathname = usePathname()
@@ -86,27 +90,54 @@ export function Header({ locale, user, brandName, sidebarCollapsed, onMenuClick 
       if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
         setShowLangMenu(false)
       }
+      if (notifyRef.current && !notifyRef.current.contains(e.target as Node)) {
+        setShowNotifications(false)
+      }
     }
 
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Mock search - replace with actual API call
   useEffect(() => {
     if (searchQuery.length < 2) {
       setSearchResults([])
       return
     }
 
-    // Simulate search results
-    const mockResults: SearchResult[] = [
-      { type: 'product', id: '1', title: 'Product matching: ' + searchQuery, subtitle: 'SKU-001' },
-      { type: 'order', id: '2', title: 'Order #ORD-' + searchQuery.toUpperCase(), subtitle: 'Pending' },
-      { type: 'customer', id: '3', title: 'Customer: ' + searchQuery, subtitle: 'example@email.com' },
-    ]
-    setSearchResults(mockResults)
-  }, [searchQuery])
+    const handle = window.setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/admin/search?q=${encodeURIComponent(searchQuery)}&locale=${encodeURIComponent(locale)}`,
+        )
+        if (!res.ok) {
+          setSearchResults([])
+          return
+        }
+        const data = await res.json()
+        setSearchResults(Array.isArray(data.results) ? data.results : [])
+      } catch {
+        setSearchResults([])
+      }
+    }, 250)
+
+    return () => window.clearTimeout(handle)
+  }, [searchQuery, locale])
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/admin/notifications')
+      .then((res) => (res.ok ? res.json() : { items: [] }))
+      .then((data) => {
+        if (!cancelled) setNotifications(Array.isArray(data.items) ? data.items : [])
+      })
+      .catch(() => {
+        if (!cancelled) setNotifications([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [pathname])
 
   const handleLanguageChange = (langCode: string) => {
     const newPath = pathname.replace(`/${locale}`, `/${langCode}`)
@@ -126,17 +157,7 @@ export function Header({ locale, user, brandName, sidebarCollapsed, onMenuClick 
   const handleSearchResultClick = (result: SearchResult) => {
     setShowSearch(false)
     setSearchQuery('')
-    switch (result.type) {
-      case 'product':
-        router.push(`/${locale}/admin/products/${result.id}`)
-        break
-      case 'order':
-        router.push(`/${locale}/admin/orders/${result.id}`)
-        break
-      case 'customer':
-        router.push(`/${locale}/admin/customers/${result.id}`)
-        break
-    }
+    router.push(result.href)
   }
 
   const getResultIcon = (type: SearchResult['type']) => {
@@ -170,7 +191,7 @@ export function Header({ locale, user, brandName, sidebarCollapsed, onMenuClick 
 
       <div ref={searchRef} className="relative hidden min-w-0 flex-1 max-w-xl md:block">
         <Input
-          placeholder={t('search') + '...'}
+          placeholder={t('searchPlaceholder')}
           value={searchQuery}
           onChange={(e) => {
             setSearchQuery(e.target.value)
@@ -205,10 +226,57 @@ export function Header({ locale, user, brandName, sidebarCollapsed, onMenuClick 
       </div>
 
       <div className="ms-auto flex items-center gap-1 sm:gap-2">
-        <Button variant="ghost" size="icon" className="relative">
-          <Bell className="h-5 w-5" />
-          <span className="absolute end-1 top-1 h-2 w-2 rounded-full bg-destructive" />
-        </Button>
+        <div ref={notifyRef} className="relative">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="relative"
+            aria-label={locale === 'ar' ? 'الإشعارات' : locale === 'he' ? 'התראות' : 'Notifications'}
+            aria-expanded={showNotifications}
+            onClick={() => setShowNotifications((open) => !open)}
+          >
+            <Bell className="h-5 w-5" />
+            {notifications.length > 0 && (
+              <span className="absolute end-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] text-white">
+                {notifications.length}
+              </span>
+            )}
+          </Button>
+          {showNotifications && (
+            <div className="absolute end-0 top-full z-50 mt-2 w-72 rounded-lg border bg-background shadow-lg">
+              <p className="border-b px-4 py-2 text-sm font-medium">
+                {locale === 'ar' ? 'الإشعارات' : locale === 'he' ? 'התראות' : 'Notifications'}
+              </p>
+              {notifications.length === 0 ? (
+                <p className="px-4 py-3 text-sm text-muted-foreground">
+                  {locale === 'ar' ? 'لا توجد إشعارات جديدة.' : locale === 'he' ? 'אין התראות חדשות.' : 'No new notifications.'}
+                </p>
+              ) : (
+                notifications.map((item) => (
+                  <button
+                    key={item.id}
+                    className="flex w-full flex-col items-start px-4 py-2 text-start hover:bg-muted"
+                    onClick={() => {
+                      setShowNotifications(false)
+                      router.push(`/${locale}${item.href}`)
+                    }}
+                  >
+                    <span className="text-xs text-muted-foreground">
+                      {item.kind === 'order'
+                        ? locale === 'ar' ? 'طلب قيد الانتظار' : locale === 'he' ? 'הזמנה ממתינה' : 'Pending order'
+                        : item.kind === 'cash'
+                          ? locale === 'ar' ? 'تحصيل نقدي' : locale === 'he' ? 'גביית מזומן' : 'Cash to collect'
+                          : item.kind === 'return'
+                            ? locale === 'ar' ? 'طلب إرجاع' : locale === 'he' ? 'בקשת החזרה' : 'Return request'
+                            : locale === 'ar' ? 'تنبيه مخزون' : locale === 'he' ? 'התראת מלאי' : 'Stock alert'}
+                    </span>
+                    <span className="text-sm font-medium">{item.title}</span>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </div>
 
         <div ref={langMenuRef} className="relative">
           <Button

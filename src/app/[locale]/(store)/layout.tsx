@@ -36,11 +36,12 @@ async function Footer({
   storeName: string;
 }) {
   const t = await getTranslations("footer");
+  const tNav = await getTranslations("nav");
 
   return (
     <footer className="border-t border-gray-200 bg-gray-50">
       <div className="container-store py-12">
-        <div className="grid gap-8 md:grid-cols-4">
+        <div className="grid gap-8 md:grid-cols-5">
           <div>
             <h3 className="font-display mb-4 text-lg font-bold">{storeName}</h3>
             <p className="text-sm text-gray-600">{t("tagline")}</p>
@@ -55,12 +56,42 @@ async function Footer({
               </li>
               <li>
                 <Link href={`/${locale}/lookbook`} className="hover:text-black">
-                  Lookbook
+                  {tNav("lookbook")}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/returns`} className="hover:text-black">
                   {t("returns")}
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="mb-4 font-semibold">{tNav("categories")}</h4>
+            <ul className="space-y-2 text-sm text-gray-600">
+              <li>
+                <Link href={`/${locale}/category/men`} className="hover:text-black">
+                  {tNav("men")}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${locale}/category/women`} className="hover:text-black">
+                  {tNav("women")}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${locale}/category/kids`} className="hover:text-black">
+                  {tNav("kids")}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${locale}/category/shoes`} className="hover:text-black">
+                  {tNav("shoes")}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${locale}/category/accessories`} className="hover:text-black">
+                  {tNav("accessories")}
                 </Link>
               </li>
             </ul>

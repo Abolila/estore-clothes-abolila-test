@@ -70,10 +70,14 @@ export async function PATCH(request: NextRequest, context: Ctx) {
         ? Number(data.giftWrap)
         : Number(currentOrder.giftWrap);
 
-    const total =
-      data.total !== undefined
-        ? Number(data.total)
-        : computeOrderTotal({ subtotal, discount, shipping, giftWrap });
+    const taxAmount = Number(currentOrder.taxAmount) || 0;
+    const total = computeOrderTotal({
+      subtotal,
+      discount,
+      shipping,
+      giftWrap,
+      taxAmount,
+    });
 
     const invoiceTouched =
       data.shipping !== undefined ||

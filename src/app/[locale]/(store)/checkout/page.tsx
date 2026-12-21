@@ -122,7 +122,7 @@ export default function CheckoutPage() {
   const [apiZones, setApiZones] = useState<ApiZone[]>([]);
   const [quotedShipping, setQuotedShipping] = useState(0);
   const [taxRate, setTaxRate] = useState(0);
-  const [freeShippingThreshold, setFreeShippingThreshold] = useState(200);
+  const [freeShippingThreshold, setFreeShippingThreshold] = useState(350);
   const [discountLines, setDiscountLines] = useState<
     Array<{ name: string; amount: number; discountType: string; code?: string }>
   >([]);
@@ -137,8 +137,8 @@ export default function CheckoutPage() {
     trackActivity("start_checkout");
     fetch("/api/store/settings/public")
       .then((r) => r.json())
-      .then((s) => setFreeShippingThreshold(Number(s.freeShippingMinOrder) || 200))
-      .catch(() => setFreeShippingThreshold(200));
+      .then((s) => setFreeShippingThreshold(Number(s.freeShippingMinOrder) || 350))
+      .catch(() => setFreeShippingThreshold(350));
   }, []);
 
   useEffect(() => {
@@ -535,6 +535,11 @@ export default function CheckoutPage() {
               selectedZone?.cities.find((c) => c.id === formData.cityId)?.nameEn ||
               formData.cityName.trim() ||
               undefined,
+            cityName: selectedZone
+              ? selectedZone.cities.find((c) => c.id === formData.cityId)
+                ? cityLabel(selectedZone.cities.find((c) => c.id === formData.cityId)!, locale)
+                : formData.cityName.trim() || undefined
+              : formData.cityName.trim() || undefined,
             street: formData.address,
             area: formData.address,
             address: formData.address,

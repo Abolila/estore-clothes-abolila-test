@@ -18,9 +18,9 @@ async function loadDashboard(locale: string) {
         where: { status: { not: 'CANCELLED' } },
         _sum: { total: true },
       }),
-      prisma.order.count(),
+      prisma.order.count({ where: { status: { not: 'CANCELLED' } } }),
       prisma.product.count({ where: { status: 'ACTIVE' } }),
-      prisma.user.count({ where: { role: 'CUSTOMER' } }),
+      prisma.order.findMany({ select: { phone: true }, distinct: ['phone'] }).then((rows) => rows.length),
       prisma.order.findMany({
         orderBy: { createdAt: 'desc' },
         take: 4,

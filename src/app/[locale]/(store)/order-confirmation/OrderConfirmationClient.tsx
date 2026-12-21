@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, normalizePhone } from "@/lib/utils";
 import { localizeCatalogTerm } from "@/config/store.config";
 import { trackActivity } from "@/lib/activity-tracker";
 
@@ -27,6 +27,8 @@ interface OrderDetails {
   phone: string;
   subtotal: number;
   shipping: number;
+  discount?: number;
+  taxAmount?: number;
   total: number;
   shippingAddress: {
     name: string;
@@ -59,7 +61,8 @@ export default function OrderConfirmationClient() {
   const locale = params.locale as string;
   const t = useTranslations();
   const orderNumber = searchParams.get("orderNumber");
-  const phoneParam = searchParams.get("phone");
+  const rawPhone = searchParams.get("phone");
+  const phoneParam = rawPhone ? (normalizePhone(rawPhone) ?? rawPhone.replace(/\s/g, "")) : null;
 
   const [order, setOrder] = useState<OrderDetails | null>(null);
   const [loading, setLoading] = useState(true);
@@ -76,7 +79,7 @@ export default function OrderConfirmationClient() {
     async function fetchOrder() {
       try {
         const response = await fetch(
-          `/api/orders/track?orderNumber=${encodeURIComponent(orderNumber!)}&phone=${encodeURIComponent(phoneParam!.replace(/\s/g, ""))}`,
+          `/api/orders/track?orderNumber=${encodeURIComponent(orderNumber!)}&phone=${encodeURIComponent(phoneParam!)}`,
         );
         if (!response.ok) throw new Error("Failed to fetch order");
         const data = await response.json();
@@ -187,11 +190,7 @@ export default function OrderConfirmationClient() {
                 <p className="text-xl font-bold">{order.orderNumber}</p>
               </div>
               <div className="rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-900">
-                {locale === "ar"
-                  ? "قيد الانتظار"
-                  : locale === "he"
-                  ? "ממתין"
-                  : "Pending"}
+                {t(`orderTracking.status.${order.status.toLowerCase()}`)}
               </div>
             </div>
 
@@ -229,8 +228,9 @@ export default function OrderConfirmationClient() {
                     <br />
                     {order.shippingAddress.address}
                     <br />
-                    {order.shippingAddress.cityName},{" "}
-                    {order.shippingAddress.zoneName}
+                    {[order.shippingAddress.cityName, order.shippingAddress.zoneName]
+                      .filter(Boolean)
+                      .join(", ")}
                     {order.shippingAddress.notes && (
                       <>
                         <br />
@@ -286,10 +286,22 @@ export default function OrderConfirmationClient() {
                 <span className="text-gray-600">{t("cart.subtotal")}</span>
                 <span>{formatPrice(Number(order.subtotal), locale)}</span>
               </div>
+              {Number(order.discount) > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600">{t("cart.discount")}</span>
+                  <span>-{formatPrice(Number(order.discount), locale)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">{t("cart.shipping")}</span>
                 <span>{formatPrice(Number(order.shipping), locale)}</span>
               </div>
+              {Number(order.taxAmount) > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600">{t("cart.tax")}</span>
+                  <span>{formatPrice(Number(order.taxAmount), locale)}</span>
+                </div>
+              )}
               <div className="flex justify-between border-t pt-2 text-lg font-bold">
                 <span>{t("cart.total")}</span>
                 <span>{formatPrice(Number(order.total), locale)}</span>

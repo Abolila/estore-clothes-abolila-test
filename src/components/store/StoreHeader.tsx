@@ -169,7 +169,7 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
               )}
             </Link>
             <Link
-              href={`/${locale}/order-tracking`}
+              href={`/${locale}/account`}
               className={cn(iconLinkClass, "hidden sm:inline-flex")}
               aria-label={t("account")}
             >
@@ -234,6 +234,13 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
                   {t(item.key)}
                 </Link>
               ))}
+              <Link
+                href={`/${locale}/account`}
+                onClick={closeMobile}
+                className={drawerLinkClass}
+              >
+                {t("account")}
+              </Link>
               <Link
                 href={`/${locale}/wishlist`}
                 onClick={closeMobile}

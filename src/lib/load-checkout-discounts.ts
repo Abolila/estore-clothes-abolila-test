@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import type { AutoDiscount, Coupon } from "@/lib/discounts";
 import type { MatrixRule, PromotionCampaignDto } from "@/lib/campaign-engine";
 import { ensureDiscountMatrix } from "@/lib/ensure-discount-matrix";
+import { getFreeShippingThreshold } from "@/lib/free-shipping";
 
 function mapCampaign(row: {
   id: string;
@@ -51,6 +52,8 @@ export async function loadCheckoutDiscountContext(couponCode?: string, locale = 
     prisma.saleEvent.findMany({ where: { isActive: true } }),
   ]);
 
+  const freeShippingThreshold = await getFreeShippingThreshold();
+
   let coupon: Coupon | null = null;
   if (couponCode) {
     const c = await prisma.coupon.findUnique({
@@ -63,7 +66,12 @@ export async function loadCheckoutDiscountContext(couponCode?: string, locale = 
         description: c.description ?? undefined,
         discountType: c.discountType,
         discountValue: Number(c.discountValue),
-        minOrderAmount: c.minOrderAmount != null ? Number(c.minOrderAmount) : undefined,
+        minOrderAmount:
+          c.discountType === "FREE_SHIPPING"
+            ? freeShippingThreshold
+            : c.minOrderAmount != null
+              ? Number(c.minOrderAmount)
+              : undefined,
         maxDiscount: c.maxDiscount != null ? Number(c.maxDiscount) : undefined,
         usageLimit: c.usageLimit ?? undefined,
         usageLimitPerUser: c.usageLimitPerUser ?? undefined,
@@ -77,7 +85,6 @@ export async function loadCheckoutDiscountContext(couponCode?: string, locale = 
       };
     }
   }
-
   const autoDiscounts: AutoDiscount[] = autoRows.map((d: (typeof autoRows)[number]) => ({
     id: d.id,
     name: d.name,
@@ -85,7 +92,12 @@ export async function loadCheckoutDiscountContext(couponCode?: string, locale = 
     discountType: d.discountType,
     discountValue: Number(d.discountValue),
     condition: d.condition as AutoDiscount["condition"],
-    conditionValue: d.conditionValue ? Number(d.conditionValue) : undefined,
+    conditionValue:
+      d.discountType === "FREE_SHIPPING"
+        ? freeShippingThreshold
+        : d.conditionValue
+          ? Number(d.conditionValue)
+          : undefined,
     categoryIds: d.categoryIds,
     priority: d.priority,
     stackable: d.stackable,

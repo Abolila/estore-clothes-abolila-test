@@ -21,12 +21,25 @@ export default function ProductAttributesAdminPage() {
     const res = await fetch(`/api/products?locale=${locale}&limit=50`);
     const data = await res.json();
     const rows =
-      data.products?.map((p: { id: string; slug: string; name: string; category: string }) => ({
-        id: p.id,
-        slug: p.slug,
-        name: p.name,
-        category: p.category,
-      })) || [];
+      data.products?.map((p: {
+        id: string;
+        slug: string;
+        translations?: { locale?: string; name: string }[];
+        category?: { translations?: { locale?: string; name: string }[]; slug?: string } | string | null;
+      }) => {
+        const name =
+          p.translations?.find((t) => t.locale === locale)?.name ||
+          p.translations?.[0]?.name ||
+          p.slug;
+        const category =
+          typeof p.category === "string"
+            ? p.category
+            : p.category?.translations?.find((t) => t.locale === locale)?.name ||
+              p.category?.translations?.[0]?.name ||
+              p.category?.slug ||
+              "—";
+        return { id: p.id, slug: p.slug, name, category };
+      }) || [];
     setProducts(rows);
     setLoading(false);
   }, [locale]);

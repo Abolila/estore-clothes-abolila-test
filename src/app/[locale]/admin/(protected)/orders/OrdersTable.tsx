@@ -102,8 +102,11 @@ export function OrdersTable({
   const getNextStatus = (currentStatus: string): string | null => {
     const workflow: Record<string, string> = {
       PENDING: 'CONFIRMED',
-      CONFIRMED: 'PROCESSING',
-      PROCESSING: 'SHIPPED',
+      NEW: 'CONFIRMED',
+      CONFIRMED: 'PREPARING',
+      PREPARING: 'OUT_FOR_DELIVERY',
+      PROCESSING: 'PREPARING',
+      OUT_FOR_DELIVERY: 'DELIVERED',
       SHIPPED: 'DELIVERED',
     }
     return workflow[currentStatus] || null

@@ -21,6 +21,7 @@ async function fetchOrders(
   search: string,
   status: string,
   page: number,
+  locale: string,
   dateFrom?: string,
   dateTo?: string,
 ) {
@@ -84,6 +85,7 @@ async function fetchOrders(
     createdAt: order.createdAt,
     items: order.items.map((item) => {
       const tr =
+        item.variant?.product?.translations?.find((x) => x.locale === locale) ||
         item.variant?.product?.translations?.find((x) => x.locale === 'en') ||
         item.variant?.product?.translations?.[0]
       return {
@@ -115,6 +117,7 @@ export default async function AdminOrdersPage({ params, searchParams }: AdminOrd
     search,
     status,
     page,
+    locale,
     sp.dateFrom,
     sp.dateTo,
   )
