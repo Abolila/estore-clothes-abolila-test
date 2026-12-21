@@ -135,9 +135,11 @@ Background removal needs the required local file: `models/u2net.onnx` (never dow
 Shoppers can photograph or upload a product on `/search` (header camera). The Next.js store embeds the query **locally** with quantized CLIP ViT-B/32 ONNX (`clip-vit-b32-vision.onnx`) and ranks catalog products by cosine similarity. No cloud vision API is called at query time.
 
 ```bash
-pnpm image-ai:models                 # downloads required u2net + CLIP (checksummed)
+pnpm image-ai:models                 # downloads required u2net + CLIP vision/text + tokenizer
 pnpm visual-search:seed              # write ProductVisualEmbedding rows
 ```
+
+Warehouse receiving uses the same local CLIP pair for clothing type, plus U²-Net (`u2net.onnx`) to count separated foreground items. Inference never downloads weights.
 
 Update CLIP later: `pnpm image-ai:models -- clip-vit-b32-vision` then `pnpm visual-search:seed -- --force`.
 

@@ -6,11 +6,13 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 
 ## AS-62 — Supplier invoice photo receiving (21 Dec 2026)
 
-- PR on `cursor/supplier-invoice-receiving-1752` — **open for review; do not merge/publish unless owner asks.** Keep `abolila-store` private.
-- Admin `/{locale}/admin/receiving`: camera/upload invoice + count photos, supplier metadata, match lines to variant SKUs, propose draft qty from invoice (honest offline — no fake vision counts), confirm actual qty, then commit stock + `StockLog` `RECEIVING` with discrepancy audit.
-- Prisma: `Supplier`, `SupplierInvoice`, `SupplierInvoicePhoto`, `SupplierReceivingLine`. Reuses inventory permissions (WAREHOUSE).
-- `IMAGE_AI_URL` / count model unset → offline banner; photo docs + manual confirm still work. Future hook: `IMAGE_AI_COUNT_URL`.
-- Verified: unit + DB smoke, `tsc`, `pnpm build`, API smoke (create → photo → line → propose → confirm → commit, stock +5), ar/en admin pages 200.
+- PR [#59](https://github.com/Abolila/estore-clothes-abolila-test/pull/59) on `cursor/supplier-invoice-receiving-1752` — **open for review; do not merge/publish unless owner asks.** Keep `abolila-store` private.
+- Admin `/{locale}/admin/receiving`: camera/upload invoice + goods photos, supplier metadata, match lines to variant SKUs.
+- **Photo proposal (real local models):** COUNT photo runs CLIP ViT-B/32 zero-shot clothing type + U²-Net separated-foreground count. Staff can correct proposed qty/type. Actual count confirmation is still required before stock commit + `StockLog` `RECEIVING`.
+- Honest offline: if CLIP text/tokenizer or `u2net.onnx` is missing, no quantity or type is invented; UI lists the missing files. `IMAGE_AI_URL` is not required for this local path. Optional remote hook: `IMAGE_AI_COUNT_URL`.
+- Setup download: `pnpm image-ai:models` (required CLIP vision/text, tokenizer, u2net). Weights stay gitignored.
+- Limits: U²-Net counts separated blobs, not stacked identical garments. CLIP type is approximate. YOLOX/COCO was tested and rejected for clothing count (it labeled a shirt photo as chairs).
+- Verified: receiving-unit, receiving-vision-smoke (flat-lay → qty 1, type shirt), `tsc`, `pnpm build`, API smoke (count photo → staff correction → confirm → commit), ar/en/he admin pages 200.
 - Design/test notes: Project store `internal/supplier-invoice-receiving.md`.
 
 ## AS-60 — Leftover fixes (21 Dec 2026) ✅ merged

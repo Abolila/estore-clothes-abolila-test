@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:seed": "prisma db seed",
-    "test:store": "pnpm exec tsx scripts/permissions-unit.ts && pnpm exec tsx scripts/receiving-unit.ts && pnpm exec tsx scripts/preview-unit.ts && pnpm exec tsx scripts/visual-search-unit.ts && pnpm exec tsx scripts/sales-optimization-unit.ts && node scripts/security-api-smoke.mjs && node scripts/ui-ux-smoke.mjs && node scripts/full-flow-walkthrough.mjs && node scripts/extended-screen-pass.mjs && node scripts/deep-store-test.mjs && node scripts/exhaustive-ui-api-pass.mjs && node scripts/money-flow-e2e.mjs && node scripts/contrast-audit.mjs && node scripts/click-everything.mjs && node scripts/visual-search-smoke.mjs && node scripts/sales-optimization-journeys.mjs",
+    "test:store": "pnpm exec tsx scripts/permissions-unit.ts && pnpm exec tsx scripts/receiving-unit.ts && pnpm exec tsx scripts/receiving-vision-smoke.ts && pnpm exec tsx scripts/preview-unit.ts && pnpm exec tsx scripts/visual-search-unit.ts && pnpm exec tsx scripts/sales-optimization-unit.ts && node scripts/security-api-smoke.mjs && node scripts/ui-ux-smoke.mjs && node scripts/full-flow-walkthrough.mjs && node scripts/extended-screen-pass.mjs && node scripts/deep-store-test.mjs && node scripts/exhaustive-ui-api-pass.mjs && node scripts/money-flow-e2e.mjs && node scripts/contrast-audit.mjs && node scripts/click-everything.mjs && node scripts/visual-search-smoke.mjs && node scripts/sales-optimization-journeys.mjs",
     "models:mannequin": "node scripts/generate-mannequin-glb.mjs",
     "images:demo": "tsx scripts/generate-demo-images.ts",
     "images:photos": "tsx scripts/fetch-product-photos.ts",

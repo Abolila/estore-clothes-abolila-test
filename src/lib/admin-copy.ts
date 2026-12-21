@@ -142,7 +142,7 @@ const COPY = {
     inventory: 'Inventory',
     receiving: 'Supplier receiving',
     receivingHint:
-      'Photograph supplier invoices, match lines to SKUs, confirm actual counts, then commit stock. Auto-count stays off until a local model is configured.',
+      'Photograph supplier invoices and newly arrived goods. Local models may propose an approximate quantity and clothing type. Staff correct those values and confirm the actual count before stock is saved.',
     newInvoice: 'New supplier invoice',
     supplierName: 'Supplier name',
     invoiceNumber: 'Invoice number',
@@ -157,13 +157,19 @@ const COPY = {
     proposedQty: 'Proposed qty',
     confirmedQty: 'Confirmed qty',
     discrepancy: 'Discrepancy',
-    proposeCounts: 'Propose from invoice',
+    proposeCounts: 'Propose from photo',
+    proposedType: 'Clothing type',
+    photoProposal: 'Photo proposal',
+    saveProposal: 'Save correction',
+    modelNote: 'Model note',
     confirmCounts: 'Confirm counts',
     commitStock: 'Commit to stock',
     cancelInvoice: 'Cancel invoice',
     noInvoices: 'No supplier invoices yet.',
     countOffline:
-      'No local clothing-count model is available. Enter quantities manually and confirm before stock updates.',
+      'No local clothing-count or type model is available. Enter quantities manually and confirm before stock updates.',
+    countReady:
+      'Local photo models can propose an approximate quantity and clothing type. Confirm the actual count before stock updates.',
     matchVariant: 'Match SKU',
     backToList: 'Back to list',
     committed: 'Committed',
@@ -322,7 +328,7 @@ const COPY = {
     inventory: 'المخزون',
     receiving: 'استلام الموردين',
     receivingHint:
-      'صوّر فواتير الموردين، اربط البنود برموز المنتجات، أكّد الكميات الفعلية، ثم أضف للمخزون. العدّ التلقائي يبقى متوقفاً حتى يُضبط نموذج محلي.',
+      'صوّر فواتير الموردين والبضاعة الواصلة. قد يقترح النموذج المحلي كمية تقريبية ونوع الملابس. يصحح الموظفون القيم ويؤكدون العدّ الفعلي قبل حفظ المخزون.',
     newInvoice: 'فاتورة مورد جديدة',
     supplierName: 'اسم المورد',
     invoiceNumber: 'رقم الفاتورة',
@@ -337,13 +343,19 @@ const COPY = {
     proposedQty: 'الكمية المقترحة',
     confirmedQty: 'الكمية المؤكدة',
     discrepancy: 'الفرق',
-    proposeCounts: 'اقتراح من الفاتورة',
+    proposeCounts: 'اقتراح من الصورة',
+    proposedType: 'نوع الملابس',
+    photoProposal: 'اقتراح الصورة',
+    saveProposal: 'حفظ التصحيح',
+    modelNote: 'ملاحظة النموذج',
     confirmCounts: 'تأكيد الكميات',
     commitStock: 'إضافة للمخزون',
     cancelInvoice: 'إلغاء الفاتورة',
     noInvoices: 'لا توجد فواتير موردين بعد.',
     countOffline:
-      'لا يتوفر نموذج محلي لعدّ الملابس. أدخل الكميات يدوياً وأكّدها قبل تحديث المخزون.',
+      'لا يتوفر نموذج محلي لعدّ الملابس أو تصنيفها. أدخل الكميات يدوياً وأكّدها قبل تحديث المخزون.',
+    countReady:
+      'يمكن للنماذج المحلية اقتراح كمية تقريبية ونوع الملابس. أكّد العدّ الفعلي قبل تحديث المخزون.',
     matchVariant: 'ربط رمز المنتج',
     backToList: 'العودة للقائمة',
     committed: 'مُرحَّل للمخزون',
@@ -502,7 +514,7 @@ const COPY = {
     inventory: 'מלאי',
     receiving: 'קליטת ספקים',
     receivingHint:
-      'צלמו חשבוניות ספק, התאימו שורות למק״טים, אשרו כמויות בפועל ואז עדכנו מלאי. ספירה אוטומטית כבויה עד שמוגדר מודל מקומי.',
+      'צלמו חשבוניות ספק וסחורה שהגיעה. מודלים מקומיים עשויים להציע כמות משוערת וסוג בגד. הצוות מתקן ומאשר את הספירה בפועל לפני שמירת מלאי.',
     newInvoice: 'חשבונית ספק חדשה',
     supplierName: 'שם ספק',
     invoiceNumber: 'מספר חשבונית',
@@ -517,13 +529,19 @@ const COPY = {
     proposedQty: 'כמות מוצעת',
     confirmedQty: 'כמות מאושרת',
     discrepancy: 'הפרש',
-    proposeCounts: 'הצעה מהחשבונית',
+    proposeCounts: 'הצעה מהתמונה',
+    proposedType: 'סוג בגד',
+    photoProposal: 'הצעת תמונה',
+    saveProposal: 'שמירת תיקון',
+    modelNote: 'הערת מודל',
     confirmCounts: 'אישור כמויות',
     commitStock: 'עדכון מלאי',
     cancelInvoice: 'ביטול חשבונית',
     noInvoices: 'עדיין אין חשבוניות ספק.',
     countOffline:
-      'אין מודל מקומי לספירת בגדים. הזינו כמויות ידנית ואשרו לפני עדכון מלאי.',
+      'אין מודל מקומי לספירה או לסיווג בגדים. הזינו כמויות ידנית ואשרו לפני עדכון מלאי.',
+    countReady:
+      'מודלים מקומיים יכולים להציע כמות משוערת וסוג בגד. אשרו את הספירה בפועל לפני עדכון מלאי.',
     matchVariant: 'התאמת מק״ט',
     backToList: 'חזרה לרשימה',
     committed: 'עודכן במלאי',
@@ -702,6 +720,28 @@ export function facetLabel(value: string, locale: string): string {
   return FACET_LABELS[value]?.[localeOf(locale)]
     || FACET_LABELS[value.toLowerCase()]?.[localeOf(locale)]
     || value
+}
+
+const CLOTHING_TYPE_LABELS: Record<string, Record<AdminLocale, string>> = {
+  't-shirt': { en: 'T-shirt', ar: 'تيشيرت', he: 'טישירט' },
+  shirt: { en: 'Shirt', ar: 'قميص', he: 'חולצה' },
+  hoodie: { en: 'Hoodie', ar: 'هودي', he: 'קפוצ׳ון' },
+  sweater: { en: 'Sweater', ar: 'كنزة', he: 'סוודר' },
+  jacket: { en: 'Jacket', ar: 'سترة', he: 'ז׳קט' },
+  jeans: { en: 'Jeans', ar: 'جينز', he: 'ג׳ינס' },
+  trousers: { en: 'Trousers', ar: 'بنطال', he: 'מכנסיים' },
+  shorts: { en: 'Shorts', ar: 'شورت', he: 'מכנסיים קצרים' },
+  dress: { en: 'Dress', ar: 'فستان', he: 'שמלה' },
+  skirt: { en: 'Skirt', ar: 'تنورة', he: 'חצאית' },
+  shoes: { en: 'Shoes', ar: 'حذاء', he: 'נעליים' },
+  boots: { en: 'Boots', ar: 'جزمة', he: 'מגפיים' },
+  sandals: { en: 'Sandals', ar: 'صندل', he: 'סנדלים' },
+  bag: { en: 'Bag', ar: 'حقيبة', he: 'תיק' },
+}
+
+export function clothingTypeLabel(value: string | null | undefined, locale: string): string {
+  if (!value) return ''
+  return CLOTHING_TYPE_LABELS[value]?.[localeOf(locale)] || value
 }
 
 export function colorLabel(value: string | null | undefined, locale: string): string {

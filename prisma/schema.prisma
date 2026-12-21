@@ -811,12 +811,18 @@ model SupplierInvoice {
 }
 
 model SupplierInvoicePhoto {
-  id           String   @id @default(cuid())
-  invoiceId    String
-  url          String
-  thumbnailUrl String?
-  kind         String   @default("INVOICE") // INVOICE | COUNT
-  createdAt    DateTime @default(now())
+  id             String   @id @default(cuid())
+  invoiceId      String
+  url            String
+  thumbnailUrl   String?
+  kind           String   @default("INVOICE") // INVOICE | COUNT
+  /// Approximate quantity from a local count model — never commits stock alone
+  proposedQty    Int?
+  /// Clothing type key from local CLIP (e.g. shirt, shoes) — staff may correct
+  proposedType   String?
+  proposedSource String?
+  proposedNote   String?
+  createdAt      DateTime @default(now())
 
   invoice SupplierInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 
@@ -833,6 +839,7 @@ model SupplierReceivingLine {
   invoiceQty   Int?
   /// Approximate count from offline model or invoice copy — never commits stock alone
   proposedQty  Int?
+  proposedType String?
   proposedSource String?
   /// Staff-confirmed actual count; required before stock commit
   confirmedQty Int?

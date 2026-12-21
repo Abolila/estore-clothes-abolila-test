@@ -54,6 +54,10 @@ export function serializeReceivingInvoice(invoice: InvoiceWithRelations, locale 
       url: p.url,
       thumbnailUrl: p.thumbnailUrl,
       kind: p.kind,
+      proposedQty: p.proposedQty,
+      proposedType: p.proposedType,
+      proposedSource: p.proposedSource,
+      proposedNote: p.proposedNote,
       createdAt: p.createdAt.toISOString(),
     })),
     lines: invoice.lines
@@ -72,6 +76,7 @@ export function serializeReceivingInvoice(invoice: InvoiceWithRelations, locale 
           productLabel: line.productLabel,
           invoiceQty: line.invoiceQty,
           proposedQty: line.proposedQty,
+          proposedType: line.proposedType,
           proposedSource: line.proposedSource,
           confirmedQty: line.confirmedQty,
           discrepancy,

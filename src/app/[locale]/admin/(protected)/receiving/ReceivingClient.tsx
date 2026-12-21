@@ -8,13 +8,16 @@ import {
   CardContent,
   Input,
 } from '@/components/admin/ui'
-import { adminCopy, colorLabel } from '@/lib/admin-copy'
+import { adminCopy, clothingTypeLabel, colorLabel } from '@/lib/admin-copy'
 
 type CountStatus = {
   available: boolean
   mode: string
   reason: string
   imageAiConfigured: boolean
+  countReady?: boolean
+  typeReady?: boolean
+  missing?: string[]
 }
 
 type Photo = {
@@ -22,6 +25,10 @@ type Photo = {
   url: string
   thumbnailUrl: string | null
   kind: string
+  proposedQty: number | null
+  proposedType: string | null
+  proposedSource: string | null
+  proposedNote: string | null
 }
 
 type Line = {
@@ -31,6 +38,7 @@ type Line = {
   productLabel: string | null
   invoiceQty: number | null
   proposedQty: number | null
+  proposedType: string | null
   proposedSource: string | null
   confirmedQty: number | null
   discrepancy: number | null
@@ -92,6 +100,8 @@ export function ReceivingClient({ locale }: { locale: string }) {
   const cameraRef = useRef<HTMLInputElement>(null)
   const uploadRef = useRef<HTMLInputElement>(null)
   const countCameraRef = useRef<HTMLInputElement>(null)
+  const countUploadRef = useRef<HTMLInputElement>(null)
+  const [photoDraft, setPhotoDraft] = useState<Record<string, { qty: string; type: string }>>({})
 
   const statusLabel = (status: string) => {
     if (status === 'DRAFT') return copy.draft
@@ -219,7 +229,31 @@ export function ReceivingClient({ locale }: { locale: string }) {
     }
     setInvoice(data.invoice)
     setCountStatus(data.countStatus || null)
+    if (data.photoProposal?.note) setMsg(data.photoProposal.note)
     await loadList()
+  }
+
+  async function savePhotoProposal(photoId: string) {
+    if (!invoice) return
+    const draft = photoDraft[photoId]
+    if (!draft) return
+    setBusy(true)
+    const res = await fetch(`/api/admin/receiving/${invoice.id}/photos/${photoId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        proposedQty: draft.qty === '' ? null : parseInt(draft.qty, 10),
+        proposedType: draft.type.trim() || null,
+      }),
+    })
+    const data = await res.json().catch(() => ({}))
+    setBusy(false)
+    if (!res.ok) {
+      setMsg(data.error || copy.saveProposal)
+      return
+    }
+    setInvoice(data.invoice)
+    setMsg(copy.saveProposal)
   }
 
   async function addLine() {
@@ -369,9 +403,10 @@ export function ReceivingClient({ locale }: { locale: string }) {
         </div>
 
         <p className="text-sm text-muted-foreground">{copy.receivingHint}</p>
-        {countStatus && !countStatus.available ? (
+        {countStatus ? (
           <p className="rounded-lg border border-border bg-muted/40 p-3 text-sm">
-            {copy.countOffline}
+            {countStatus.available ? copy.countReady : copy.countOffline}
+            <span className="mt-1 block text-muted-foreground">{countStatus.reason}</span>
           </p>
         ) : null}
         {msg ? (
@@ -474,14 +509,25 @@ export function ReceivingClient({ locale }: { locale: string }) {
         <section className="space-y-3">
           <h2 className="text-lg font-semibold">{copy.countPhotos}</h2>
           {!readOnly ? (
-            <Button
-              size="sm"
-              type="button"
-              disabled={busy}
-              onClick={() => countCameraRef.current?.click()}
-            >
-              {copy.takePhoto}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                type="button"
+                disabled={busy}
+                onClick={() => countCameraRef.current?.click()}
+              >
+                {copy.takePhoto}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                type="button"
+                disabled={busy}
+                onClick={() => countUploadRef.current?.click()}
+              >
+                {copy.uploadPhoto}
+              </Button>
+            </div>
           ) : null}
           <input
             ref={countCameraRef}
@@ -495,23 +541,82 @@ export function ReceivingClient({ locale }: { locale: string }) {
               e.target.value = ''
             }}
           />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {countPhotos.map((p) => (
-              <a
-                key={p.id}
-                href={p.url}
-                target="_blank"
-                rel="noreferrer"
-                className="overflow-hidden rounded-lg border border-border"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={p.thumbnailUrl || p.url}
-                  alt=""
-                  className="aspect-square w-full object-cover"
-                />
-              </a>
-            ))}
+          <input
+            ref={countUploadRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              if (file) void uploadPhoto(file, 'COUNT')
+              e.target.value = ''
+            }}
+          />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {countPhotos.map((p) => {
+              const draft = photoDraft[p.id] || {
+                qty: p.proposedQty == null ? '' : String(p.proposedQty),
+                type: p.proposedType || '',
+              }
+              return (
+                <Card key={p.id}>
+                  <CardContent className="space-y-3 p-3">
+                    <a href={p.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-border">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={p.thumbnailUrl || p.url}
+                        alt=""
+                        className="aspect-square w-full object-cover"
+                      />
+                    </a>
+                    <p className="text-sm font-medium">{copy.photoProposal}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {copy.proposedQty}: {p.proposedQty ?? '—'} · {copy.proposedType}:{' '}
+                      {p.proposedType ? clothingTypeLabel(p.proposedType, locale) : '—'}
+                    </p>
+                    {p.proposedNote ? (
+                      <p className="text-xs text-muted-foreground">
+                        {copy.modelNote}: {p.proposedNote}
+                      </p>
+                    ) : null}
+                    {!readOnly ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        <Input
+                          type="number"
+                          min={0}
+                          placeholder={copy.proposedQty}
+                          value={draft.qty}
+                          onChange={(e) =>
+                            setPhotoDraft((d) => ({
+                              ...d,
+                              [p.id]: { ...draft, qty: e.target.value },
+                            }))
+                          }
+                        />
+                        <Input
+                          placeholder={copy.proposedType}
+                          value={draft.type}
+                          onChange={(e) =>
+                            setPhotoDraft((d) => ({
+                              ...d,
+                              [p.id]: { ...draft, type: e.target.value },
+                            }))
+                          }
+                        />
+                        <Button
+                          size="sm"
+                          className="col-span-2"
+                          disabled={busy}
+                          onClick={() => savePhotoProposal(p.id)}
+                        >
+                          {copy.saveProposal}
+                        </Button>
+                      </div>
+                    ) : null}
+                  </CardContent>
+                </Card>
+              )
+            })}
           </div>
         </section>
 
@@ -655,7 +760,10 @@ export function ReceivingClient({ locale }: { locale: string }) {
                       />
                     </label>
                   </div>
-                  <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
+                    {copy.proposedType}: {line.proposedType ? clothingTypeLabel(line.proposedType, locale) : '—'}
+                  </p>
+                    <p className="text-sm text-muted-foreground">
                     {copy.discrepancy}:{' '}
                     {line.discrepancy == null ? '—' : line.discrepancy > 0 ? `+${line.discrepancy}` : line.discrepancy}
                   </p>
@@ -676,6 +784,7 @@ export function ReceivingClient({ locale }: { locale: string }) {
                     <th className="text-start">{copy.sku}</th>
                     <th className="text-start">{copy.invoiceQty}</th>
                     <th className="text-start">{copy.proposedQty}</th>
+                    <th className="text-start">{copy.proposedType}</th>
                     <th className="text-start">{copy.confirmedQty}</th>
                     <th className="text-start">{copy.discrepancy}</th>
                   </tr>
@@ -716,6 +825,19 @@ export function ReceivingClient({ locale }: { locale: string }) {
                       </td>
                       <td className="p-2">
                         <Input
+                          className="w-28"
+                          disabled={readOnly || busy}
+                          value={line.proposedType ?? ''}
+                          onChange={(e) =>
+                            patchLine(line.id, {
+                              proposedType: e.target.value.trim() || null,
+                              proposedSource: 'MANUAL',
+                            })
+                          }
+                        />
+                      </td>
+                      <td className="p-2">
+                        <Input
                           type="number"
                           className="w-20"
                           disabled={readOnly || busy}
@@ -739,7 +861,7 @@ export function ReceivingClient({ locale }: { locale: string }) {
                   ))}
                   {invoice.lines.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="p-6 text-center text-muted-foreground">
+                      <td colSpan={7} className="p-6 text-center text-muted-foreground">
                         {copy.noVariants}
                       </td>
                     </tr>
@@ -783,9 +905,10 @@ export function ReceivingClient({ locale }: { locale: string }) {
         </Button>
       </div>
       <p className="text-sm text-muted-foreground">{copy.receivingHint}</p>
-      {countStatus && !countStatus.available ? (
+      {countStatus ? (
         <p className="rounded-lg border border-border bg-muted/40 p-3 text-sm">
-          {copy.countOffline}
+          {countStatus.available ? copy.countReady : copy.countOffline}
+          <span className="mt-1 block text-muted-foreground">{countStatus.reason}</span>
         </p>
       ) : null}
       {msg ? (

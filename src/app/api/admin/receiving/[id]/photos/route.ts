@@ -4,10 +4,11 @@ import { requirePermission } from '@/lib/api-auth'
 import { processUploadImage, validateImage } from '@/lib/images'
 import { receivingInvoiceInclude, serializeReceivingInvoice } from '@/lib/receiving-serialize'
 import { getCountProposalStatus } from '@/lib/receiving'
+import { proposeFromGoodsPhoto } from '@/lib/receiving-vision'
 
 const PHOTO_KINDS = new Set(['INVOICE', 'COUNT'])
 
-/** Upload camera/file photo for a supplier invoice. */
+/** Upload camera/file photo for a supplier invoice. COUNT photos run local type/count models. */
 export async function POST(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
@@ -39,12 +40,18 @@ export async function POST(
 
   const processed = await processUploadImage(buffer, file.name || 'invoice.jpg', `invoices/${id}`)
 
+  const proposal = kind === 'COUNT' ? await proposeFromGoodsPhoto(buffer) : null
+
   await prisma.supplierInvoicePhoto.create({
     data: {
       invoiceId: id,
       url: processed.url,
       thumbnailUrl: processed.thumbnailUrl,
       kind,
+      proposedQty: proposal?.proposedQty ?? null,
+      proposedType: proposal?.proposedType ?? null,
+      proposedSource: proposal?.proposedSource ?? null,
+      proposedNote: proposal?.note ?? null,
     },
   })
 
@@ -63,5 +70,6 @@ export async function POST(
   return NextResponse.json({
     invoice: serializeReceivingInvoice(updated),
     countStatus: getCountProposalStatus(),
+    photoProposal: proposal,
   })
 }
