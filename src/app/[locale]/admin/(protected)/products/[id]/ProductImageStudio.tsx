@@ -1,8 +1,8 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Image from 'next/image'
-import { Button, Card, CardContent, CardHeader, CardTitle } from '@/components/admin/ui'
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@/components/admin/ui'
 import { useRouter } from 'next/navigation'
 import { pickLocale } from '@/lib/admin-copy'
 
@@ -20,6 +20,8 @@ interface Props {
   existingImages: { id: string; url: string; thumbnailUrl: string | null }[]
 }
 
+type ServiceState = 'checking' | 'online' | 'offline'
+
 export function ProductImageStudio({ productId, locale, existingImages }: Props) {
   const router = useRouter()
   const L = (en: string, ar: string, he: string) => pickLocale(locale, en, ar, he)
@@ -30,8 +32,66 @@ export function ProductImageStudio({ productId, locale, existingImages }: Props)
   const [loading, setLoading] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [serviceState, setServiceState] = useState<ServiceState>('checking')
+  const [serviceDetail, setServiceDetail] = useState<string | null>(null)
+
+  const refreshService = useCallback(async () => {
+    setServiceState('checking')
+    try {
+      const res = await fetch('/api/admin/ai/models')
+      if (!res.ok) {
+        setServiceState('offline')
+        setServiceDetail(L(
+          'Could not check the image service.',
+          'تعذّر التحقق من خدمة الصور.',
+          'לא ניתן לבדוק את שירות התמונות.'
+        ))
+        return
+      }
+      const body = await res.json()
+      const available = Boolean(body?.service?.available)
+      setServiceState(available ? 'online' : 'offline')
+      if (!available) {
+        const err = typeof body?.service?.error === 'string' ? body.service.error : ''
+        setServiceDetail(
+          err.includes('not configured')
+            ? L(
+                'IMAGE_AI_URL is not set on this server. Upload and save the original photo manually.',
+                'IMAGE_AI_URL غير مضبوط على هذا الخادم. ارفع الصورة الأصلية واحفظها يدوياً.',
+                'IMAGE_AI_URL לא מוגדר בשרת הזה. העלו ושמרו את התמונה המקורית ידנית.'
+              )
+            : L(
+                'Image service is offline. Generation is unavailable — save the original manually.',
+                'خدمة الصور غير متصلة. التوليد غير متاح — احفظ الأصل يدوياً.',
+                'שירות התמונות לא מחובר. יצירה אינה זמינה — שמרו את המקור ידנית.'
+              )
+        )
+      } else {
+        setServiceDetail(null)
+      }
+    } catch {
+      setServiceState('offline')
+      setServiceDetail(L(
+        'Image service is offline. Generation is unavailable — save the original manually.',
+        'خدمة الصور غير متصلة. التوليد غير متاح — احفظ الأصل يدوياً.',
+        'שירות התמונות לא מחובר. יצירה אינה זמינה — שמרו את המקור ידנית.'
+      ))
+    }
+  }, [locale])
+
+  useEffect(() => {
+    void refreshService()
+  }, [refreshService])
 
   const generate = useCallback(async () => {
+    if (serviceState !== 'online') {
+      setError(L(
+        'Image generation is unavailable while the local AI service is offline.',
+        'توليد الصور غير متاح بينما خدمة الذكاء المحلي غير متصلة.',
+        'יצירת תמונות אינה זמינה כששירות הבינה המקומי לא מחובר.'
+      ))
+      return
+    }
     if (!file) {
       setError(L('Choose a product photo first', 'اختر صورة للمنتج أولاً', 'בחרו קודם תמונת מוצר'))
       return
@@ -53,6 +113,10 @@ export function ProductImageStudio({ productId, locale, existingImages }: Props)
       )
       const body = await res.json()
       if (!body.ok) {
+        if (body.serviceAvailable === false) {
+          setServiceState('offline')
+          setServiceDetail(body.message || body.error || serviceDetail)
+        }
         setNotice(body.message || body.error)
         return
       }
@@ -70,7 +134,7 @@ export function ProductImageStudio({ productId, locale, existingImages }: Props)
     } finally {
       setLoading(false)
     }
-  }, [file, productId])
+  }, [file, productId, serviceState, serviceDetail, locale])
 
   const saveManual = async () => {
     if (!file) return
@@ -139,12 +203,33 @@ export function ProductImageStudio({ productId, locale, existingImages }: Props)
           <CardTitle>{L('AI image variations', 'تنويعات صور الذكاء الاصطناعي', 'וריאציות תמונה של בינה')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            {L(
-              'Request 3–5 styles: clean background, enhanced, studio, lifestyle, high contrast. Uses the local image service when online; otherwise save the original manually.',
-              'اطلب 3–5 أنماط: خلفية نظيفة، محسّنة، استوديو، أسلوب حياة، تباين عالٍ. يُستخدم خدمة الصور المحلية عند الاتصال، وإلا احفظ الأصل يدوياً.',
-              'בקשו 3–5 סגנונות: רקע נקי, משופר, סטודיו, לייפסטייל, ניגודיות גבוהה. השירות המקומי משמש כשהוא מחובר; אחרת שמרו את המקור ידנית.'
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={serviceState === 'online' ? 'success' : serviceState === 'checking' ? 'secondary' : 'warning'}>
+              {serviceState === 'online'
+                ? L('Service online', 'الخدمة متصلة', 'השירות מחובר')
+                : serviceState === 'checking'
+                  ? L('Checking service…', 'جاري التحقق من الخدمة…', 'בודקים את השירות…')
+                  : L('Service offline', 'الخدمة غير متصلة', 'השירות לא מחובר')}
+            </Badge>
+            {serviceState === 'offline' && (
+              <Button variant="ghost" size="sm" onClick={() => void refreshService()}>
+                {L('Recheck', 'إعادة التحقق', 'בדיקה מחדש')}
+              </Button>
             )}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {serviceState === 'online'
+              ? L(
+                  'Request 3–5 styles: clean background, enhanced, studio, lifestyle, high contrast.',
+                  'اطلب 3–5 أنماط: خلفية نظيفة، محسّنة، استوديو، أسلوب حياة، تباين عالٍ.',
+                  'בקשו 3–5 סגנונות: רקע נקי, משופר, סטודיו, לייפסטייל, ניגודיות גבוהה.'
+                )
+              : serviceDetail ||
+                L(
+                  'Generation needs the local image service. You can still upload and save the original photo.',
+                  'التوليد يحتاج خدمة الصور المحلية. ما زال بإمكانك رفع الصورة الأصلية وحفظها.',
+                  'יצירה דורשת את שירות התמונות המקומי. עדיין אפשר להעלות ולשמור את המקור.'
+                )}
           </p>
           <input
             type="file"
@@ -152,7 +237,16 @@ export function ProductImageStudio({ productId, locale, existingImages }: Props)
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
           <div className="flex flex-wrap gap-2">
-            <Button onClick={generate} isLoading={loading} disabled={!file}>
+            <Button
+              onClick={generate}
+              isLoading={loading}
+              disabled={!file || serviceState !== 'online'}
+              title={
+                serviceState !== 'online'
+                  ? L('Unavailable while offline', 'غير متاح دون اتصال', 'לא זמין במצב לא מקוון')
+                  : undefined
+              }
+            >
               {L('Generate variations', 'إنشاء التنويعات', 'יצירת וריאציות')}
             </Button>
             <Button variant="outline" onClick={saveManual} disabled={!file || loading}>

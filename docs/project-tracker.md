@@ -4,6 +4,13 @@ Updated: 21 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## Leftover fixes (21 Dec 2026)
+
+- Branch `cursor/leftover-admin-locale-ai-38a8`: phone admin menu scroll (`min-h-0` + reorder Reports/Media/stock alerts/Local AI), courier label resolution for stored English names, care attribute as select + locale labels, translations table/cards page-locale-first, Local AI/Product Image Studio honest offline UX (generate disabled; no invented keys).
+- `IMAGE_AI_URL` is still unset on this host; only `IMAGE_AI_API_KEY` is bound — generation stays offline until a real service URL is configured.
+- Private republish of `main` `18d6855` proposed again; still **awaiting owner Grok Build confirm** (folder-replace approved; Auto-Publish blocked by other-run live folder diffs). App stays **private**.
+- Report: Project store `internal/leftover-fixes-2026-12-21.md`.
+
 ## Combined landing (21 Dec 2026)
 
 - Merged in order: [#52](https://github.com/Abolila/estore-clothes-abolila-test/pull/52) at `7ab7c93`, [#51](https://github.com/Abolila/estore-clothes-abolila-test/pull/51) at `da15c1b`, [#50](https://github.com/Abolila/estore-clothes-abolila-test/pull/50) at `29baed5`.

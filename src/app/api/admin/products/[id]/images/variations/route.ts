@@ -39,6 +39,8 @@ export async function POST(request: NextRequest, context: Ctx) {
         ok: false,
         serviceAvailable: false,
         error: 'IMAGE_AI_URL is not configured',
+        message:
+          'Image generation is unavailable: IMAGE_AI_URL is not set on this server. Save the original photo manually.',
         variations: [],
       },
       { status: 503 },

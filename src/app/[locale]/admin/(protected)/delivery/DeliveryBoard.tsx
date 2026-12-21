@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { Button, Card, CardContent, CardHeader, CardTitle, Select } from '@/components/admin/ui'
 import { formatPrice } from '@/lib/utils'
 import { adminCopy, fillCopy, orderStatusLabel, placeLabel } from '@/lib/admin-copy'
-import { deliveryCompanyLabel } from '@/lib/delivery'
+import { resolveDeliveryCompanyLabel } from '@/lib/delivery'
 
 type OrderRow = {
   id: string
@@ -145,7 +145,7 @@ export function DeliveryBoard({
                       {placeLabel(o.shippingCity, locale)} · {orderStatusLabel(o.status, locale)}
                     </p>
                     {o.deliveryCompany && (
-                      <p className="text-sm text-purple-700">{copy.courier}: {o.deliveryCompanyRef ? deliveryCompanyLabel(o.deliveryCompanyRef, locale) : o.deliveryCompany}</p>
+                      <p className="text-sm text-purple-700">{copy.courier}: {resolveDeliveryCompanyLabel(o.deliveryCompany, locale, o.deliveryCompanyRef)}</p>
                     )}
                   </div>
                   <div className="font-semibold">{formatPrice(o.total, locale)}</div>

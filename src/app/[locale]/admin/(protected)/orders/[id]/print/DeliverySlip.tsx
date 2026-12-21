@@ -10,7 +10,7 @@ import { useRef } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { formatPrice } from '@/lib/utils'
 import { colorLabel, pickLocale } from '@/lib/admin-copy'
-import { storeDisplayName } from '@/lib/delivery'
+import { resolveDeliveryCompanyLabel, storeDisplayName } from '@/lib/delivery'
 import { Button } from '@/components/admin/ui'
 import { Printer, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
@@ -134,7 +134,9 @@ export function DeliverySlip({
                 {formatPrice(order.total, locale)}
               </p>
               {order.deliveryCompany && (
-                <p className="text-[10px]">{L('Via', 'عبر', 'דרך')}: {order.deliveryCompany}</p>
+                <p className="text-[10px]">
+                  {L('Via', 'عبر', 'דרך')}: {resolveDeliveryCompanyLabel(order.deliveryCompany, locale)}
+                </p>
               )}
             </div>
 
@@ -223,7 +225,9 @@ export function DeliverySlip({
               {order.deliveryCompany && (
                 <p className="text-sm">
                   <span className="text-gray-500">{L('Delivery Company', 'شركة التوصيل', 'חברת משלוח')}: </span>
-                  <span className="font-medium">{order.deliveryCompany}</span>
+                  <span className="font-medium">
+                    {resolveDeliveryCompanyLabel(order.deliveryCompany, locale)}
+                  </span>
                 </p>
               )}
               <p className="text-sm">

@@ -7,7 +7,7 @@ import { pickLocale } from '@/lib/admin-copy'
 import { Button } from '@/components/admin/ui'
 import { Printer, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
-import { storeDisplayName } from '@/lib/delivery'
+import { resolveDeliveryCompanyLabel, storeDisplayName } from '@/lib/delivery'
 
 type Order = {
   id: string
@@ -64,7 +64,11 @@ export function CourierLabel({
             <div>
               <p className="text-lg">{storeName}</p>
               <p className="text-sm font-mono">{order.orderNumber}</p>
-              {order.deliveryCompany && <p className="text-sm">{L('Courier', 'شركة التوصيل', 'שליח')}: {order.deliveryCompany}</p>}
+              {order.deliveryCompany && (
+                <p className="text-sm">
+                  {L('Courier', 'شركة التوصيل', 'שליח')}: {resolveDeliveryCompanyLabel(order.deliveryCompany, locale)}
+                </p>
+              )}
               {order.trackingNumber && <p className="text-xs">{L('Ref', 'المرجع', 'אסמכתא')}: {order.trackingNumber}</p>}
             </div>
             <QRCodeSVG value={order.orderNumber} size={64} />

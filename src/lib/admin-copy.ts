@@ -550,6 +550,11 @@ const FACET_LABELS: Record<string, Record<AdminLocale, string>> = {
   women: { en: 'Women', ar: 'نساء', he: 'נשים' },
   kids: { en: 'Kids', ar: 'أطفال', he: 'ילדים' },
   unisex: { en: 'Unisex', ar: 'للجنسين', he: 'יוניסקס' },
+  'Follow garment care label': {
+    en: 'Follow garment care label',
+    ar: 'اتبع ملصق العناية بالقطعة',
+    he: 'יש לפעול לפי תווית הטיפול',
+  },
 }
 
 const COLOR_LABELS: Record<string, Record<AdminLocale, string>> = {
@@ -594,7 +599,10 @@ const PERMISSION_LABELS: Record<string, Record<AdminLocale, string>> = {
 }
 
 export function facetLabel(value: string, locale: string): string {
-  return FACET_LABELS[value]?.[localeOf(locale)] || value
+  if (!value) return ''
+  return FACET_LABELS[value]?.[localeOf(locale)]
+    || FACET_LABELS[value.toLowerCase()]?.[localeOf(locale)]
+    || value
 }
 
 export function colorLabel(value: string | null | undefined, locale: string): string {
