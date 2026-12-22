@@ -1,15 +1,15 @@
 # AboLila — status
 
-Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Main is `d9c31c0` with homepage slides and the homepage menu spacing fix. Tag `stable-2026-12-22.4` is on that commit. Private `abolila-store` is live at https://abolila-store.apps.grok.bot from commit `d9c31c0`, still behind Grok Build sign-in.
+Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Main is `d9c31c0` with homepage slides and the homepage menu spacing fix. Tag `stable-2026-12-22.4` is on that commit. Public `abolila-store` is live at https://abolila-store.apps.grok.bot from commit `d9c31c0`. Anyone with the URL can open it without Grok Build sign-in.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
-## Menu spacing merge, retest, and private republish (22 Dec 2026)
+## Menu spacing merge, retest, and live store (22 Dec 2026)
 
 - PR [#70](https://github.com/Abolila/estore-clothes-abolila-test/pull/70) merged from head `9fc06b7` → `main` `d9c31c0`. PR #67 and PR #69 stay open.
 - Production retest of merged `main` `d9c31c03dfc14f4246b58b1e7fd0f287ddd05259`: `pnpm build` then `pnpm start`. Homepage ar/en/he at 1280 and 390. Desktop header height 72px. Logo, department links, and icons share center y=36. Drawer labels match the brand inset at 16px. Arabic and Hebrew letter-spacing stay normal. English keeps uppercase tracking. Homepage slides still open on `dress-1.jpg` and advance to the next slide. Cash on delivery and brand names أبوليلى / AboLila / אבוליילי stay in place.
 - Annotated tag **`stable-2026-12-22.4`** is on `d9c31c0`.
-- Private `abolila-store` is live at https://abolila-store.apps.grok.bot from commit `d9c31c0`. The app stays private behind Grok Build sign-in.
+- Public `abolila-store` is live at https://abolila-store.apps.grok.bot from commit `d9c31c0`. The owner made the store public after the public security review passed. https://abolila-store.apps.grok.bot/ar returns the storefront without Grok Build sign-in.
 - Screenshots: Project store `media/main-retest-70/`.
 
 ## Homepage menu spacing (22 Dec 2026)
