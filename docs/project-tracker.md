@@ -1,6 +1,6 @@
 # AboLila — status
 
-Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Cleanup/init scripts are on the AS-64 branch pending review.
+Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
@@ -11,6 +11,22 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - Staff without `orders.view` see Access denied on order detail and print pages. Admin with order access can still open those pages.
 - Admin product create requires size and color variants and stores them with opening stock. The new-product form asks for sizes, color, and opening stock before save.
 - Homepage was not redesigned. Live app was not published.
+
+## AS-67 — Outfit product preview (22 Dec 2026)
+
+- Optional instant preview on `/outfit-builder`: up to three catalog product photos (top, trousers, shoes/boots) side by side. Shopper can hide it. `OUTFIT_PREVIEW_ENABLED=0` turns it off.
+- Outfit preview clothing count is the number of those catalog panels. No vision model on that page.
+- Short person-clip animation stays **off**. This host has no GPU and no local open-source walking try-on weights. No stock footage and no fake try-on.
+- Local image-ai weights stay gitignored. The outfit preview does not load them into Next.js.
+- COD checkout unchanged. Not merged, not published.
+
+## Current-state audit (22 Dec 2026) — Phase 1
+
+- Local production check of `c90f1cb`. Homepage works in Arabic, English, and Hebrew on desktop and mobile, and it does not match the owner concept.
+- After that check, `main` moved to `409f119` with supplier invoice receiving, then to `3d7d465` with cleanup and init scripts. Homepage, header, checkout, and product-detail files were unchanged in those updates. Receiving was not re-run in this audit.
+- Full write-up: `docs/ABOLILA_CURRENT_STATE_AUDIT.md`.
+- Later order, not started: campaign homepage, product experience, then smart inventory. Animation studio stays a later optional local service that can be disabled.
+- This audit did not publish or change the live site. A later step can merge, tag, and privately republish after tests.
 
 ## AS-64 — Cleanup and init scripts (22 Dec 2026)
 

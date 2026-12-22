@@ -9,6 +9,6 @@ Store layout (`src/app/[locale]/(store)/layout.tsx`) gives every page the header
 | `/products/[slug]` | Product detail | real low-stock hint only |
 | `/cart` → `/checkout` → `/order-confirmation` | COD checkout, guest allowed | zone fees, coupons |
 | `/order-tracking` | Track by order number + phone | |
-| `/wishlist`, `/returns`, `/outfit-builder` | Extras | moved into `(store)` |
+| `/wishlist`, `/returns`, `/outfit-builder` | Extras | moved into `(store)`. Outfit builder can show an optional three-panel catalog preview; person-clip animation stays off |
 | `/contact`, `/shipping`, `/privacy`, `/terms` | Info pages | |
 | `/admin/login` → `/admin/(protected)/*` | Admin: products, orders, delivery, preparation, settlements, translations, permissions, marketing, AI, settings | customers/inventory/reports pending |
