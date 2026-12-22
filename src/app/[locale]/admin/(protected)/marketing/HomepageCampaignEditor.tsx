@@ -85,9 +85,9 @@ export function HomepageCampaignEditor({ locale }: { locale: string }) {
         <p className="text-sm text-muted-foreground">
           {copy(
             locale,
-            "العنوان والوصف وصور البطل وبطاقات الأقسام تظهر في الصفحة الرئيسية. الدفع عند الاستلام فقط.",
-            "הכותרת, התיאור, תמונות הגיבור וכרטיסי הקטגוריות מופיעים בדף הבית. תשלום במזומן במסירה בלבד.",
-            "Title, subtitle, hero photos, and category cards appear on the store homepage. Cash on delivery only.",
+            "العنوان والوصف وصورة البطل الأولى وبطاقات الأقسام تظهر في الصفحة الرئيسية. شرائح الأزياء الإضافية تُعدَّل في src/config/homepage-slides.ts. الدفع عند الاستلام فقط.",
+            "הכותרת, התיאור, תמונת הגיבור הראשונה וכרטיסי הקטגוריות מופיעים בדף הבית. שקופיות האופנה הנוספות נערכות ב-src/config/homepage-slides.ts. תשלום במזומן במסירה בלבד.",
+            "Title, subtitle, the first hero photo, and category cards appear on the store homepage. Extra fashion slides are edited in src/config/homepage-slides.ts. Cash on delivery only.",
           )}
         </p>
         {loading ? (

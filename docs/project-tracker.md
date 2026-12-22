@@ -1,8 +1,18 @@
 # AboLila — status
 
-Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. PR #63 and PR #64 are merged. Main `5fd8d02` was retested. Tag **`stable-2026-12-22.1`** exists on that commit.
+Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Layout release **`stable-2026-12-22.2`** is live on `main` `3ee26ba`. This change is a pull request and is not merged or published.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
+
+## AS-74 — Homepage fashion slides (22 Dec 2026)
+
+- Homepage hero is a slide carousel. The first slide stays the current catalog hero `dress-1.jpg`. Later slides are the approved fashion campaign photos plus the owner black abaya reference.
+- Maintainer edit point: `src/config/homepage-slides.ts`. Add, remove, or reorder one object per slide. Put new photos in `public/images/homepage/`. Keep Arabic, English, and Hebrew alt text.
+- Campaign photos in the list: `abaya-reference.jpg`, `hijabi-abaya-black.jpg`, `hijabi-abaya-color.jpg`, `young-man-black.jpg`, `young-man-white.jpg`, `young-man-oversized.jpg`, `kids-neat.jpg`, `kids-casual.jpg`, `family-soft.jpg`. The separate family portrait is not used.
+- Title, subtitle, and Shop Now stay on the campaign card. Cash on delivery, Arabic/Hebrew RTL, English LTR, and brand names أبوليلى / AboLila / אבוליילי stay in place. Card payment is not added. Person try-on video stays off.
+- Layout from the last release stays: Quick Add buttons, English tracking, Arabic and Hebrew connected menu labels.
+- Local production retest: `pnpm build` then `pnpm start`. Homepage ar/en/he at 1280 and 390. First slide is `dress-1.jpg`. Next/previous and autoplay change slides. Shop Now stays on the campaign card. Quick Add still adds to the bag. Desktop Quick Add buttons stay aligned. Arabic and Hebrew menu labels keep normal tracking.
+- Branch `cursor/homepage-fashion-slides-8463`. Not merged. Not published.
 
 ## Homepage layout polish (22 Dec 2026)
 
