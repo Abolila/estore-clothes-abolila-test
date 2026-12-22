@@ -1,6 +1,6 @@
 # AboLila — status
 
-Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. PR [#68](https://github.com/Abolila/estore-clothes-abolila-test/pull/68) is merged. Main `f7792a2` was retested. Tag **`stable-2026-12-22.3`** is on that commit. PR #67 stays open and was not merged.
+Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. PR [#68](https://github.com/Abolila/estore-clothes-abolila-test/pull/68) is merged. Main `f7792a2` was retested. Tag **`stable-2026-12-22.3`** is on that commit. Private `abolila-store` is live at https://abolila-store.apps.grok.bot from commit `f7792a252f93`. PR #67 stays open and was not merged.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
@@ -13,7 +13,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - Title, subtitle, and Shop Now stay on the campaign card. Cash on delivery, Arabic/Hebrew RTL, English LTR, and brand names أبوليلى / AboLila / אבוליילי stay in place. Card payment is not added. Person try-on video stays off.
 - Production retest of merged main: `pnpm build` then `pnpm start`. Homepage ar/en/he at 1280 and 390. First slide is `dress-1.jpg`. Next slide is the black abaya. Slides keep changing. Quick Add still adds to the bag. Desktop Quick Add buttons stay aligned. Arabic and Hebrew menu labels keep normal tracking.
 - Annotated tag **`stable-2026-12-22.3`** is on `f7792a2` and pushed to origin.
-- Private republish of `abolila-store` was submitted for commit `f7792a2`. The app stays private behind Grok Build sign-in. The update was submitted without owner confirmation because automatic updates are on. Grok Build still checks and builds it; it is not live until that publish finishes.
+- Private `abolila-store` is live at https://abolila-store.apps.grok.bot from commit `f7792a252f93`. The app stays private behind Grok Build sign-in. Auto-Publish put this update live without owner confirmation. Cash on delivery, Arabic, English, and Hebrew are unchanged.
 - Screenshots: Project store `media/main-retest-68/`.
 - This tracker note is a follow-up pull request and is not merged.
 
