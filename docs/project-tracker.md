@@ -1,8 +1,16 @@
 # AboLila — status
 
-Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Cleanup/init scripts are on the AS-64 branch pending review.
+Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
+
+## AS-67 — Outfit product preview (22 Dec 2026)
+
+- Optional instant preview on `/outfit-builder`: up to three catalog product photos (top, trousers, shoes/boots) side by side. Shopper can hide it. `OUTFIT_PREVIEW_ENABLED=0` turns it off.
+- Outfit preview clothing count is the number of those catalog panels. No vision model on that page.
+- Short person-clip animation stays **off**. This host has no GPU and no local open-source walking try-on weights. No stock footage and no fake try-on.
+- Local image-ai weights stay gitignored. The outfit preview does not load them into Next.js.
+- COD checkout unchanged. Not merged, not published.
 
 ## Current-state audit (22 Dec 2026) — Phase 1
 

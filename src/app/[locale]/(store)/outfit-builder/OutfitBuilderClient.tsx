@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -11,9 +11,14 @@ import {
   GENDERS,
   type OutfitGender,
 } from '@/lib/outfit';
+import {
+  OUTFIT_PREVIEW_STORAGE_KEY,
+  readOutfitPreviewPreference,
+} from '@/lib/outfit-preview';
 import { formatPrice, cn } from '@/lib/utils';
 import { addToCart } from '@/lib/cart';
 import PhotoTurntable from '@/components/viewer/PhotoTurntable';
+import OutfitPreview from '@/components/outfit/OutfitPreview';
 
 interface OutfitVariant {
   id: string;
@@ -45,6 +50,7 @@ interface OutfitSuggestion {
 
 interface OutfitBuilderClientProps {
   locale: string;
+  previewEnabled?: boolean;
 }
 
 const COLOR_PREFS = [
@@ -55,7 +61,10 @@ const COLOR_PREFS = [
   { id: 'gray', hex: '#808080' },
 ];
 
-export default function OutfitBuilderClient({ locale }: OutfitBuilderClientProps) {
+export default function OutfitBuilderClient({
+  locale,
+  previewEnabled = true,
+}: OutfitBuilderClientProps) {
   const t = useTranslations('outfit');
   const tCommon = useTranslations('common');
 
@@ -69,7 +78,24 @@ export default function OutfitBuilderClient({ locale }: OutfitBuilderClientProps
   const [error, setError] = useState<string | null>(null);
   const [openPiece, setOpenPiece] = useState<OutfitItem | null>(null);
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [showPreview, setShowPreview] = useState(true);
   const tViewer = useTranslations('viewer');
+
+  useEffect(() => {
+    if (!previewEnabled) {
+      setShowPreview(false);
+      return;
+    }
+    setShowPreview(readOutfitPreviewPreference(window.localStorage.getItem(OUTFIT_PREVIEW_STORAGE_KEY)));
+  }, [previewEnabled]);
+
+  const togglePreview = () => {
+    setShowPreview((prev) => {
+      const next = !prev;
+      window.localStorage.setItem(OUTFIT_PREVIEW_STORAGE_KEY, next ? '1' : '0');
+      return next;
+    });
+  };
 
   const toggle = (list: string[], value: string, setter: (v: string[]) => void) => {
     setter(list.includes(value) ? list.filter((x) => x !== value) : [...list, value]);
@@ -260,6 +286,21 @@ export default function OutfitBuilderClient({ locale }: OutfitBuilderClientProps
             <p className="text-primary-500 text-center py-[55px]">{t('hint')}</p>
           )}
 
+          {previewEnabled && outfits.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-[13px]">
+              <p className="text-sm text-primary-600">{t('previewOptional')}</p>
+              <button
+                type="button"
+                onClick={togglePreview}
+                className="min-h-[44px] rounded-lg border border-primary-300 px-[13px] text-sm hover:border-black"
+                data-testid="outfit-preview-toggle"
+                aria-pressed={showPreview}
+              >
+                {showPreview ? t('previewHide') : t('previewShow')}
+              </button>
+            </div>
+          )}
+
           <motion.div className="space-y-[21px]" layout>
             {outfits.map((outfit, index) => (
               <motion.article
@@ -269,6 +310,9 @@ export default function OutfitBuilderClient({ locale }: OutfitBuilderClientProps
                 transition={{ delay: index * 0.05 }}
                 className="border border-primary-200 rounded-xl p-[21px] bg-white"
               >
+                {previewEnabled && showPreview && (
+                  <OutfitPreview items={outfit.items} locale={locale} />
+                )}
                 <div className="flex flex-wrap items-center justify-between gap-[13px] mb-[21px]">
                   <div>
                     <h3 className="font-display text-[21px]">

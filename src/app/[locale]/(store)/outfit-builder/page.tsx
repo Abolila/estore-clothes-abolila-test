@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { storefrontMetadata } from '@/lib/seo';
+import { isOutfitPreviewEnabled } from '@/lib/outfit-preview';
 import OutfitBuilderClient from './OutfitBuilderClient';
 
 export const dynamic = 'force-dynamic';
@@ -40,7 +41,7 @@ export default async function OutfitBuilderPage({ params }: Props) {
   const { locale } = await params;
   return (
     <div className="container mx-auto px-[13px] md:px-[21px] py-[34px]">
-      <OutfitBuilderClient locale={locale} />
+      <OutfitBuilderClient locale={locale} previewEnabled={isOutfitPreviewEnabled()} />
     </div>
   );
 }
