@@ -1,8 +1,16 @@
 # AboLila — status
 
-Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Main is `f7792a2` with homepage slides. The homepage menu spacing change is a pull request and is not merged or published.
+Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Main is `d9c31c0` with homepage slides and the homepage menu spacing fix. Tag `stable-2026-12-22.4` is on that commit. Private republish of `abolila-store` was submitted for `d9c31c0` and is not live until the publish result says so.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
+
+## Menu spacing merge, retest, and private republish (22 Dec 2026)
+
+- PR [#70](https://github.com/Abolila/estore-clothes-abolila-test/pull/70) merged from head `9fc06b7` → `main` `d9c31c0`. PR #67 and PR #69 stay open.
+- Production retest of merged `main` `d9c31c03dfc14f4246b58b1e7fd0f287ddd05259`: `pnpm build` then `pnpm start`. Homepage ar/en/he at 1280 and 390. Desktop header height 72px. Logo, department links, and icons share center y=36. Drawer labels match the brand inset at 16px. Arabic and Hebrew letter-spacing stay normal. English keeps uppercase tracking. Homepage slides still open on `dress-1.jpg` and advance to the next slide. Cash on delivery and brand names أبوليلى / AboLila / אבוליילי stay in place.
+- Annotated tag **`stable-2026-12-22.4`** is on `d9c31c0`.
+- Private republish of `abolila-store` was submitted for commit `d9c31c0`. The app stays private behind Grok Build sign-in. The update is not live until the publish result says so.
+- Screenshots: Project store `media/main-retest-70/`.
 
 ## Homepage menu spacing (22 Dec 2026)
 
@@ -11,8 +19,9 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - Mobile drawer brand text started 16px from the panel edge. Menu labels started 32px in, from nav `p-4` plus link `px-4`.
 - Fix: desktop logo, Women / Men / Kids / Shoes / Offers, and search / language / bag share one row and one vertical center. Drawer labels now start on the same 16px inset as the brand. Icon buttons keep a 4px gap. Arabic and Hebrew brand and menu letter-spacing stay normal. English keeps uppercase tracking.
 - Dark header, brand names أبوليلى / AboLila / אבוליילי, cash on delivery, and homepage slides stay in place.
-- Local production retest: `pnpm build` then `pnpm start`. ar/en/he at 1280 and 390. Desktop header height 72px. Logo, department links, and icons share center y=36. Drawer label inset matches the brand at 16px. No horizontal overflow. Not merged. Not published.
+- Branch retest before merge: `pnpm build` then `pnpm start`. ar/en/he at 1280 and 390. Desktop header height 72px. Logo, department links, and icons share center y=36. Drawer label inset matches the brand at 16px. No horizontal overflow.
 - Screenshots: Project store `media/menu-spacing/`.
+- Merged in the section above. This docs follow-up is not merged.
 
 ## AS-74 — Homepage fashion slides (22 Dec 2026)
 
