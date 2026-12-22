@@ -154,6 +154,13 @@
       "boots": "Boots"
     },
     "suggestedNote": "Suggested combinations from the catalog — not a virtual try-on.",
+    "previewTitle": "Outfit preview",
+    "previewNote": "Catalog photos of the selected pieces, shown side by side. This is not a try-on.",
+    "previewOptional": "Optional preview from the real product photos.",
+    "previewShow": "Show outfit preview",
+    "previewHide": "Hide outfit preview",
+    "previewCount": "{count} pieces",
+    "animationOff": "The short person clip stays off. A real local walking preview of these garments is not available, so no stand-in video is shown.",
     "replace": "Replace",
     "addLook": "Add available pieces to bag",
     "addedLook": "Added to bag"
