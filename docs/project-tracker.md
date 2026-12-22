@@ -1,18 +1,21 @@
 # AboLila — status
 
-Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Layout release **`stable-2026-12-22.2`** is live on `main` `3ee26ba`. This change is a pull request and is not merged or published.
+Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. PR [#68](https://github.com/Abolila/estore-clothes-abolila-test/pull/68) is merged. Main `f7792a2` was retested. Tag **`stable-2026-12-22.3`** is on that commit. Private `abolila-store` is live at https://abolila-store.apps.grok.bot from commit `f7792a252f93`. PR #67 stays open and was not merged.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
-## AS-74 — Homepage fashion slides (22 Dec 2026)
+## AS-74 — Homepage fashion slides merged and tagged (22 Dec 2026)
 
-- Homepage hero is a slide carousel. The first slide stays the current catalog hero `dress-1.jpg`. Later slides are the approved fashion campaign photos plus the owner black abaya reference.
+- PR [#68](https://github.com/Abolila/estore-clothes-abolila-test/pull/68) merged from head `51039d9` → `main` `f7792a252f9309a945131c3db9449b4ea6e2fbe0`. No force-push. PR #67 was left open.
+- Homepage hero is a slide carousel. The first slide stays the current catalog hero `dress-1.jpg`. The next slide is the owner black abaya reference. Later slides are the approved fashion campaign photos.
 - Maintainer edit point: `src/config/homepage-slides.ts`. Add, remove, or reorder one object per slide. Put new photos in `public/images/homepage/`. Keep Arabic, English, and Hebrew alt text.
 - Campaign photos in the list: `abaya-reference.jpg`, `hijabi-abaya-black.jpg`, `hijabi-abaya-color.jpg`, `young-man-black.jpg`, `young-man-white.jpg`, `young-man-oversized.jpg`, `kids-neat.jpg`, `kids-casual.jpg`, `family-soft.jpg`. The separate family portrait is not used.
 - Title, subtitle, and Shop Now stay on the campaign card. Cash on delivery, Arabic/Hebrew RTL, English LTR, and brand names أبوليلى / AboLila / אבוליילי stay in place. Card payment is not added. Person try-on video stays off.
-- Layout from the last release stays: Quick Add buttons, English tracking, Arabic and Hebrew connected menu labels.
-- Local production retest: `pnpm build` then `pnpm start`. Homepage ar/en/he at 1280 and 390. First slide is `dress-1.jpg`. Next/previous and autoplay change slides. Shop Now stays on the campaign card. Quick Add still adds to the bag. Desktop Quick Add buttons stay aligned. Arabic and Hebrew menu labels keep normal tracking.
-- Branch `cursor/homepage-fashion-slides-8463`. Not merged. Not published.
+- Production retest of merged main: `pnpm build` then `pnpm start`. Homepage ar/en/he at 1280 and 390. First slide is `dress-1.jpg`. Next slide is the black abaya. Slides keep changing. Quick Add still adds to the bag. Desktop Quick Add buttons stay aligned. Arabic and Hebrew menu labels keep normal tracking.
+- Annotated tag **`stable-2026-12-22.3`** is on `f7792a2` and pushed to origin.
+- Private `abolila-store` is live at https://abolila-store.apps.grok.bot from commit `f7792a252f93`. The app stays private behind Grok Build sign-in. Auto-Publish put this update live without owner confirmation. Cash on delivery, Arabic, English, and Hebrew are unchanged.
+- Screenshots: Project store `media/main-retest-68/`.
+- This tracker note is a follow-up pull request and is not merged.
 
 ## Homepage layout polish (22 Dec 2026)
 
