@@ -4,6 +4,12 @@ Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## Homepage layout polish (22 Dec 2026)
+
+- Best-seller Quick Add buttons share one height and width across the row. Cards stretch to the same height and reserve two lines for available sizes, so wrapped names or size lists no longer drop a button below its neighbors.
+- Desktop department links keep Latin tracking on English only. Arabic and Hebrew labels use normal tracking so letters stay connected and the menu does not open empty gaps. The dark header, catalog photos, cash on delivery, and brand names أبوليلى / AboLila / אבוליילי stay in place.
+- Outfit preview stays the three catalog photo panels. Person try-on animation stays off.
+
 ## Stable retest and private republish (22 Dec 2026)
 
 - PR [#63](https://github.com/Abolila/estore-clothes-abolila-test/pull/63) merged → `main` `5493054`. PR [#64](https://github.com/Abolila/estore-clothes-abolila-test/pull/64) merged → `main` `5fd8d02`.

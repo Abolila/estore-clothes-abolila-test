@@ -30,7 +30,7 @@ const iconLinkClass =
   "relative inline-flex h-11 w-11 items-center justify-center rounded-md text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 const drawerLinkClass =
-  "block min-h-[44px] rounded-lg px-4 py-3 text-lg text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  "flex min-h-[44px] items-center rounded-lg px-4 py-3 text-lg text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 interface StoreHeaderProps {
   locale: string;
@@ -68,13 +68,13 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
         drawer to the header. Drawer is a sibling.
       */}
       <header className="sticky top-0 z-50 bg-neutral-950 text-white">
-        <div className="container-store flex items-start justify-between gap-3 py-3 md:py-3.5">
+        <div className="container-store flex items-center justify-between gap-3 py-3 md:py-3.5">
           <div className="flex min-w-0 items-center gap-2">
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="text-white hover:bg-white/10 hover:text-white lg:hidden"
+              className="shrink-0 text-white hover:bg-white/10 hover:text-white lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label={tCommon("menu")}
               aria-expanded={mobileOpen}
@@ -85,12 +85,12 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
             <div className="min-w-0">
               <Link
                 href={`/${locale}`}
-                className="font-display block text-xl font-bold tracking-tight text-white md:text-2xl"
+                className="font-display inline-block max-w-full text-xl font-bold tracking-tight text-white md:text-2xl"
               >
                 {storeName}
               </Link>
               <nav
-                className="mt-1 hidden items-center gap-5 lg:flex"
+                className="mt-1 hidden flex-nowrap items-center gap-5 lg:flex"
                 aria-label="Primary"
               >
                 {departmentItems.map((item) => {
@@ -102,7 +102,10 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
                       key={item.key}
                       href={href}
                       className={cn(
-                        "text-[11px] font-semibold uppercase tracking-[0.18em] text-white/90 transition-colors hover:text-white",
+                        "shrink-0 whitespace-nowrap text-[11px] font-semibold text-white/90 transition-colors hover:text-white",
+                        locale === "en"
+                          ? "uppercase tracking-[0.18em]"
+                          : "tracking-normal",
                         active && "text-white underline decoration-white/70 underline-offset-4",
                       )}
                     >
@@ -114,7 +117,7 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
             </div>
           </div>
 
-          <div className="relative z-10 flex items-center gap-0.5 pt-0.5">
+          <div className="relative z-10 flex shrink-0 items-center gap-0.5">
             <Link
               href={`/${locale}/search`}
               className={iconLinkClass}
@@ -170,7 +173,7 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
               </Button>
             </div>
             <nav
-              className="flex flex-1 flex-col gap-1 overflow-y-auto p-4"
+              className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-4"
               aria-label={tCommon("menu")}
             >
               {departmentItems.map((item) => (
