@@ -70,13 +70,13 @@ async function Footer({
             <h4 className="mb-4 font-semibold">{tNav("categories")}</h4>
             <ul className="space-y-2 text-sm text-gray-600">
               <li>
-                <Link href={`/${locale}/category/men`} className="hover:text-black">
-                  {tNav("men")}
+                <Link href={`/${locale}/category/women`} className="hover:text-black">
+                  {tNav("women")}
                 </Link>
               </li>
               <li>
-                <Link href={`/${locale}/category/women`} className="hover:text-black">
-                  {tNav("women")}
+                <Link href={`/${locale}/category/men`} className="hover:text-black">
+                  {tNav("men")}
                 </Link>
               </li>
               <li>

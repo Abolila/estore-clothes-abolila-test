@@ -42,7 +42,8 @@
     "remove": "إزالة",
     "optional": "اختياري",
     "bestSeller": "الأكثر مبيعاً",
-    "changeLanguage": "تغيير اللغة"
+    "changeLanguage": "تغيير اللغة",
+    "availableSizes": "المقاسات المتوفرة"
   },
   "nav": {
     "home": "الرئيسية",
@@ -64,7 +65,8 @@
     "login": "تسجيل الدخول",
     "logout": "تسجيل الخروج",
     "register": "إنشاء حساب",
-    "lookbook": "دفتر الإطلالات"
+    "lookbook": "دفتر الإطلالات",
+    "offers": "العروض"
   },
   "product": {
     "description": "الوصف",
@@ -283,9 +285,10 @@
     "newArrivals": "وصل حديثاً",
     "newArrivalsDesc": "أحدث القطع من اختيارنا.",
     "categories": "تسوق حسب القسم",
-    "categoriesDesc": "رجالي، نسائي، أطفال، أحذية وإكسسوارات.",
+    "shopByCategory": "تسوق حسب القسم",
+    "categoriesDesc": "نسائي، رجالي، أطفال، وأحذية.",
     "bestsellers": "الأكثر مبيعاً",
-    "bestsellersDesc": "مفضلات زبائن أبوليلى.",
+    "bestsellersDesc": "منتجات حقيقية، أسعار، مقاسات متوفرة وإضافة سريعة إلى الحقيبة.",
     "viewAll": "عرض الكل",
     "welcome": "مرحباً بكم في أبوليلى",
     "welcomeDesc": "المتجر قيد التجهيز. عد قريباً.",

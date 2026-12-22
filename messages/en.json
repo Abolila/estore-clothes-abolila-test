@@ -42,7 +42,8 @@
     "remove": "Remove",
     "optional": "Optional",
     "bestSeller": "Best seller",
-    "changeLanguage": "Change language"
+    "changeLanguage": "Change language",
+    "availableSizes": "Available sizes"
   },
   "nav": {
     "home": "Home",
@@ -64,7 +65,8 @@
     "login": "Login",
     "logout": "Logout",
     "register": "Register",
-    "lookbook": "Lookbook"
+    "lookbook": "Lookbook",
+    "offers": "Offers"
   },
   "product": {
     "description": "Description",
@@ -283,9 +285,10 @@
     "newArrivals": "New Arrivals",
     "newArrivalsDesc": "Fresh drops from our latest edit.",
     "categories": "Shop by Category",
-    "categoriesDesc": "Men, women, kids, shoes, and accessories.",
-    "bestsellers": "Bestsellers",
-    "bestsellersDesc": "Customer favorites from the AboLila edit.",
+    "shopByCategory": "Shop by category",
+    "categoriesDesc": "Women, men, kids, and shoes.",
+    "bestsellers": "Best sellers",
+    "bestsellersDesc": "Real products, prices, available sizes and quick add to bag actions.",
     "viewAll": "View all",
     "welcome": "Welcome to AboLila",
     "welcomeDesc": "Our store is being set up. Check back soon.",

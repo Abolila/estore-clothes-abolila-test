@@ -42,7 +42,8 @@
     "remove": "הסר",
     "optional": "אופציונלי",
     "bestSeller": "רב מכר",
-    "changeLanguage": "החלפת שפה"
+    "changeLanguage": "החלפת שפה",
+    "availableSizes": "מידות זמינות"
   },
   "nav": {
     "home": "בית",
@@ -64,7 +65,8 @@
     "login": "התחברות",
     "logout": "התנתקות",
     "register": "הרשמה",
-    "lookbook": "לוקבוק"
+    "lookbook": "לוקבוק",
+    "offers": "הצעות"
   },
   "product": {
     "description": "תיאור",
@@ -283,9 +285,10 @@
     "newArrivals": "חדש באתר",
     "newArrivalsDesc": "הגעות חדשות מהעריכה שלנו.",
     "categories": "קנו לפי קטגוריה",
-    "categoriesDesc": "גברים, נשים, ילדים, נעליים ואביזרים.",
+    "shopByCategory": "קנו לפי קטגוריה",
+    "categoriesDesc": "נשים, גברים, ילדים ונעליים.",
     "bestsellers": "רבי מכר",
-    "bestsellersDesc": "מועדפי הלקוחות של אבוליילי.",
+    "bestsellersDesc": "מוצרים אמיתיים, מחירים, מידות זמינות והוספה מהירה לתיק.",
     "viewAll": "הצג הכל",
     "welcome": "ברוכים הבאים לאבוליילי",
     "welcomeDesc": "החנות בהכנה. חזרו בקרוב.",

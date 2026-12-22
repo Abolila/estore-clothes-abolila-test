@@ -7,8 +7,10 @@ import {
   autoDiscounts,
   campaigns,
   coupons,
+  HOMEPAGE_CAMPAIGN_SETTING_KEY,
   saleEvents,
 } from "../src/config/store.config";
+import { defaultHomepageCampaignRecord } from "../src/lib/homepage-campaign";
 
 export async function ensurePromos(prisma: PrismaClient) {
   const now = new Date();
@@ -140,6 +142,18 @@ export async function ensurePromos(prisma: PrismaClient) {
         },
       });
     }
+  }
+
+  const existingCampaign = await prisma.storeSetting.findUnique({
+    where: { key: HOMEPAGE_CAMPAIGN_SETTING_KEY },
+  });
+  if (!existingCampaign?.value) {
+    await prisma.storeSetting.create({
+      data: {
+        key: HOMEPAGE_CAMPAIGN_SETTING_KEY,
+        value: JSON.stringify(defaultHomepageCampaignRecord()),
+      },
+    });
   }
 
   return {
