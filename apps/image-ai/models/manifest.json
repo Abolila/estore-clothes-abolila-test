@@ -67,6 +67,45 @@
       "license": "MIT (OpenAI CLIP weights; Xenova ONNX export)",
       "origin": "openai/clip-vit-base-patch32 via Xenova/clip-vit-base-patch32",
       "notes": "Local image embeddings for photo similarity search. Setup-time download only; IMAGE_AI_OFFLINE never fetches at query time."
+    },
+    {
+      "id": "clip-vit-b32-text",
+      "name": "CLIP ViT-B/32 text (quantized ONNX)",
+      "capability": "classify",
+      "required": true,
+      "filename": "clip-vit-b32-text.onnx",
+      "url": "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523/onnx/text_model_quantized.onnx",
+      "md5": "0b5c4fe0866fb0e227c36f9583dc2e4f",
+      "sha256": "73baab855d406190da9faa498cfedf65f15cf309f4cc7385b7b032e6d08e5c3a",
+      "license": "MIT (OpenAI CLIP weights; Xenova ONNX export)",
+      "origin": "openai/clip-vit-base-patch32 via Xenova/clip-vit-base-patch32",
+      "notes": "Zero-shot clothing-type labels for warehouse receiving. Setup-time download only."
+    },
+    {
+      "id": "clip-vocab",
+      "name": "CLIP tokenizer vocab",
+      "capability": "classify",
+      "required": true,
+      "filename": "clip-vocab.json",
+      "url": "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523/vocab.json",
+      "md5": "0696eca5cb3d1001f19b4f9ca390cefe",
+      "sha256": "5047b556ce86ccaf6aa22b3ffccfc52d391ea4accdab9c2f2407da5b742d4363",
+      "license": "MIT",
+      "origin": "Xenova/clip-vit-base-patch32",
+      "notes": "CLIP BPE vocab for local clothing-type prompts."
+    },
+    {
+      "id": "clip-merges",
+      "name": "CLIP tokenizer merges",
+      "capability": "classify",
+      "required": true,
+      "filename": "clip-merges.txt",
+      "url": "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523/merges.txt",
+      "md5": "d2bc10797e70c920c14c69729ecdab34",
+      "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+      "license": "MIT",
+      "origin": "Xenova/clip-vit-base-patch32",
+      "notes": "CLIP BPE merges for local clothing-type prompts."
     }
   ]
 }

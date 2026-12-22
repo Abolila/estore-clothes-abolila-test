@@ -113,26 +113,35 @@ export async function processImage(
   originalName: string,
   productId?: string
 ): Promise<ProcessedImage> {
-  // Create upload directory
-  const uploadDir = path.join(
-    process.cwd(),
-    'public',
-    'uploads',
-    'products',
-    productId || 'misc'
-  )
+  return processUploadImage(buffer, originalName, `products/${productId || 'misc'}`)
+}
+
+/**
+ * Process and save an uploaded image under `public/uploads/{folder}/`.
+ * Use for product photos (`products/...`) or supplier invoice docs (`invoices/...`).
+ */
+export async function processUploadImage(
+  buffer: Buffer,
+  originalName: string,
+  folder: string
+): Promise<ProcessedImage> {
+  const safeFolder = folder
+    .split('/')
+    .map((part) => part.replace(/[^a-zA-Z0-9_-]/g, ''))
+    .filter(Boolean)
+    .join('/')
+  const relativeFolder = safeFolder || 'misc'
+
+  const uploadDir = path.join(process.cwd(), 'public', 'uploads', relativeFolder)
   await mkdir(uploadDir, { recursive: true })
 
-  // Generate filenames
   const baseFilename = generateFilename(originalName)
   const webpFilename = baseFilename.replace(/\.[^.]+$/, '.webp')
   const thumbFilename = `thumb-${webpFilename}`
 
-  // Process main image
   const mainImage = sharp(buffer)
   const metadata = await mainImage.metadata()
 
-  // Resize if too large
   let processedImage = mainImage
   if (metadata.width && metadata.width > IMAGE_SIZES.large.width) {
     processedImage = mainImage.resize(IMAGE_SIZES.large.width, IMAGE_SIZES.large.height, {
@@ -141,12 +150,8 @@ export async function processImage(
     })
   }
 
-  // Convert to WebP with quality optimization
-  const mainBuffer = await processedImage
-    .webp({ quality: 85 })
-    .toBuffer()
+  const mainBuffer = await processedImage.webp({ quality: 85 }).toBuffer()
 
-  // Create thumbnail
   const thumbBuffer = await sharp(buffer)
     .resize(IMAGE_SIZES.thumbnail.width, IMAGE_SIZES.thumbnail.height, {
       fit: 'cover',
@@ -155,20 +160,13 @@ export async function processImage(
     .webp({ quality: 80 })
     .toBuffer()
 
-  // Save files
-  const mainPath = path.join(uploadDir, webpFilename)
-  const thumbPath = path.join(uploadDir, thumbFilename)
-
   await Promise.all([
-    writeFile(mainPath, mainBuffer),
-    writeFile(thumbPath, thumbBuffer),
+    writeFile(path.join(uploadDir, webpFilename), mainBuffer),
+    writeFile(path.join(uploadDir, thumbFilename), thumbBuffer),
   ])
 
-  // Get final dimensions
   const finalMetadata = await sharp(mainBuffer).metadata()
-
-  // Build URLs
-  const baseUrl = `/uploads/products/${productId || 'misc'}`
+  const baseUrl = `/uploads/${relativeFolder}`
 
   return {
     filename: webpFilename,

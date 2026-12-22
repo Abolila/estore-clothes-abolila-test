@@ -64,6 +64,10 @@ prisma/migrations/**/migration_lock.toml
 public/uploads/*
 !public/uploads/.gitkeep
 
+# Local receiving CLIP tokenizer files (downloaded at setup)
+apps/image-ai/models/clip-vocab.json
+apps/image-ai/models/clip-merges.txt
+
 # Logs
 logs/
 *.log

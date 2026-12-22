@@ -132,6 +132,7 @@ export type AdminRouteKey =
   | 'settlements'
   | 'deliveryCompanies'
   | 'inventory'
+  | 'receiving'
   | 'customers'
   | 'marketing'
   | 'reports'
@@ -153,6 +154,7 @@ const ROUTE_PERMISSION: Record<AdminRouteKey, Permission> = {
   settlements: 'settlements.view',
   deliveryCompanies: 'delivery.manage',
   inventory: 'inventory.view',
+  receiving: 'inventory.view',
   customers: 'customers.view',
   marketing: 'marketing.view',
   reports: 'reports.view',

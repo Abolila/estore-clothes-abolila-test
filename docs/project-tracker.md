@@ -1,8 +1,20 @@
 # AboLila — status
 
-Updated: 21 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**.
+Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
+
+## AS-62 — Supplier invoice photo receiving (21 Dec 2026)
+
+- PR [#59](https://github.com/Abolila/estore-clothes-abolila-test/pull/59) on `cursor/supplier-invoice-receiving-1752` — **open for review; do not merge/publish unless owner asks.** Keep `abolila-store` private.
+- Admin `/{locale}/admin/receiving`: camera/upload invoice + goods photos, supplier metadata, match lines to variant SKUs.
+- **Photo proposal (real local models):** COUNT photo runs CLIP ViT-B/32 zero-shot clothing type + U²-Net separated-foreground count. Staff can correct proposed qty/type. Actual count confirmation is still required before stock commit + `StockLog` `RECEIVING`.
+- Honest offline: if CLIP text/tokenizer or `u2net.onnx` is missing, no quantity or type is invented; UI lists the missing files. `IMAGE_AI_URL` is not required for this local path. Optional remote hook: `IMAGE_AI_COUNT_URL`.
+- Setup download: `pnpm image-ai:models` (required CLIP vision/text, tokenizer, u2net). Weights stay gitignored.
+- **Download confirmed 22 Dec 2026:** `pnpm image-ai:models` fetched all five required files; `image-ai:models:verify` checksums OK. Licenses: CLIP weights/tokenizer MIT; U²-Net Apache-2.0. Optional Real-ESRGAN files remain absent (not needed for count/type). Weight files were **not** committed.
+- Limits: U²-Net counts separated blobs, not stacked identical garments. CLIP type is approximate. YOLOX/COCO was tested and rejected for clothing count (it labeled a shirt photo as chairs).
+- Verified: receiving-unit, receiving-vision-smoke (flat-lay → qty 1, type shirt) after the fresh download, `tsc`, `pnpm build`, API smoke (count photo → staff correction → confirm → commit), ar/en/he admin pages 200.
+- Design/test notes: Project store `internal/supplier-invoice-receiving.md`.
 
 ## AS-60 — Leftover fixes (21 Dec 2026) ✅ merged
 

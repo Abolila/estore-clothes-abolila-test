@@ -135,9 +135,27 @@ Background removal needs the required local file: `models/u2net.onnx` (never dow
 Shoppers can photograph or upload a product on `/search` (header camera). The Next.js store embeds the query **locally** with quantized CLIP ViT-B/32 ONNX (`clip-vit-b32-vision.onnx`) and ranks catalog products by cosine similarity. No cloud vision API is called at query time.
 
 ```bash
-pnpm image-ai:models                 # downloads required u2net + CLIP (checksummed)
+pnpm image-ai:models                 # downloads required u2net + CLIP vision/text + tokenizer
 pnpm visual-search:seed              # write ProductVisualEmbedding rows
 ```
+
+Warehouse receiving uses the same local CLIP pair for clothing type, plus U²-Net (`u2net.onnx`) to count separated foreground items. Inference never downloads weights.
+
+## Receiving count/type weights (setup download)
+
+`pnpm image-ai:models` downloads the **required** files below. Confirmed 22 Dec 2026: every required URL returned the pinned checksum. Weight files stay gitignored (`*.onnx`, plus `clip-vocab.json` and `clip-merges.txt`). Do not commit them.
+
+| File | License | Origin |
+|------|---------|--------|
+| `clip-vit-b32-vision.onnx` | MIT | OpenAI CLIP ViT-B/32, Xenova ONNX export (`Xenova/clip-vit-base-patch32`) |
+| `clip-vit-b32-text.onnx` | MIT | same |
+| `clip-vocab.json` | MIT | same tokenizer files |
+| `clip-merges.txt` | MIT | same tokenizer files |
+| `u2net.onnx` | Apache-2.0 | U²-Net (`xuebinqin/U-2-Net`), packaged by rembg (rembg code is MIT) |
+
+Optional Real-ESRGAN ONNX files are **not** required for receiving count/type. `pnpm image-ai:models` leaves them absent unless `--all` is passed.
+
+OpenAI’s CLIP model card notes that CLIP was released as a research model and that unconstrained deployment needs in-domain testing. The software and weights themselves are MIT. Receiving treats CLIP type as an approximate staff hint, then requires a confirmed count before stock commit.
 
 Update CLIP later: `pnpm image-ai:models -- clip-vit-b32-vision` then `pnpm visual-search:seed -- --force`.
 
