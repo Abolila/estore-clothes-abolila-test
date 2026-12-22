@@ -1,14 +1,23 @@
 # AboLila — status
 
-Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. PR #63 and PR #64 are merged. Main `5fd8d02` was retested. Tag **`stable-2026-12-22.1`** exists on that commit.
+Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. PR #66 is merged. Main `3ee26ba` was retested. Tag **`stable-2026-12-22.2`** exists on that commit.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
+
+## Homepage polish merge, retest, and stable tag (22 Dec 2026)
+
+- PR [#66](https://github.com/Abolila/estore-clothes-abolila-test/pull/66) merged → `main` `3ee26babb4e9f2d95fe475332c1f3d43b0fcc223`. Head was `1080672822ccd31290fbc1e0d10b50cf2684080a`.
+- Production retest of that commit: `pnpm build` then `pnpm start`. Homepage ar/en/he at 1280 and 390. Quick Add buttons share one height and width. Arabic and Hebrew department and drawer letters stay connected. English keeps uppercase tracking.
+- Tag **`stable-2026-12-22.2`** is on `3ee26ba`. The repository has no GitHub releases, so the stable version is the git tag.
+- Private republish of `abolila-store` was submitted for commit `3ee26ba`. The app stays private behind Grok Build sign-in. The update awaits owner confirmation. Confirming it replaces live folder changes from another run that this commit does not have. Cash on delivery, Arabic, English, and Hebrew are unchanged.
+- Screenshots: Project store `media/main-retest-66/`. Homepage slides were not started.
 
 ## Homepage layout polish (22 Dec 2026)
 
 - Best-seller Quick Add buttons share one height and width across the row. Cards stretch to the same height and reserve two lines for available sizes, so wrapped names or size lists no longer drop a button below its neighbors.
 - Desktop department links keep Latin tracking on English only. Arabic and Hebrew labels use normal tracking so letters stay connected and the menu does not open empty gaps. The dark header, catalog photos, cash on delivery, and brand names أبوليلى / AboLila / אבוליילי stay in place.
 - Outfit preview stays the three catalog photo panels. Person try-on animation stays off.
+- PR [#66](https://github.com/Abolila/estore-clothes-abolila-test/pull/66).
 
 ## Stable retest and private republish (22 Dec 2026)
 
