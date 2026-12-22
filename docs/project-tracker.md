@@ -1,12 +1,20 @@
 # AboLila — status
 
-Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Campaign homepage is on a review branch; live app is unchanged.
+Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. PR #63 and PR #64 are merged. Main `5fd8d02` was retested. Tag **`stable-2026-12-22.1`** exists on that commit.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## Stable retest and private republish (22 Dec 2026)
+
+- PR [#63](https://github.com/Abolila/estore-clothes-abolila-test/pull/63) merged → `main` `5493054`. PR [#64](https://github.com/Abolila/estore-clothes-abolila-test/pull/64) merged → `main` `5fd8d02`.
+- Production retest of `main` `5fd8d02b74dd82c8ccdacadc558413413a2c567f`: `pnpm build` then `pnpm start`. Homepage ar/en/he on desktop and mobile, cash on delivery, hidden draft/archived products, staff without `orders.view`, outfit preview, and receiving all passed.
+- Tag **`stable-2026-12-22.1`** is on `5fd8d02`.
+- Private republish of `abolila-store` was submitted for commit `5fd8d02`. The app stays private behind Grok Build sign-in. The update awaits owner confirmation. Cash on delivery, Arabic, English, and Hebrew are unchanged.
+- Screenshots: Project store `media/main-retest/`. Report: Project store `internal/main-retest-2026-12-22.md`.
+
 ## AS-68 — Campaign homepage (22 Dec 2026)
 
-- Branch `cursor/campaign-homepage-8e65`, rebased onto `main` `5493054` after PR #63. Not merged. Not published.
+- PR [#64](https://github.com/Abolila/estore-clothes-abolila-test/pull/64) merged → `main` `5fd8d02`, after PR #63.
 - Store header is a compact dark bar: brand, Women / Men / Kids / Shoes / Offers, search, language, bag, and an RTL mobile drawer.
 - Homepage hero, category cards, and best-seller row use real catalog photos. Campaign title, subtitle, Shop Now, hero photo, and category photos are stored in `homepage_campaign` and editable in admin Marketing.
 - Category cards: Women `dress-1.jpg`, Men `jacket-1.jpg`, Shoes `sneaker-2.jpg`. The catalog has no child photo. Kids uses `tshirt-2.jpg`, the hanging tee already attached to kids tee products.
@@ -20,7 +28,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - Checkout `POST /api/orders` rejects a non-positive or non-integer quantity, and rejects a product that is not `ACTIVE`. Cash on delivery is unchanged.
 - Staff without `orders.view` see Access denied on order detail and print pages. Admin with order access can still open those pages.
 - Admin product create requires size and color variants and stores them with opening stock. The new-product form asks for sizes, color, and opening stock before save.
-- Homepage was not redesigned. Live app was not published.
+- PR [#63](https://github.com/Abolila/estore-clothes-abolila-test/pull/63) merged → `main` `5493054`. Homepage was not redesigned in that change.
 
 ## AS-67 — Outfit product preview (22 Dec 2026)
 
@@ -28,7 +36,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - Outfit preview clothing count is the number of those catalog panels. No vision model on that page.
 - Short person-clip animation stays **off**. This host has no GPU and no local open-source walking try-on weights. No stock footage and no fake try-on.
 - Local image-ai weights stay gitignored. The outfit preview does not load them into Next.js.
-- COD checkout unchanged. Not merged, not published.
+- PR [#62](https://github.com/Abolila/estore-clothes-abolila-test/pull/62) merged → `main` `b68c6ff`. COD checkout unchanged.
 
 ## Current-state audit (22 Dec 2026) — Phase 1
 
