@@ -107,7 +107,7 @@ export default async function HomePage({ params }: HomePageProps) {
               {t("home.bestsellersDesc")}
             </p>
           </div>
-          <div className="flex snap-x gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:overflow-visible">
+          <div className="flex snap-x items-stretch gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:overflow-visible">
             {bestsellers.map((product) => (
               <HomeBestsellerCard key={product.id} product={product} locale={locale} />
             ))}

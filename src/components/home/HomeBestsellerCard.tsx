@@ -43,8 +43,8 @@ export default function HomeBestsellerCard({
   };
 
   return (
-    <article className="min-w-[220px] flex-1 snap-start">
-      <Link href={`/${locale}/products/${product.slug}`} className="group block">
+    <article className="flex h-full min-w-[220px] flex-1 snap-start flex-col">
+      <Link href={`/${locale}/products/${product.slug}`} className="group flex flex-1 flex-col">
         <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-neutral-100">
           {image ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -55,21 +55,19 @@ export default function HomeBestsellerCard({
             />
           ) : null}
         </div>
-        <div className="mt-3 space-y-1">
+        <div className="mt-3 flex flex-1 flex-col gap-1">
           <h3 className="line-clamp-2 text-sm font-medium text-black group-hover:underline">{name}</h3>
           <p className="font-semibold text-black">{formatPrice(product.price, locale)}</p>
-          {sizes.length > 0 ? (
-            <p className="text-xs text-neutral-600">
-              {t("availableSizes")}: {sizes.join(" · ")}
-            </p>
-          ) : null}
+          <p className="line-clamp-2 min-h-[2rem] text-xs text-neutral-600">
+            {sizes.length > 0 ? `${t("availableSizes")}: ${sizes.join(" · ")}` : "\u00a0"}
+          </p>
         </div>
       </Link>
       <button
         type="button"
         onClick={handleQuickAdd}
         disabled={soldOut}
-        className="btn-touch mt-3 w-full rounded-full bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-600"
+        className="btn-touch mt-3 box-border h-11 w-full shrink-0 rounded-full bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-600"
       >
         {soldOut ? t("outOfStock") : t("quickAdd")}
       </button>
