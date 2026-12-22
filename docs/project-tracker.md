@@ -4,6 +4,14 @@ Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## AS-69 — Catalog and checkout access fixes (22 Dec 2026)
+
+- Public product slug page, `GET /api/products/slug/[slug]`, and unauthenticated product-attribute reads return 404 unless the product is `ACTIVE`.
+- Checkout `POST /api/orders` rejects a non-positive or non-integer quantity, and rejects a product that is not `ACTIVE`. Cash on delivery is unchanged.
+- Staff without `orders.view` see Access denied on order detail and print pages. Admin with order access can still open those pages.
+- Admin product create requires size and color variants and stores them with opening stock. The new-product form asks for sizes, color, and opening stock before save.
+- Homepage was not redesigned. Live app was not published.
+
 ## AS-67 — Outfit product preview (22 Dec 2026)
 
 - Optional instant preview on `/outfit-builder`: up to three catalog product photos (top, trousers, shoes/boots) side by side. Shopper can hide it. `OUTFIT_PREVIEW_ENABLED=0` turns it off.

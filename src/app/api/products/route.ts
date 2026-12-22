@@ -8,6 +8,10 @@ import {
   serializeProduct,
 } from "@/lib/product-filters";
 import { productSchema } from "@/lib/validations";
+import {
+  createProductVariantsSchema,
+  uniqueCreateVariants,
+} from "@/lib/product-create-variants";
 import { z } from "zod";
 
 export async function GET(request: NextRequest) {
@@ -97,9 +101,19 @@ export async function POST(request: NextRequest) {
       gender: z.string().optional(),
       featured: z.boolean().optional(),
       outfitSlot: z.string().optional(),
+      variants: createProductVariantsSchema,
     }).parse({
       ...body,
       price: typeof body.price === "string" ? Number(body.price) : body.price,
+      variants: Array.isArray(body.variants)
+        ? body.variants.map((variant: { stock?: unknown }) => ({
+            ...variant,
+            stock:
+              typeof variant?.stock === "string"
+                ? Number(variant.stock)
+                : variant?.stock,
+          }))
+        : body.variants,
     });
 
     const slug =
@@ -116,6 +130,30 @@ export async function POST(request: NextRequest) {
       ["season", body.season],
     ].filter(([, v]) => typeof v === "string" && v.length > 0) as [string, string][];
 
+    let variantRows;
+    try {
+      variantRows = uniqueCreateVariants(slug, parsed.variants);
+    } catch (error) {
+      if (error instanceof Error && error.message === "DUPLICATE_VARIANT") {
+        return NextResponse.json(
+          { error: "Each size and color combination must be unique" },
+          { status: 400 },
+        );
+      }
+      throw error;
+    }
+
+    const existingSkus = await prisma.productVariant.findMany({
+      where: { sku: { in: variantRows.map((row) => row.sku) } },
+      select: { sku: true },
+    });
+    if (existingSkus.length > 0) {
+      return NextResponse.json(
+        { error: "A variant SKU already exists" },
+        { status: 409 },
+      );
+    }
+
     const product = await prisma.product.create({
       data: {
         slug,
@@ -126,6 +164,15 @@ export async function POST(request: NextRequest) {
         featured: body.featured ?? parsed.isFeatured ?? false,
         gender: body.gender ?? null,
         outfitSlot: body.outfitSlot ?? null,
+        variants: {
+          create: variantRows.map((variant) => ({
+            sku: variant.sku,
+            size: variant.size,
+            color: variant.color,
+            colorHex: variant.colorHex,
+            stock: variant.stock,
+          })),
+        },
         translations: {
           create: [
             {

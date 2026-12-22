@@ -9,6 +9,7 @@ import { fieldLabel, getTemplateForCategory } from '@/lib/attributeTemplates';
 import { getFreeShippingThreshold } from '@/lib/free-shipping';
 import { getTranslations } from 'next-intl/server';
 import { pickCompleteLook } from '@/lib/complete-look';
+import { publishedProductWhere } from '@/lib/product-queries';
 import ProductDetailClient from './ProductDetailClient';
 
 export const dynamic = 'force-dynamic';
@@ -18,8 +19,8 @@ interface Props {
 }
 
 async function getProduct(slug: string, locale: string) {
-  const product = await prisma.product.findUnique({
-    where: { slug },
+  const product = await prisma.product.findFirst({
+    where: { slug, ...publishedProductWhere },
     include: {
       translations: { where: { locale } },
       images: { orderBy: { position: 'asc' } },
