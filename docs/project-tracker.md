@@ -10,7 +10,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - Store header is a compact dark bar: brand, Women / Men / Kids / Shoes / Offers, search, language, bag, and an RTL mobile drawer.
 - Homepage hero, category cards, and best-seller row use real catalog photos. Campaign title, subtitle, Shop Now, hero photo, and category photos are stored in `homepage_campaign` and editable in admin Marketing.
 - Out-of-stock bestsellers stay off the row. Empty homepage sections stay hidden. Cash on delivery and ar/en/he stay in place.
-- Local production retest after the rebase is recorded with the pull request.
+- Local production retest after the rebase: `pnpm build` then `pnpm start`; ar/en/he desktop 1280 and mobile 390; Shop Now opens `/products`; Offers opens `/products?onSale=true`; admin campaign title edit round-trip; cash on delivery on checkout. `catalog-checkout-access-smoke` passed on the rebased tree.
 - Screenshots: Project store `media/campaign-homepage/`.
 
 ## AS-69 — Catalog and checkout access fixes (22 Dec 2026)
