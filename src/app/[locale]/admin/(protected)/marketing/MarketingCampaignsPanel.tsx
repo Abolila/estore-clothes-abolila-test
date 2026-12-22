@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Button, Card, CardContent, CardHeader, CardTitle, Input } from '@/components/admin/ui'
+import { HomepageCampaignEditor } from './HomepageCampaignEditor'
 
 type Campaign = {
   id: string
@@ -123,6 +124,8 @@ export function MarketingCampaignsPanel({ locale }: { locale: string }) {
               : 'Bulk campaigns, stacked discounts, and matrix rules. Cash on delivery only.'}
         </p>
       </div>
+
+      <HomepageCampaignEditor locale={locale} />
 
       <Card>
         <CardHeader>

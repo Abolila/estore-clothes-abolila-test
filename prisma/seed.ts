@@ -6,7 +6,8 @@ import {
   SEED_ADMIN_EMAIL,
   SEED_STAFF_EMAIL,
 } from '../src/lib/seed-admin-password';
-import { brand, demoProducts } from '../src/config/store.config';
+import { brand, demoProducts, HOMEPAGE_CAMPAIGN_SETTING_KEY } from '../src/config/store.config';
+import { defaultHomepageCampaignRecord } from '../src/lib/homepage-campaign';
 import { demoProductImageUrls } from '../src/config/product-photos';
 import { demoVariantStock } from '../src/lib/variant-stock';
 import { ensurePromos } from './ensure-promos';
@@ -460,6 +461,7 @@ async function main() {
     { key: 'allow_guest_checkout', value: 'true' },
     { key: 'require_phone', value: 'true' },
     { key: 'free_shipping_threshold', value: '350' },
+    { key: HOMEPAGE_CAMPAIGN_SETTING_KEY, value: JSON.stringify(defaultHomepageCampaignRecord()) },
   ];
   for (const s of storeSettings) {
     await prisma.storeSetting.upsert({

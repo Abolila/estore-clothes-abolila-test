@@ -9,10 +9,11 @@ import { Button } from "@/components/ui/button";
 
 interface LanguageSwitcherProps {
   currentLocale: string;
+  tone?: "light" | "dark";
 }
 
 /** Opens on tap/click (works on touch + keyboard), closes on outside click or Escape. */
-export function LanguageSwitcher({ currentLocale }: LanguageSwitcherProps) {
+export function LanguageSwitcher({ currentLocale, tone = "light" }: LanguageSwitcherProps) {
   const router = useRouter();
   const pathname = usePathname();
   const t = useTranslations("common");
@@ -48,6 +49,7 @@ export function LanguageSwitcher({ currentLocale }: LanguageSwitcherProps) {
         type="button"
         variant="ghost"
         size="icon"
+        className={tone === "dark" ? "text-white hover:bg-white/10 hover:text-white" : undefined}
         aria-label={t("changeLanguage")}
         aria-haspopup="menu"
         aria-expanded={open}

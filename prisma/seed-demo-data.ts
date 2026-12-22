@@ -7,7 +7,7 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { getSeedStaffPassword } from "../src/lib/seed-admin-password";
 import {
-  brand, contact, social, regions, deliveryCompanies, categories,
+  brand, contact, social, regions, deliveryCompanies, categories, HOMEPAGE_CAMPAIGN_SETTING_KEY,
   demoProducts, demoCustomers, demoOrders, demoReturn, mediaStyles, demoSocialPosts,
 } from "../src/config/store.config";
 import { deliveryZones as configuredZones } from "../src/lib/delivery-zones";

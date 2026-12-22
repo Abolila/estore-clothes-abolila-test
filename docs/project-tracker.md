@@ -1,8 +1,18 @@
 # AboLila — status
 
-Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**.
+Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Campaign homepage is on a review branch; live app is unchanged.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
+
+## AS-68 — Campaign homepage (22 Dec 2026)
+
+- Branch `cursor/campaign-homepage-8e65`, rebased onto `main` `5493054` after PR #63. Not merged. Not published.
+- Store header is a compact dark bar: brand, Women / Men / Kids / Shoes / Offers, search, language, bag, and an RTL mobile drawer.
+- Homepage hero, category cards, and best-seller row use real catalog photos. Campaign title, subtitle, Shop Now, hero photo, and category photos are stored in `homepage_campaign` and editable in admin Marketing.
+- Category cards: Women `dress-1.jpg`, Men `jacket-1.jpg`, Shoes `sneaker-2.jpg`. The catalog has no child photo. Kids uses `tshirt-2.jpg`, the hanging tee already attached to kids tee products.
+- Out-of-stock bestsellers stay off the row. Empty homepage sections stay hidden. Cash on delivery and ar/en/he stay in place.
+- Local production retest after the rebase: `pnpm build` then `pnpm start`; ar/en/he desktop 1280 and mobile 390; Shop Now opens `/products`; Offers opens `/products?onSale=true`; admin campaign title edit round-trip; cash on delivery on checkout. `catalog-checkout-access-smoke` passed on the rebased tree.
+- Screenshots: Project store `media/campaign-homepage/`.
 
 ## AS-69 — Catalog and checkout access fixes (22 Dec 2026)
 

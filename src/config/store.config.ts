@@ -43,17 +43,34 @@ export const palette = { ink: "#111111", ground: "#FAFAFA", tint: "#F0F0F0", bor
 export const goldenRatio = 1.618;
 
 // ───────── Home page content (images live in public/) ─────────
-export const hero = {
-  scenes: [
-    { src: "/images/hero/scene-studio.svg" },
-    { src: "/images/hero/scene-arches.svg" },
-    { src: "/images/hero/scene-shoe.svg" },
-  ],
-  marqueeKeys: ["men", "women", "kids", "shoes"],
+export const HOMEPAGE_CAMPAIGN_SETTING_KEY = "homepage_campaign";
+
+/** Default homepage campaign. Runtime copy comes from StoreSetting when present. */
+export const homepageCampaign = {
+  title: { ar: "موسم جديد", en: "New Season", he: "עונה חדשה" } as L3,
+  subtitle: {
+    ar: "اكتشفوا مجموعة أبوليلى الجديدة",
+    en: "Discover the new AboLila collection",
+    he: "גלו את קולקציית אבוליילי החדשה",
+  } as L3,
+  ctaLabel: { ar: "تسوق الآن", en: "Shop Now", he: "קנו עכשיו" } as L3,
+  href: "/products",
+  heroImages: ["/images/products/real/dress-1.jpg"],
+  categoryImages: {
+    women: "/images/products/real/dress-1.jpg",
+    men: "/images/products/real/jacket-1.jpg",
+    kids: "/images/products/real/tshirt-2.jpg",
+    shoes: "/images/products/real/sneaker-2.jpg",
+  },
 };
-export const homeCategories = ["men", "women", "kids", "shoes"].map((key) => ({
+
+export const hero = {
+  scenes: homepageCampaign.heroImages.map((src) => ({ src })),
+  marqueeKeys: ["women", "men", "kids", "shoes"],
+};
+export const homeCategories = ["women", "men", "kids", "shoes"].map((key) => ({
   key,
-  image: `/images/categories/${key}.svg`,
+  image: homepageCampaign.categoryImages[key as keyof typeof homepageCampaign.categoryImages],
 }));
 
 // ───────── Delivery regions (West Bank / Jerusalem / Inside Israel) ─────────

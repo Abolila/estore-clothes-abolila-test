@@ -7,8 +7,10 @@ import {
   autoDiscounts,
   campaigns,
   coupons,
+  HOMEPAGE_CAMPAIGN_SETTING_KEY,
   saleEvents,
 } from "../src/config/store.config";
+import { defaultHomepageCampaignRecord } from "../src/lib/homepage-campaign";
 
 export async function ensurePromos(prisma: PrismaClient) {
   const now = new Date();
@@ -138,6 +140,38 @@ export async function ensurePromos(prisma: PrismaClient) {
           stackable: a.discountType === "FREE_SHIPPING",
           priority: a.priority,
         },
+      });
+    }
+  }
+
+  const existingCampaign = await prisma.storeSetting.findUnique({
+    where: { key: HOMEPAGE_CAMPAIGN_SETTING_KEY },
+  });
+  if (!existingCampaign?.value) {
+    await prisma.storeSetting.create({
+      data: {
+        key: HOMEPAGE_CAMPAIGN_SETTING_KEY,
+        value: JSON.stringify(defaultHomepageCampaignRecord()),
+      },
+    });
+  } else {
+    const current = JSON.parse(existingCampaign.value) as {
+      categoryImages?: { men?: string; kids?: string };
+    };
+    const defaults = defaultHomepageCampaignRecord();
+    let changed = false;
+    if (current.categoryImages?.men === "/images/products/real/jacket-2.jpg") {
+      current.categoryImages.men = defaults.categoryImages.men;
+      changed = true;
+    }
+    if (current.categoryImages?.kids === "/images/products/real/hoodie-3.jpg") {
+      current.categoryImages.kids = defaults.categoryImages.kids;
+      changed = true;
+    }
+    if (changed) {
+      await prisma.storeSetting.update({
+        where: { key: HOMEPAGE_CAMPAIGN_SETTING_KEY },
+        data: { value: JSON.stringify(current) },
       });
     }
   }
