@@ -154,6 +154,26 @@ export async function ensurePromos(prisma: PrismaClient) {
         value: JSON.stringify(defaultHomepageCampaignRecord()),
       },
     });
+  } else {
+    const current = JSON.parse(existingCampaign.value) as {
+      categoryImages?: { men?: string; kids?: string };
+    };
+    const defaults = defaultHomepageCampaignRecord();
+    let changed = false;
+    if (current.categoryImages?.men === "/images/products/real/jacket-2.jpg") {
+      current.categoryImages.men = defaults.categoryImages.men;
+      changed = true;
+    }
+    if (current.categoryImages?.kids === "/images/products/real/hoodie-3.jpg") {
+      current.categoryImages.kids = defaults.categoryImages.kids;
+      changed = true;
+    }
+    if (changed) {
+      await prisma.storeSetting.update({
+        where: { key: HOMEPAGE_CAMPAIGN_SETTING_KEY },
+        data: { value: JSON.stringify(current) },
+      });
+    }
   }
 
   return {

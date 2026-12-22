@@ -58,8 +58,8 @@ export const homepageCampaign = {
   heroImages: ["/images/products/real/dress-1.jpg"],
   categoryImages: {
     women: "/images/products/real/dress-1.jpg",
-    men: "/images/products/real/jacket-2.jpg",
-    kids: "/images/products/real/hoodie-3.jpg",
+    men: "/images/products/real/jacket-1.jpg",
+    kids: "/images/products/real/tshirt-2.jpg",
     shoes: "/images/products/real/sneaker-2.jpg",
   },
 };

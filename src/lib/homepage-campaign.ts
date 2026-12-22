@@ -141,13 +141,31 @@ export function localizeHomepageCampaign(
   };
 }
 
+const PREVIOUS_CATEGORY_DEFAULTS = {
+  men: "/images/products/real/jacket-2.jpg",
+  kids: "/images/products/real/hoodie-3.jpg",
+} as const;
+
+/** Replace the earlier Men/Kids defaults that did not match those departments. */
+function withDepartmentCategoryPhotos(record: HomepageCampaignRecord): HomepageCampaignRecord {
+  const fallback = defaultHomepageCampaignRecord();
+  const categoryImages = { ...record.categoryImages };
+  if (categoryImages.men === PREVIOUS_CATEGORY_DEFAULTS.men) {
+    categoryImages.men = fallback.categoryImages.men;
+  }
+  if (categoryImages.kids === PREVIOUS_CATEGORY_DEFAULTS.kids) {
+    categoryImages.kids = fallback.categoryImages.kids;
+  }
+  return { ...record, categoryImages };
+}
+
 export async function loadHomepageCampaignRecord(): Promise<HomepageCampaignRecord> {
   try {
     const row = await prisma.storeSetting.findUnique({
       where: { key: HOMEPAGE_CAMPAIGN_SETTING_KEY },
     });
     if (!row?.value) return defaultHomepageCampaignRecord();
-    return parseHomepageCampaign(JSON.parse(row.value));
+    return withDepartmentCategoryPhotos(parseHomepageCampaign(JSON.parse(row.value)));
   } catch {
     return defaultHomepageCampaignRecord();
   }
