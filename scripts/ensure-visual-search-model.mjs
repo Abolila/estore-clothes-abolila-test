@@ -13,7 +13,13 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const MANIFEST = resolve(ROOT, "apps/image-ai/models/manifest.json");
-const MODEL_ID = "clip-vit-b32-vision";
+const MODEL_IDS = [
+  "clip-vit-b32-vision",
+  "clip-vit-b32-text",
+  "clip-vocab",
+  "clip-merges",
+  "rembg-u2net",
+];
 
 function hashFile(path, algo) {
   const h = createHash(algo);
@@ -21,11 +27,13 @@ function hashFile(path, algo) {
   return h.digest("hex");
 }
 
-function loadModel() {
+function loadModels() {
   const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
-  const model = (manifest.models || []).find((m) => m.id === MODEL_ID);
-  if (!model) throw new Error(`${MODEL_ID} missing from manifest.json`);
-  return model;
+  return MODEL_IDS.map((id) => {
+    const model = (manifest.models || []).find((m) => m.id === id);
+    if (!model) throw new Error(`${id} missing from manifest.json`);
+    return model;
+  });
 }
 
 function destPath(model) {
@@ -56,14 +64,13 @@ async function download(url, dest) {
   return tmp;
 }
 
-async function main() {
-  const model = loadModel();
+async function ensureModel(model) {
   const dest = destPath(model);
   if (fileOk(dest, model)) {
     console.log(`ensure-visual-search-model: ${model.filename} already present`);
     return;
   }
-  if (!model.url) throw new Error(`${MODEL_ID} has no download URL`);
+  if (!model.url) throw new Error(`${model.id} has no download URL`);
   console.log(`ensure-visual-search-model: downloading ${model.id}`);
   const tmp = await download(model.url, dest);
   const sha256 = hashFile(tmp, "sha256");
@@ -80,6 +87,12 @@ async function main() {
   console.log(
     `ensure-visual-search-model: wrote ${model.filename} (${statSync(dest).size} bytes)`,
   );
+}
+
+async function main() {
+  for (const model of loadModels()) {
+    await ensureModel(model);
+  }
 }
 
 main().catch((err) => {

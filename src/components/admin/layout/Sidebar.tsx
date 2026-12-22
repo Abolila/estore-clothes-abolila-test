@@ -30,6 +30,7 @@ import {
   Images,
   Bell,
   Store,
+  ClipboardList,
   X,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -86,6 +87,7 @@ export function Sidebar({
     { route: 'settlements' as const, href: `/${locale}/admin/settlements`, icon: Wallet, labelKey: 'settlements' },
     { route: 'deliveryCompanies' as const, href: `/${locale}/admin/settings/delivery-companies`, icon: Building2, labelKey: 'deliveryCompanies' },
     { route: 'inventory' as const, href: `/${locale}/admin/inventory`, icon: Warehouse, labelKey: 'inventory' },
+    { route: 'receiving' as const, href: `/${locale}/admin/receiving`, icon: ClipboardList, labelKey: 'receiving' },
     { route: 'marketing' as const, href: `/${locale}/admin/marketing`, icon: Megaphone, labelKey: 'marketing' },
     { route: 'returns' as const, href: `/${locale}/admin/returns`, icon: Undo2, labelKey: 'returns' },
     { route: 'settings' as const, href: `/${locale}/admin/settings`, icon: Settings, labelKey: 'settings' },

@@ -1,8 +1,30 @@
 # AboLila — status
 
-Updated: 21 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Cleanup/init scripts are on the AS-64 branch pending review.
+Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Cleanup/init scripts are on the AS-64 branch pending review.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
+
+## AS-64 — Cleanup and init scripts (22 Dec 2026)
+
+- **Init:** `pnpm init:store` (`scripts/init-project.sh`) — env files, dependency install, Postgres, `prisma generate`, schema apply (`db push` because this repo has no migrations folder), seed only when the catalog is empty. Does not print `SEED_ADMIN_PASSWORD` and does not set `admin`/`admin`.
+- **Cleanup:** `pnpm clean` / `scripts/clean-run.sh` — stale `.next` (dev), caches, temp run files, leftover Next.js on port 3000 from this checkout. `pnpm start` uses `--mode=start` and keeps the production build.
+- **Wired:** `predev` and `prestart` run the safe cleanup. `SKIP_CLEAN=1` skips it.
+- **Preserved:** database, orders, `public/uploads`, `public/images`, `.env`, `node_modules`.
+- **Reset:** `CONFIRM_SHOP_RESET=YES-RESET-ABOLILA pnpm reset:shop` only. Not part of start.
+- **Docs:** README getting-started and script list; `docs/agent-runbook.md`.
+- Updated onto `main` after [#59](https://github.com/Abolila/estore-clothes-abolila-test/pull/59) (`409f119`). PR [#60](https://github.com/Abolila/estore-clothes-abolila-test/pull/60) stays open for review.
+
+## AS-62 — Supplier invoice photo receiving (21 Dec 2026)
+
+- PR [#59](https://github.com/Abolila/estore-clothes-abolila-test/pull/59) merged → `main` `409f119`. Keep `abolila-store` private.
+- Admin `/{locale}/admin/receiving`: camera/upload invoice + goods photos, supplier metadata, match lines to variant SKUs.
+- **Photo proposal (real local models):** COUNT photo runs CLIP ViT-B/32 zero-shot clothing type + U²-Net separated-foreground count. Staff can correct proposed qty/type. Actual count confirmation is still required before stock commit + `StockLog` `RECEIVING`.
+- Honest offline: if CLIP text/tokenizer or `u2net.onnx` is missing, no quantity or type is invented; UI lists the missing files. `IMAGE_AI_URL` is not required for this local path. Optional remote hook: `IMAGE_AI_COUNT_URL`.
+- Setup download: `pnpm image-ai:models` (required CLIP vision/text, tokenizer, u2net). Weights stay gitignored.
+- **Download confirmed 22 Dec 2026:** `pnpm image-ai:models` fetched all five required files; `image-ai:models:verify` checksums OK. Licenses: CLIP weights/tokenizer MIT; U²-Net Apache-2.0. Optional Real-ESRGAN files remain absent (not needed for count/type). Weight files were **not** committed.
+- Limits: U²-Net counts separated blobs, not stacked identical garments. CLIP type is approximate. YOLOX/COCO was tested and rejected for clothing count (it labeled a shirt photo as chairs).
+- Verified: receiving-unit, receiving-vision-smoke (flat-lay → qty 1, type shirt) after the fresh download, `tsc`, `pnpm build`, API smoke (count photo → staff correction → confirm → commit), ar/en/he admin pages 200.
+- Design/test notes: Project store `internal/supplier-invoice-receiving.md`.
 
 ## AS-60 — Leftover fixes (21 Dec 2026) ✅ merged
 
@@ -142,15 +164,6 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 
 - Verified on `main` @ `1d8ebda` at the time (later `38e3a8e` docs). Claude package was missing then; now applied in AS-27.
 - App secrets: `SEED_ADMIN_PASSWORD` + `IMAGE_AI_API_KEY` **bound**. Real product photos still pending.
-
-## AS-64 — Cleanup and init scripts (21 Dec 2026)
-
-- **Init:** `pnpm init:store` (`scripts/init-project.sh`) — env files, dependency install, Postgres, `prisma generate`, schema apply (`db push` because this repo has no migrations folder), seed only when the catalog is empty. Does not print `SEED_ADMIN_PASSWORD` and does not set `admin`/`admin`.
-- **Cleanup:** `pnpm clean` / `scripts/clean-run.sh` — stale `.next` (dev), caches, temp run files, leftover Next.js on port 3000 from this checkout. `pnpm start` uses `--mode=start` and keeps the production build.
-- **Wired:** `predev` and `prestart` run the safe cleanup. `SKIP_CLEAN=1` skips it.
-- **Preserved:** database, orders, `public/uploads`, `public/images`, `.env`, `node_modules`.
-- **Reset:** `CONFIRM_SHOP_RESET=YES-RESET-ABOLILA pnpm reset:shop` only. Not part of start.
-- **Docs:** README getting-started and script list; `docs/agent-runbook.md`.
 
 ## Codespaces / local dev
 

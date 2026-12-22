@@ -591,6 +591,7 @@
     "permissions": "Permissions",
     "reports": "Reports",
     "inventory": "Inventory",
+    "receiving": "Supplier receiving",
     "ai": "Local AI",
     "returns": "Returns",
     "stockAlerts": "Stock alerts",
