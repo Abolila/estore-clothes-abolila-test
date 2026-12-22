@@ -22,6 +22,38 @@ import {
   loadCouponUsageCount,
   sanitizeSessionId,
 } from "@/lib/coupon-usage";
+import { isPublishedProductStatus } from "@/lib/product-queries";
+
+function parseCheckoutItems(
+  items: unknown,
+):
+  | { ok: true; items: Array<{ variantId: string; quantity: number }> }
+  | { ok: false; error: string } {
+  if (!Array.isArray(items) || items.length === 0) {
+    return { ok: false, error: "No items provided" };
+  }
+
+  const parsed: Array<{ variantId: string; quantity: number }> = [];
+  for (const item of items) {
+    if (!item || typeof item !== "object") {
+      return { ok: false, error: "Invalid order item" };
+    }
+    const variantId = (item as { variantId?: unknown }).variantId;
+    const quantity = (item as { quantity?: unknown }).quantity;
+    if (typeof variantId !== "string" || !variantId.trim()) {
+      return { ok: false, error: "Each item needs a variant" };
+    }
+    if (
+      typeof quantity !== "number" ||
+      !Number.isInteger(quantity) ||
+      quantity < 1
+    ) {
+      return { ok: false, error: "Quantity must be a positive integer" };
+    }
+    parsed.push({ variantId, quantity });
+  }
+  return { ok: true, items: parsed };
+}
 
 type TransactionClient = Omit<
   typeof prisma,
@@ -172,13 +204,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!items?.length) {
-      return NextResponse.json({ error: "No items provided" }, { status: 400 });
+    const parsedItems = parseCheckoutItems(items);
+    if (!parsedItems.ok) {
+      return NextResponse.json({ error: parsedItems.error }, { status: 400 });
     }
+    const checkoutItems = parsedItems.items;
 
     // A double submit of the last unit must return the order already created,
     // not fail the stock check after the first request consumed that unit.
-    const requestedItems = items.map((item: { variantId: string; quantity: number }) => ({
+    const requestedItems = checkoutItems.map((item) => ({
       productVariantId: item.variantId,
       quantity: item.quantity,
     }));
@@ -210,7 +244,7 @@ export async function POST(request: NextRequest) {
     const sessionUser = await getCurrentUser();
     const customerId = sessionUser?.id ?? null;
 
-    const variantIds = items.map((item: { variantId: string }) => item.variantId);
+    const variantIds = checkoutItems.map((item) => item.variantId);
     const variants = await prisma.productVariant.findMany({
       where: { id: { in: variantIds } },
       include: { product: true },
@@ -225,12 +259,19 @@ export async function POST(request: NextRequest) {
       price: number;
     }> = [];
 
-    for (const item of items) {
+    for (const item of checkoutItems) {
       const variant = variants.find((v: { id: string }) => v.id === item.variantId);
       if (!variant) {
         return NextResponse.json(
           { error: `Product variant ${item.variantId} not found` },
           { status: 400 }
+        );
+      }
+
+      if (!isPublishedProductStatus(variant.product.status)) {
+        return NextResponse.json(
+          { error: "Product is not available" },
+          { status: 400 },
         );
       }
 
@@ -366,9 +407,13 @@ export async function POST(request: NextRequest) {
     }
 
     const order = await prisma.$transaction(async (tx: TransactionClient) => {
-      for (const item of items) {
+      for (const item of checkoutItems) {
         const updated = await tx.productVariant.updateMany({
-          where: { id: item.variantId, stock: { gte: item.quantity } },
+          where: {
+            id: item.variantId,
+            stock: { gte: item.quantity },
+            product: { status: "ACTIVE" },
+          },
           data: { stock: { decrement: item.quantity } },
         });
         if (updated.count !== 1) {

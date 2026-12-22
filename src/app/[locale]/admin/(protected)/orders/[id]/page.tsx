@@ -20,6 +20,8 @@ import { distinctArea, streetFromAddress } from '@/lib/format-address'
 import { Card, CardHeader, CardTitle, CardContent, Badge, Button } from '@/components/admin/ui'
 import { OrderStatusButtons } from './OrderStatusButtons'
 import { OrderInvoiceAdjust } from '@/components/admin/orders/OrderInvoiceAdjust'
+import { AdminPageGate } from '@/components/admin/AdminPageGate'
+import { sessionHasPermission } from '@/lib/auth'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
@@ -163,6 +165,10 @@ async function getOrder(id: string) {
 
 export default async function OrderDetailPage({ params }: OrderDetailPageProps) {
   const { locale, id } = await params
+  if (!(await sessionHasPermission('orders.view'))) {
+    return <AdminPageGate locale={locale} route="orders">{null}</AdminPageGate>
+  }
+
   const order = await getOrder(id)
 
   if (!order) {
@@ -172,6 +178,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
   const t = orderLabels(locale)
 
   return (
+    <AdminPageGate locale={locale} route="orders">
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -424,5 +431,6 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
         </div>
       </div>
     </div>
+    </AdminPageGate>
   )
 }

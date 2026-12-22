@@ -4,6 +4,14 @@ Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## AS-69 — Catalog and checkout access fixes (22 Dec 2026)
+
+- Public product slug page, `GET /api/products/slug/[slug]`, and unauthenticated product-attribute reads return 404 unless the product is `ACTIVE`.
+- Checkout `POST /api/orders` rejects a non-positive or non-integer quantity, and rejects a product that is not `ACTIVE`. Cash on delivery is unchanged.
+- Staff without `orders.view` see Access denied on order detail and print pages. Admin with order access can still open those pages.
+- Admin product create requires size and color variants and stores them with opening stock. The new-product form asks for sizes, color, and opening stock before save.
+- Homepage was not redesigned. Live app was not published.
+
 ## AS-64 — Cleanup and init scripts (22 Dec 2026)
 
 - **Init:** `pnpm init:store` (`scripts/init-project.sh`) — env files, dependency install, Postgres, `prisma generate`, schema apply (`db push` because this repo has no migrations folder), seed only when the catalog is empty. Does not print `SEED_ADMIN_PASSWORD` and does not set `admin`/`admin`.

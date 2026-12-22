@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { publishedProductWhere } from "@/lib/product-queries";
 
 /**
  * GET /api/products/slug/[slug]
@@ -15,8 +16,8 @@ export async function GET(
     const { searchParams } = new URL(request.url);
     const locale = searchParams.get("locale") || "en";
 
-    const product = await prisma.product.findUnique({
-      where: { slug },
+    const product = await prisma.product.findFirst({
+      where: { slug, ...publishedProductWhere },
       include: {
         translations: { where: { locale } },
         images: { orderBy: { position: "asc" } },

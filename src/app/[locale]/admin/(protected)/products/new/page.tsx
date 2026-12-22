@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { Button, Input, Card, CardContent, CardHeader, CardTitle } from '@/components/admin/ui'
 import Link from 'next/link'
@@ -18,6 +18,17 @@ function genderLabel(value: string, locale: string) {
   )
 }
 
+function splitCsv(value: string): string[] {
+  return Array.from(
+    new Set(
+      value
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean),
+    ),
+  )
+}
+
 export default function NewProductPage() {
   const { locale } = useParams<{ locale: string }>()
   const router = useRouter()
@@ -31,11 +42,35 @@ export default function NewProductPage() {
   const [fit, setFit] = useState('regular')
   const [season, setSeason] = useState('all')
   const [gender, setGender] = useState('unisex')
+  const [sizes, setSizes] = useState('S, M, L')
+  const [color, setColor] = useState('Black')
+  const [colorHex, setColorHex] = useState('#111111')
+  const [openingStock, setOpeningStock] = useState('1')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  const sizeList = useMemo(() => splitCsv(sizes), [sizes])
+  const colorName = color.trim()
+  const stockValue = Number(openingStock)
+  const variantsReady =
+    sizeList.length > 0 &&
+    colorName.length > 0 &&
+    Number.isInteger(stockValue) &&
+    stockValue >= 0 &&
+    /^#[0-9A-Fa-f]{6}$/.test(colorHex)
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!variantsReady) {
+      setError(
+        L(
+          'Add at least one size and a color before saving.',
+          'أضف مقاساً واحداً ولوناً قبل الحفظ.',
+          'הוסיפו לפחות מידה אחת וצבע לפני השמירה.',
+        ),
+      )
+      return
+    }
     setLoading(true)
     setError('')
     try {
@@ -53,6 +88,12 @@ export default function NewProductPage() {
           fit,
           season,
           gender,
+          variants: sizeList.map((size) => ({
+            size,
+            color: colorName,
+            colorHex,
+            stock: stockValue,
+          })),
         }),
       })
       const body = await res.json()
@@ -111,7 +152,41 @@ export default function NewProductPage() {
                 {GENDERS.map((s) => <option key={s} value={s}>{genderLabel(s, locale)}</option>)}
               </select>
             </label>
-            <Button type="submit" isLoading={loading}>
+            <Input
+              label={L('Sizes (comma separated)', 'المقاسات (مفصولة بفاصلة)', 'מידות (מופרדות בפסיק)')}
+              value={sizes}
+              onChange={(e) => setSizes(e.target.value)}
+              required
+            />
+            <Input
+              label={L('Color', 'اللون', 'צבע')}
+              value={color}
+              onChange={(e) => setColor(e.target.value)}
+              required
+            />
+            <Input
+              label={L('Color hex', 'رمز اللون', 'קוד צבע')}
+              value={colorHex}
+              onChange={(e) => setColorHex(e.target.value)}
+              required
+            />
+            <Input
+              label={L('Opening stock per size', 'المخزون الافتتاحي لكل مقاس', 'מלאי פתיחה לכל מידה')}
+              type="number"
+              min={0}
+              step={1}
+              value={openingStock}
+              onChange={(e) => setOpeningStock(e.target.value)}
+              required
+            />
+            <p className="text-sm text-muted-foreground">
+              {L(
+                'Saving creates one sellable variant for each size and this color.',
+                'الحفظ ينشئ صنفاً قابلاً للبيع لكل مقاس مع هذا اللون.',
+                'השמירה יוצרת וריאנט למכירה לכל מידה עם הצבע הזה.',
+              )}
+            </p>
+            <Button type="submit" isLoading={loading} disabled={!variantsReady}>
               {L('Create and add images', 'إنشاء وإضافة صور', 'יצירה והוספת תמונות')}
             </Button>
           </form>

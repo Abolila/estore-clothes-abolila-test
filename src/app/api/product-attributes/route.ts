@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requirePermission } from '@/lib/api-auth';
+import { getSession } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions';
+import { publishedProductWhere } from '@/lib/product-queries';
 import { fieldLabel, getTemplateForCategory } from '@/lib/attributeTemplates';
 
 export async function GET(request: NextRequest) {
@@ -14,8 +17,16 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'productId or slug required' }, { status: 400 });
     }
 
+    const session = await getSession();
+    const canReadUnpublished = Boolean(
+      session && hasPermission(session.role, 'products.view'),
+    );
+
     const product = await prisma.product.findFirst({
-      where: productId ? { id: productId } : { slug: slug! },
+      where: {
+        ...(productId ? { id: productId } : { slug: slug! }),
+        ...(canReadUnpublished ? {} : publishedProductWhere),
+      },
       include: {
         category: true,
         attributeValues: true,

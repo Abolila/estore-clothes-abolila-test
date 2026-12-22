@@ -18,6 +18,8 @@ import { CustomerReceipt } from './CustomerReceipt'
 import { CourierLabel } from './CourierLabel'
 import { distinctArea, streetFromAddress } from '@/lib/format-address'
 import { placeLabel } from '@/lib/admin-copy'
+import { AdminPageGate } from '@/components/admin/AdminPageGate'
+import { sessionHasPermission } from '@/lib/auth'
 
 interface PrintPageProps {
   params: Promise<{ locale: string; id: string }>
@@ -114,6 +116,10 @@ async function getStoreSettings() {
 
 export default async function PrintPage({ params, searchParams }: PrintPageProps) {
   const { locale, id } = await params
+  if (!(await sessionHasPermission('orders.view'))) {
+    return <AdminPageGate locale={locale} route="orders">{null}</AdminPageGate>
+  }
+
   const sp = await searchParams
   const [order, storeSettings] = await Promise.all([
     getOrder(id),
@@ -130,32 +136,38 @@ export default async function PrintPage({ params, searchParams }: PrintPageProps
 
   if (doc === 'receipt') {
     return (
-      <CustomerReceipt
-        order={printable}
-        storeSettings={storeSettings}
-        format={format}
-        locale={locale}
-      />
+      <AdminPageGate locale={locale} route="orders">
+        <CustomerReceipt
+          order={printable}
+          storeSettings={storeSettings}
+          format={format}
+          locale={locale}
+        />
+      </AdminPageGate>
     )
   }
 
   if (doc === 'label') {
     return (
-      <CourierLabel
+      <AdminPageGate locale={locale} route="orders">
+        <CourierLabel
+          order={printable}
+          storeSettings={storeSettings}
+          format={format}
+          locale={locale}
+        />
+      </AdminPageGate>
+    )
+  }
+
+  return (
+    <AdminPageGate locale={locale} route="orders">
+      <DeliverySlip
         order={printable}
         storeSettings={storeSettings}
         format={format}
         locale={locale}
       />
-    )
-  }
-
-  return (
-    <DeliverySlip
-      order={printable}
-      storeSettings={storeSettings}
-      format={format}
-      locale={locale}
-    />
+    </AdminPageGate>
   )
 }
