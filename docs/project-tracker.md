@@ -9,7 +9,7 @@ Live board is the Project tracker. This file is the same picture for GitHub.
 - PR [#66](https://github.com/Abolila/estore-clothes-abolila-test/pull/66) merged → `main` `3ee26babb4e9f2d95fe475332c1f3d43b0fcc223`. Head was `1080672822ccd31290fbc1e0d10b50cf2684080a`.
 - Production retest of that commit: `pnpm build` then `pnpm start`. Homepage ar/en/he at 1280 and 390. Quick Add buttons share one height and width. Arabic and Hebrew department and drawer letters stay connected. English keeps uppercase tracking.
 - Tag **`stable-2026-12-22.2`** is on `3ee26ba`. The repository has no GitHub releases, so the stable version is the git tag.
-- Private republish of `abolila-store` was submitted for commit `3ee26ba`. The app stays private behind Grok Build sign-in. The update awaits owner confirmation. Confirming it replaces live folder changes from another run that this commit does not have. Cash on delivery, Arabic, English, and Hebrew are unchanged.
+- Private publish of `abolila-store` is live at https://abolila-store.apps.grok.bot from commit `3ee26ba`. The app stays private behind Grok Build sign-in. Cash on delivery, Arabic, English, and Hebrew are unchanged.
 - Screenshots: Project store `media/main-retest-66/`. Homepage slides were not started.
 
 ## Homepage layout polish (22 Dec 2026)
