@@ -1,8 +1,18 @@
 # AboLila — status
 
-Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Layout release **`stable-2026-12-22.2`** is live on `main` `3ee26ba`. This change is a pull request and is not merged or published.
+Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. Hebrew: **אבוליילי**. Locales: ar, en, he. Checkout is **cash on delivery only**. Main is `f7792a2` with homepage slides. The homepage menu spacing change is a pull request and is not merged or published.
 
 Live board is the Project tracker. This file is the same picture for GitHub.
+
+## Homepage menu spacing (22 Dec 2026)
+
+- Production check of `main` `f7792a2`: homepage header ar/en/he at 1280 and 390, plus the mobile drawer. Start and end insets were even at 21px. Department gaps were even at 20px. The spacing problems were vertical and drawer padding.
+- Desktop logo sat 10.25px above the icon-button center, and department links sat 18px below it, because the brand and menu were stacked while the icons were centered on that stack. Logo-to-menu gap was 4px.
+- Mobile drawer brand text started 16px from the panel edge. Menu labels started 32px in, from nav `p-4` plus link `px-4`.
+- Fix: desktop logo, Women / Men / Kids / Shoes / Offers, and search / language / bag share one row and one vertical center. Drawer labels now start on the same 16px inset as the brand. Icon buttons keep a 4px gap. Arabic and Hebrew brand and menu letter-spacing stay normal. English keeps uppercase tracking.
+- Dark header, brand names أبوليلى / AboLila / אבוליילי, cash on delivery, and homepage slides stay in place.
+- Local production retest: `pnpm build` then `pnpm start`. ar/en/he at 1280 and 390. Desktop header height 72px. Logo, department links, and icons share center y=36. Drawer label inset matches the brand at 16px. No horizontal overflow. Not merged. Not published.
+- Screenshots: Project store `media/menu-spacing/`.
 
 ## AS-74 — Homepage fashion slides (22 Dec 2026)
 

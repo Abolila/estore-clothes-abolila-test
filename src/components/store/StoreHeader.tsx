@@ -30,7 +30,7 @@ const iconLinkClass =
   "relative inline-flex h-11 w-11 items-center justify-center rounded-md text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 const drawerLinkClass =
-  "flex min-h-[44px] items-center rounded-lg px-4 py-3 text-lg text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  "flex min-h-[44px] items-center rounded-lg px-2 py-3 text-lg text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 interface StoreHeaderProps {
   locale: string;
@@ -59,6 +59,7 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
   }, [mobileOpen]);
 
   const closeMobile = () => setMobileOpen(false);
+  const brandTracking = locale === "en" ? "tracking-tight" : "tracking-normal";
 
   return (
     <>
@@ -69,7 +70,7 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
       */}
       <header className="sticky top-0 z-50 bg-neutral-950 text-white">
         <div className="container-store flex items-center justify-between gap-3 py-3 md:py-3.5">
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2 lg:gap-5">
             <Button
               type="button"
               variant="ghost"
@@ -82,42 +83,43 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
             >
               <Menu className="h-6 w-6" aria-hidden="true" />
             </Button>
-            <div className="min-w-0">
-              <Link
-                href={`/${locale}`}
-                className="font-display inline-block max-w-full text-xl font-bold tracking-tight text-white md:text-2xl"
-              >
-                {storeName}
-              </Link>
-              <nav
-                className="mt-1 hidden flex-nowrap items-center gap-5 lg:flex"
-                aria-label="Primary"
-              >
-                {departmentItems.map((item) => {
-                  const href = `/${locale}${item.href}`;
-                  const pathOnly = item.href.split("?")[0];
-                  const active = pathname.includes(pathOnly);
-                  return (
-                    <Link
-                      key={item.key}
-                      href={href}
-                      className={cn(
-                        "shrink-0 whitespace-nowrap text-[11px] font-semibold text-white/90 transition-colors hover:text-white",
-                        locale === "en"
-                          ? "uppercase tracking-[0.18em]"
-                          : "tracking-normal",
-                        active && "text-white underline decoration-white/70 underline-offset-4",
-                      )}
-                    >
-                      {t(item.key)}
-                    </Link>
-                  );
-                })}
-              </nav>
-            </div>
+            <Link
+              href={`/${locale}`}
+              className={cn(
+                "font-display inline-block max-w-full shrink-0 text-xl font-bold text-white md:text-2xl",
+                brandTracking,
+              )}
+            >
+              {storeName}
+            </Link>
+            <nav
+              className="hidden min-w-0 flex-nowrap items-center gap-5 lg:flex"
+              aria-label="Primary"
+            >
+              {departmentItems.map((item) => {
+                const href = `/${locale}${item.href}`;
+                const pathOnly = item.href.split("?")[0];
+                const active = pathname.includes(pathOnly);
+                return (
+                  <Link
+                    key={item.key}
+                    href={href}
+                    className={cn(
+                      "shrink-0 whitespace-nowrap text-[11px] font-semibold text-white/90 transition-colors hover:text-white",
+                      locale === "en"
+                        ? "uppercase tracking-[0.18em]"
+                        : "tracking-normal",
+                      active && "text-white underline decoration-white/70 underline-offset-4",
+                    )}
+                  >
+                    {t(item.key)}
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
 
-          <div className="relative z-10 flex shrink-0 items-center gap-0.5">
+          <div className="relative z-10 flex shrink-0 items-center gap-1">
             <Link
               href={`/${locale}/search`}
               className={iconLinkClass}
@@ -158,7 +160,7 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
           />
           <div className="absolute inset-y-0 start-0 z-10 flex w-80 max-w-[85vw] flex-col border-e border-white/15 bg-neutral-950 text-white shadow-xl">
             <div className="flex items-center justify-between border-b border-white/15 p-4">
-              <span className="font-display text-xl font-bold text-white">
+              <span className={cn("font-display text-xl font-bold text-white", brandTracking)}>
                 {storeName}
               </span>
               <Button
@@ -173,7 +175,7 @@ export function StoreHeader({ locale, storeName }: StoreHeaderProps) {
               </Button>
             </div>
             <nav
-              className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-4"
+              className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 py-4"
               aria-label={tCommon("menu")}
             >
               {departmentItems.map((item) => (
