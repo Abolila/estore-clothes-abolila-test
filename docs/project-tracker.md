@@ -4,6 +4,14 @@ Updated: 22 Dec 2026. Arabic brand: **أبوليلى**. English: **AboLila**. He
 
 Live board is the Project tracker. This file is the same picture for GitHub.
 
+## Current-state audit (22 Dec 2026) — Phase 1
+
+- Local production check of `c90f1cb`. Homepage works in Arabic, English, and Hebrew on desktop and mobile, and it does not match the owner concept.
+- After that check, `main` moved to `409f119` with supplier invoice receiving, then to `3d7d465` with cleanup and init scripts. Homepage, header, checkout, and product-detail files were unchanged in those updates. Receiving was not re-run in this audit.
+- Full write-up: `docs/ABOLILA_CURRENT_STATE_AUDIT.md`.
+- Later order, not started: campaign homepage, product experience, then smart inventory. Animation studio stays a later optional local service that can be disabled.
+- This audit did not publish or change the live site. A later step can merge, tag, and privately republish after tests.
+
 ## AS-64 — Cleanup and init scripts (22 Dec 2026)
 
 - **Init:** `pnpm init:store` (`scripts/init-project.sh`) — env files, dependency install, Postgres, `prisma generate`, schema apply (`db push` because this repo has no migrations folder), seed only when the catalog is empty. Does not print `SEED_ADMIN_PASSWORD` and does not set `admin`/`admin`.
